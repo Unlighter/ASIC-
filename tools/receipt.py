@@ -54,6 +54,14 @@ record = {
     "deliverables": {p.name: digest(p) for p in files if p.is_file()},
     "physical": physical,
 }
+selected = Path("evidence/selected.json")
+if selected.exists():
+    manifest = json.loads(selected.read_text())
+    if record["upstream"].endswith("/" + str(manifest["run"])):
+        if record["deliverables"]["tt_um_unlighter_rivet.gds"] != manifest["gds_sha256"]:
+            raise ValueError("selected GDS differs from the manifest")
+        if json.loads((out / "upstream.json").read_text())["headSha"] != manifest["revision"]:
+            raise ValueError("selected revision differs from the manifest")
 report = json.dumps(record, indent=2)
 print(report)
 (out / "receipt.json").write_text(report + "\n")

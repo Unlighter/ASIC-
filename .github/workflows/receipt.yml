@@ -1,5 +1,7 @@
 name: Layout receipt
 on:
+  push:
+    paths: ['evidence/selected.json']
   workflow_run:
     workflows: ["gds"]
     types: [completed]
@@ -14,7 +16,7 @@ permissions:
   contents: read
 jobs:
   package:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -27,6 +29,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [[ -z "$BUILD_ID" ]]; then BUILD_ID=$(jq -r '.run' evidence/selected.json); fi
           [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
           mkdir -p build/evidence
           gh run view "$BUILD_ID" --json headSha,conclusion,workflowName,url,jobs > build/evidence/upstream.json
@@ -43,3 +46,25 @@ jobs:
             build/tt_submission/tt_submission/
             build/precheck_reports/
             build/gatelevel_test_results/results.xml
+  archive:
+    needs: package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/clock-margin'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Store the verified archive as a Git object for inclusion in the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          id=$(gh api "$repo/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="physical-evidence") | .id')
+          gh api "$repo/actions/artifacts/$id/zip" > Rivet-CMOS5L.zip
+          unzip -tq Rivet-CMOS5L.zip
+          sha256sum Rivet-CMOS5L.zip
+          base64 -w 0 Rivet-CMOS5L.zip | jq -Rs '{content: ., encoding: "base64"}' > blob.json
+          digest=$(gh api -X POST "$repo/git/blobs" --input blob.json --jq .sha)
+          test "$digest" = "$(git hash-object Rivet-CMOS5L.zip)"
+          echo "Archive blob $digest"
