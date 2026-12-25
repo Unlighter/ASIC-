@@ -1,0 +1,6 @@
+# Sample a pin every 16 clocks, oldest sample appears at bit 7.
+gate rx zzzz
+count 8
+more: in 0 msb 15
+loop more
+publish

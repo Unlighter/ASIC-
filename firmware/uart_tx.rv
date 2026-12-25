@@ -1,0 +1,8 @@
+# 25 MHz / 217 = 115207 baud, 8N1.
+gate tx zzz1
+count 8
+set 0 0 217
+data: out 0 lsb 216
+loop data
+set 0 1 217
+end

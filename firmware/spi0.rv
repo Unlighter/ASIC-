@@ -1,0 +1,11 @@
+# Controller mode 0, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI
+gate duplex 1z00
+count 8
+set 3 0 8
+next: out 0 msb 8
+set 1 1 1
+in 2 msb 11
+set 1 0 3
+loop next
+set 3 1 8
+publish

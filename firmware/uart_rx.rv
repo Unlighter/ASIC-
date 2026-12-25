@@ -1,0 +1,12 @@
+# Re-enter through the gate while idle. No watchdog timeout on silence.
+gate rx zzzz
+if 0 1 idle
+sleep 107
+if 0 1 idle
+count 8
+sleep 215
+data: in 0 lsb 216
+loop data
+check 0 1
+publish
+idle: end

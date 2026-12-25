@@ -1,0 +1,12 @@
+# One GRB byte per TX item. Queue all three before enabling.
+gate tx zzz0
+count 8
+again: bit 7 1 one
+set 0 1 9
+set 0 0 18
+jump shift
+one: set 0 1 18
+set 0 0 10
+shift: out 3 msb 1
+loop again
+end

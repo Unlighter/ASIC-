@@ -1,0 +1,12 @@
+# Manchester: a one rises at mid-cell, a zero falls.
+gate tx zzz0
+count 8
+again: bit 7 1 one
+set 0 1 25
+set 0 0 21
+jump shift
+one: set 0 0 25
+set 0 1 22
+shift: out 3 msb 1
+loop again
+end

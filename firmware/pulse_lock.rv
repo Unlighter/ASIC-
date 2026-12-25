@@ -1,0 +1,9 @@
+# Two widths separated by a fixed gap. Emit only after the last edge.
+gate auto zz0z
+if 0 0 idle
+width 0 1 5 9
+width 0 0 8 12
+width 0 1 11 15
+set 1 1 16
+set 1 0 1
+idle: end

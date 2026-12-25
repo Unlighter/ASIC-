@@ -1,0 +1,34 @@
+# Send one address byte and return the ACK level. P0 SDA, P1 SCL.
+.od 3
+gate duplex zz11
+check 1 1
+check 0 1
+set 0 0 26
+set 1 0 10
+count 8
+send: bit 7 0 zero
+out 0 msb 22
+set 1 1 1
+wait 1 1 512
+sleep 11
+check 0 1
+jump tail
+zero: out 0 msb 22
+set 1 1 1
+wait 1 1 512
+sleep 13
+tail: sleep 13
+set 1 0 10
+loop send
+set 0 1 24
+set 1 1 1
+wait 1 1 512
+in 0 msb 26
+set 1 0 10
+set 0 0 24
+set 1 1 1
+wait 1 1 512
+sleep 26
+set 0 1 34
+check 0 1
+publish

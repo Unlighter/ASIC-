@@ -2,7 +2,7 @@ name: gds
 
 on:
   push:
-    paths: ["src/**", "info.yaml", ".github/workflows/gds.yaml"]
+    paths: ["src/**", "test/tb.v", "test/Makefile", "info.yaml", ".github/workflows/gds.yaml"]
   workflow_dispatch:
 
 jobs:

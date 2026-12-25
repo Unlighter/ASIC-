@@ -1,0 +1,9 @@
+# One byte in Shift-DR. TMS=0 P3, TDO P2, TCK P1, TDI P0.
+gate duplex 0z00
+count 8
+next: out 0 lsb 8
+in 2 lsb 4
+set 1 1 12
+set 1 0 3
+loop next
+publish
