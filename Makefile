@@ -19,6 +19,7 @@ vectors: windows
 	mkdir -p build
 	PYTHONPATH=tools python3 test/negative.py
 	PYTHONPATH=tools python3 test/witness_check.py
+	PYTHONPATH=tools python3 test/masks.py
 	PYTHONPATH=tools python3 test/vectors.py
 	iverilog -g2012 -s lane_tb -o build/lane test/lane_tb.v src/lane.v
 	vvp build/lane
@@ -57,6 +58,7 @@ fpga:
 bench:
 	mkdir -p build
 	python3 tools/bundle.py
+	cmp build/Rivet.html lab/Rivet.html
 	google-chrome --headless --disable-gpu --dump-dom "file://$(CURDIR)/build/Rivet.html" >build/rendered.html
 	grep -q "Reply at t=9" build/rendered.html
 	grep -q 'Reply · 640 ns' build/rendered.html

@@ -1,7 +1,7 @@
 """Independent decoding and negative cases for the waveform compiler."""
 import random
 from host import Witness
-from witness import encode, expand, manchester, samples_to_vcd, usb_data
+from witness import encode, expand, manchester, samples_to_vcd, usb_data, usb_in, usb_reply
 
 
 def refused(fn, *args):
@@ -12,7 +12,7 @@ def refused(fn, *args):
     raise AssertionError(args)
 
 
-def recover_usb(samples):
+def unstuff(samples):
     cells = [samples[i:i+16] for i in range(0, len(samples), 16)]
     assert all(len(cell) == 16 and len(set(cell)) == 1 for cell in cells)
     line = [cell[0] for cell in cells]
@@ -27,6 +27,11 @@ def recover_usb(samples):
         bits.append(value)
         ones = ones+1 if value else 0
     assert ones != 6 and not len(bits) % 8
+    return bits
+
+
+def recover_usb(samples):
+    bits = unstuff(samples)
     frame = bytes(sum(bits[i+j] << j for j in range(8)) for i in range(0, len(bits), 8))
     assert frame[0] == 128 and frame[1] in (0xc3, 0x4b)
     # MSB-first register with mirrored serial order. Check the residue
@@ -57,6 +62,22 @@ def checks():
         for toggle in (0, 1):
             wire = list(expand(encode(usb_data(payload, toggle))))
             assert recover_usb(wire) == ((0x4b if toggle else 0xc3), payload)
+    for address in range(128):
+        for endpoint in range(16):
+            samples = list(expand(encode(usb_in(address, endpoint))))
+            bits = unstuff(samples)
+            assert len(bits) == 32
+            assert bits[:16] == [0]*7+[1,1,0,0,1,0,1,1,0]
+            assert sum(b << i for i,b in enumerate(bits[16:27])) == address + 128*endpoint
+            crc = 31
+            for bit in bits[16:]:
+                crc = ((crc << 1) & 31) ^ (5 if bit ^ (crc >> 4) else 0)
+            assert crc == 12
+    response = list(usb_reply(b"\xa5"))
+    assert response[:15] == [0]*15 and all(v & 4 for v in response[15:])
+    assert recover_usb([v & 3 for v in response[15:]]) == (0xc3, b"\xa5")
+    refused(encode, usb_in(128, 0))
+    refused(encode, usb_in(1, 16))
     for byte in range(256):
         wire = list(expand(encode(manchester(bytes([byte])))))
         assert len(wire) == 32
@@ -64,7 +85,7 @@ def checks():
                    for i in range(0, 32, 4))
         assert sum((wire[4*i] == 1) << i for i in range(8)) == byte
     assert '#75000\nbxxxx !' in samples_to_vcd(encode([2, 3, 3]))
-    print("500 run traces, 516 USB packets and 256 Manchester bytes round-trip")
+    print("500 run traces, 2048 IN tokens, 516 USB data packets and 256 Manchester bytes round-trip")
 
 
 class Transcript:

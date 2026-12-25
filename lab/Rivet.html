@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rivet · Protocol bench</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#10181e;--edge:#34424b;--mint:#82ebbd;--amber:#ffc577}
+body{margin:0;background:#091116;color:#f2f5f6;font:16px/1.55 system-ui,sans-serif}
+header,main{max-width:1510px;margin:auto;padding:0 4vw}
+header,header strong,.legend,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:86px;border-bottom:1px solid var(--edge);font:14px monospace}
+strong{font:bold 25px system-ui;color:var(--mint);letter-spacing:-1px}
+h1{font-size:clamp(40px,5vw,80px);font-weight:530;line-height:1.05;letter-spacing:-.06em;margin:0}
+.intro{margin:5vh 0}.intro p{max-width:650px;font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 2fr 1.1fr;gap:16px;align-items:start}
+.grid section{border:1px solid var(--edge);padding:22px;background:var(--paper);border-radius:12px;min-width:0}
+h2,label,button,#state,.legend{font:600 14px/1.5 monospace}
+h2{color:var(--mint);margin:0 0 18px}
+label{display:block;color:#becdd6;margin:12px 0 6px}
+textarea,input,button{font:16px monospace;width:100%;background:#081015;color:inherit;padding:9px;border:1px solid #45545d;border-radius:5px}
+input[type=range]{padding:0;accent-color:var(--mint);cursor:ew-resize}
+button{cursor:pointer;width:auto;font-size:14px;margin-bottom:7px}button:hover{color:var(--mint);border-color:var(--mint)}
+button:disabled{opacity:.4;cursor:default}#binary{background:var(--mint);color:#14211e}
+p,footer{font-size:14px;color:#b9c8d0}#runs{max-height:250px;overflow:auto}
+#runs label{display:flex;justify-content:space-between;gap:12px}#runs output{color:var(--amber)}
+pre{overflow:auto;font:14px/1.8 monospace;min-height:220px}pre span{display:block}pre .on{background:#335744;color:white}
+.legend{margin:24px 0 8px;color:var(--mint)}.bad{color:var(--amber)}
+#waves{display:block;background:#070e14;width:100%}#state{color:var(--amber);min-height:26px}
+footer{margin:28px 0 45px;border-top:1px solid var(--edge);padding-top:14px}
+@media(max-width:1050px){.grid{grid-template-columns:1fr 1.8fr}.grid section:last-child{grid-column:1/-1}}
+@media(max-width:680px){.grid{display:block}.grid section{margin-bottom:12px}header{font-size:11px}.intro p{font-size:16px}}
+nav button{margin:0}nav button[aria-pressed=true],.primary{background:var(--mint);color:#10181e}
+nav button[aria-pressed=true]:hover,.primary:hover{color:#10181e}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1px solid #45545d;border-radius:5px;padding:10px}
+#trace textarea{resize:vertical;overflow-wrap:anywhere}
+#plot{background:#070e14;width:100%;touch-action:pan-y;cursor:crosshair;display:block}
+#readout{color:var(--amber);font:14px/1.7 monospace;min-height:24px}
+#spi{max-height:310px;min-height:0;letter-spacing:.18em;color:#cedae4}
+#trace .legend span{font-weight:400;color:#9eafbb}
+@media(max-width:510px){header{height:70px;padding:0 3vw;gap:4px}header strong{font-size:18px;gap:5px}nav button{font-size:12px;padding:7px}.grid section{padding:14px}}
+</style>
+</head><body>
+<header><strong><svg width="37" height="24" viewBox="0 0 37 24" aria-hidden="true"><path stroke="currentColor" stroke-width="4" fill="none" d="M1 18h8V5h8v13h8V5h11"/></svg> Rivet</strong>
+<nav aria-label="Experiments"><button id="showTrace" aria-pressed="true">Witness</button>
+<button id="showTeach" aria-pressed="false">Pulse teacher</button></nav></header>
+<main id="trace">
+<section class="intro"><h1>One clock decides.</h1>
+<p>Load a four-bit request and a reply. Change a single sample to see exactly when the hardware withholds the reply.</p></section>
+<div class="grid">
+<section>
+<h2>01 &nbsp; Store</h2>
+<label for="scene">Experiment</label><select id="scene"></select>
+<p id="note"></p>
+<label for="req">Expected request</label><textarea rows="3" id="req" spellcheck="false"></textarea>
+<label for="res">Reply · optional</label><textarea rows="2" id="res" spellcheck="false"></textarea>
+<div class="pair"><label>Mask · hex<input id="mask" maxlength="1"></label>
+<label>Clock · MHz<input id="mhz" type="number" min="1" max="40"></label></div>
+<p>Each word is one level nibble and three hex digits for duration minus one. 7003 means four clocks of 7.</p>
+</section>
+<section class="scope">
+<h2>02 &nbsp; Incoming window</h2>
+<div class="controls" id="edits"><button id="match">Exact</button><button id="flip">Flip a bit</button>
+<button id="short">−1 clock</button><button id="long">+1 clock</button></div>
+<div class="legend"><b id="status" role="status"></b><span id="memory"></span></div>
+<svg id="plot" viewBox="0 0 700 302" role="img" aria-label="Gate, four input bits and four output bits on the same time axis"></svg>
+<input type="range" min="0" value="0" id="seek" aria-label="Sample clock">
+<div id="readout"></div>
+<label for="seen">Observed runs · paste a capture to compare</label>
+<textarea id="seen" rows="2" spellcheck="false"></textarea>
+<p>The cursor reads synchronized inputs and registered outputs. The low boundary clock belongs to neither burst. The first reply sample follows it.</p>
+</section>
+<section>
+<h2>03 &nbsp; Host transfer</h2>
+<p>One 32-bit frame per line. Pulse CS between frames. The final read collects the arm response.</p>
+<button class="primary" id="saveFrames">Save SPI</button>
+<button id="saveVcd">Save VCD</button>
+<pre id="spi"></pre>
+<p>These frames clear the store, append the two bursts and arm a single comparison. Observed samples arrive separately on UI3–6 with UI7 high.</p>
+</section></div>
+<footer>Offline digital model · one armed window · no asynchronous pin delays or electrical bus model. The physical SPI driver must check each response.</footer>
+</main>
+<main id="teach" hidden>
+<section class="intro"><h1>Teach a reply.</h1>
+<p>At 25 MHz, give the chip a few pulse sequences. Then move one edge and watch the receiver decide whether to answer.</p></section>
+<div class="grid">
+<section>
+<h2>01 &nbsp; Training traces</h2>
+<p>One observation per line, in clocks. Start at the first high sample and end on a falling edge.</p>
+<label for="yes">Accept</label>
+<textarea id="yes" rows="3">7 10 14
+9 12 15
+8 11 13</textarea>
+<label for="no">Reject</label>
+<textarea id="no" rows="3">5 11 15
+8 14 14
+7 9 17</textarea>
+<label for="slack">Tolerance in clocks</label>
+<input type="number" id="slack" min="0" max="15" value="1">
+</section>
+<section class="scope">
+<h2>02 &nbsp; Challenge the receiver</h2>
+<div class="controls"><button id="good">Valid</button><button id="early">Early edge</button><button id="late">Late edge</button></div>
+<div id="runs"></div>
+<div class="legend"><b id="verdict" role="status"></b><span id="timing"></span></div>
+<svg id="waves" viewBox="0 0 700 202" role="img" aria-label="Input and response waveforms"></svg>
+<input type="range" id="cursor" value="1" min="0" aria-label="Cycle">
+<div id="state"></div>
+<p>Input is already synchronized. The cursor shows the instruction issued on this clock. Reset or replace the image to rearm after a fault.</p>
+</section>
+<section><h2>03 &nbsp; Program</h2>
+<pre id="code"></pre>
+<button id="binary">Save 65-byte image</button>
+<button id="source">Save source</button>
+</section></div>
+<footer>Widths are counts from detection. The entry loop can miss the first two clocks of a physical high. This offline model covers the emitted pulse program only.</footer>
+</main><script>"use strict";
+function compile(yes, no, slack) {
+  const n = yes[0]?.length;
+  if (!n || !(n % 2) || n > 27) throw Error("Use 1–27 runs, ending high.");
+  if (!Number.isInteger(slack) || slack < 0) throw Error("Check tolerance.");
+  for (const row of yes.concat(no)) {
+    if (row.length !== n || row.some(v => !Number.isInteger(v) || v < 1))
+      throw Error("Use the same number of positive widths on each line.");
+  }
+  const bounds = yes[0].map((_, i) => {
+    const column = yes.map(row => row[i]);
+    const lo = Math.max(1, Math.min(...column) - slack);
+    const hi = Math.max(...column) + slack;
+    if (lo > 16 || hi > 32) throw Error("Width field overflow.");
+    return [lo, hi];
+  });
+  if (no.some(row => row.every((v, i) => v >= bounds[i][0] && v <= bounds[i][1])))
+    throw Error("A rejected example fits every window. Reduce tolerance or change the examples.");
+  const lines = ["gate auto zz0z", "if 0 0 idle"];
+  const words = [32, 0x9000 + n + 4];
+  bounds.forEach(([l, h], i) => {
+    const bit = 1 - i % 2;
+    lines.push(["width", 0, bit, l-1, h-1].join(" "));
+    words.push(0xe000 | bit << 9 | (l-1) << 5 | (h-1));
+  });
+  lines.push("set 1 1 16", "set 1 0 1", "idle: end");
+  words.push(0xc70f, 0xc500, 0xf000);
+  const bytes = new Uint8Array(65);
+  words.forEach((w, i) => { bytes[1+i*2] = w >> 8; bytes[2+i*2] = w & 255; });
+  return {bounds, lines, bytes};
+}
+
+// Evaluate only the straight-line recognizer emitted above.
+function simulate(bounds, widths) {
+  const runs = widths.flatMap((w, i) => Array(w).fill(1-i%2));
+  let pc = 0, age = 0, fault = false, out = 0;
+  const rows = [];
+  for (const level of [0, ...runs, ...Array(20).fill(0)]) {
+    const issued = pc;
+    if (!fault && pc !== null) {
+      if (pc < 2) pc++;
+      else if (pc < 2+bounds.length) {
+        const [min, max] = bounds[pc-2];
+        if (level === 1-pc%2) fault = ++age >= max;
+        else {
+          fault = age+1 < min;
+          if (!fault) { age = 0; pc++; }
+        }
+      } else if (pc === 2+bounds.length) {
+        out = 1;
+        if (++age === 16) pc++;
+      } else if (pc === 3+bounds.length) { out = 0; pc++; }
+      else pc = null;
+    }
+    rows.push({level, out, pc:issued, fault});
+  }
+  return rows;
+}
+
+if (typeof module !== "undefined") module.exports = {compile, simulate};
+if (typeof document !== "undefined") {
+  const el = id => document.getElementById(id);
+  let model, widths, rows;
+  const read = id => el(id).value.trim().split(/\n/).filter(s=>s.trim())
+    .map(s=>s.trim().split(/\s+/).map(Number));
+  function draw() {
+    const i = +el("cursor").value, row = rows[i], dx = 620/rows.length;
+    let svg = "";
+    for (let k = 0; k < rows.length; k += Math.max(5, Math.ceil(rows.length/12))) {
+      const x = 62+k*dx;
+      svg += '<path stroke="#23323d" d="M'+x+' 0v176"/><text font-size="12" x="'+x+'" y="193" fill="#91a4ad">'+k+'</text>';
+    }
+    for (const [key,y,color,label] of [["level",80,"#82ebbd","IN"],["out",158,"#ffc577","OUT"]]) {
+      const d = rows.map(r=>'V'+(y-43*r[key])+'h'+dx).join("");
+      svg += '<text fill="'+color+'" x="10" y="'+(y-16)+'">'+label+'</text><path stroke-width="2" fill="none" stroke="'+color+'" d="M62 '+y+d+'"/>';
+    }
+    el("waves").innerHTML = svg+'<path d="M'+(62+(i+.5)*dx)+' 8v165" stroke="white"/>';
+    el("state").textContent = 't='+i+' · '+40*i+' ns · '+(row.pc===null?"capture ended":'PC '+row.pc)+(row.fault?' · released':'');
+    [...el("code").children].forEach((line,j)=>line.classList.toggle("on",j===row.pc));
+  }
+  function update() {
+    rows = simulate(model.bounds,widths);
+    const bad = rows.findIndex(r=>r.fault), rise = rows.findIndex(r=>r.out);
+    el("verdict").textContent = bad<0 ? "Reply · 640 ns" : "Refused · fault 7";
+    el("verdict").className = bad<0?"":"bad";
+    el("timing").textContent = "Cycle "+Math.max(bad,rise);
+    el("cursor").max = rows.length-1;
+    el("cursor").value = Math.max(bad,rise);
+    draw();
+  }
+  function sliders() {
+    el("runs").replaceChildren();
+    model.bounds.forEach(([lo,hi],i)=>{
+      const input = document.createElement("input"), label = document.createElement("label");
+      input.type="range"; input.min=1; input.max=33; input.id="w"+i;
+      input.value=widths[i]; label.htmlFor=input.id;
+      label.textContent=(i%2?"Low":"High")+" · "+lo+"–"+hi;
+      const value=document.createElement("output");
+      value.textContent=widths[i]; label.append(value);
+      input.oninput=()=>{value.textContent=widths[i]=+input.value;update();};
+      el("runs").append(label,input);
+    });
+    update();
+  }
+  function rebuild() {
+    try {
+      model=compile(read("yes"),read("no"),+el("slack").value);
+      el("code").replaceChildren(...model.lines.map((line,i)=>{
+        const item=document.createElement("span");
+        item.textContent=String(i).padStart(2,"0")+"  "+line; return item;
+      }));
+      widths=read("yes")[0]; sliders();
+    } catch (e) {
+      model=null;
+      for (const id of ["code","runs","waves","timing","state"]) el(id).replaceChildren();
+      el("verdict").textContent=e.message; el("verdict").className="bad";
+    }
+    for (const id of ["early","late","good","binary","source","cursor"]) el(id).disabled=!model;
+  }
+  for (const id of ["yes","no","slack"]) el(id).oninput=rebuild;
+  el("good").onclick=rebuild;
+  el("early").onclick=()=>{widths[0]=Math.max(1,model.bounds[0][0]-1);sliders();};
+  el("late").onclick=()=>{widths[0]=model.bounds[0][1]+1;sliders();};
+  el("cursor").oninput=draw;
+  function save(data,ext) {
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([data])); a.download="reply."+ext;
+    a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),500);
+  }
+  el("binary").onclick=()=>save(model.bytes,"bin");
+  el("source").onclick=()=>save(model.lines.join("\n")+"\n","rv");
+  rebuild();
+}
+</script><script>const presets = [{"name": "Four-bit exchange", "clock": 40, "mask": 15, "request": [12289, 16384, 28675, 0], "reply": [49154, 45056, 20481], "note": "The pin-level regression uses this exact request. Change clock 5 from 7 to 6."}, {"name": "I²C · RTL capture", "clock": 40, "mask": 3, "request": [8241, 15, 4133, 12335, 4111, 37, 8239, 15, 4133, 12335, 4111, 37, 8239, 53, 8239, 53, 8239, 53, 8239, 53, 8239, 54, 8239, 3, 4108, 37, 8239, 53, 8239, 15, 4133, 12335, 4149, 12335, 4111, 37, 8239, 15, 4133, 12335, 4149, 12335, 4111, 37, 8239, 54, 8239, 3, 4106, 38, 8245, 12490], "reply": [32775], "note": "Controller and target share SDA and SCL. This capture comes from a real RTL run. The marker lasts 200 ns."}, {"name": "UART · 1 Mbaud", "clock": 40, "mask": 1, "request": [79, 4175, 79, 4135, 39, 4175], "reply": [79, 4175, 199, 4135], "note": "8N1 on bit 0. The window covers one complete character, including the stop bit."}, {"name": "SPI · mode 0", "clock": 40, "mask": 7, "request": [16384, 4099, 12291, 3, 8195, 3, 8195, 4099, 12291, 4099, 12291, 4099, 12291, 4099, 12291, 4099, 12291, 0, 16384], "reply": [16384, 3, 8195, 4099, 12291, 4099, 12291, 3, 8195, 3, 8195, 3, 8195, 3, 8195, 4099, 12291, 0, 16384], "note": "CS, clock and data on bits 2, 1 and 0. Two consecutive controller traces, no MISO."}, {"name": "LED · 800 kbit/s", "clock": 40, "mask": 1, "request": [4111, 33, 4127, 17, 4111, 33, 4127, 17, 4111, 33, 4111, 33, 4127, 17, 4127, 17], "reply": [4127, 17, 4127, 17, 4111, 33, 4127, 17, 4111, 33, 4111, 33, 4127, 17, 4111, 33], "note": "Eight pulse-width symbols per burst. A strip would need more bytes and a latch gap."}, {"name": "USB LS · IN → DATA0", "clock": 24, "mask": 3, "request": [8207, 4111, 8207, 4111, 8207, 4111, 8239, 4111, 8223, 4143, 8223, 4127, 8207, 4111, 8207, 4127, 8207, 4111, 8207, 4111, 8239, 4111, 31, 4111], "reply": [14, 24591, 20495, 24591, 20495, 24591, 20495, 24639, 20495, 24591, 20495, 24639, 20511, 24591, 20511, 24607, 20495, 24591, 20495, 24591, 20495, 24591, 20511, 24591, 20511, 24591, 20495, 24623, 16415, 20495], "note": "IN to address 5, endpoint 1. Q2 enables a digital DATA0 reply. Requires external clock and packet alignment."}, {"name": "USB LS · DATA0", "clock": 24, "mask": 3, "request": [8207, 4111, 8207, 4111, 8207, 4111, 8255, 4111, 8207, 4111, 8303, 4175, 8207, 4111, 8207, 4111, 8207, 4111, 8207, 4207, 8239, 31, 4111], "reply": [32791], "note": "24 MHz only. Bits 0 and 1 are D− and D+. Output 8 marks an exact packet match."}, {"name": "Manchester · 10 Mbit/s", "clock": 40, "mask": 3, "request": [4097, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8193, 4097, 8193], "reply": [4097, 8195, 4097, 8193, 4097, 8193, 4099, 8193, 4097, 8195, 4097, 8193, 4097], "note": "Complementary bits 0 and 1 switch every half-symbol of repeated zeros or ones. Payload only."}];
+</script><script>"use strict";
+const hex = (n, digits=1) => n.toString(16).padStart(digits, "0");
+const dump = words => words.map(w => hex(w,4)).join(" ");
+function parse(text) {
+  const items = text.trim().split(/\s+/);
+  if (!items.every(w=>/^[0-9a-f]{4}$/i.test(w)) || items.length > 64)
+    throw Error("Enter 1–64 four-digit hexadecimal words per field.");
+  return items.map(w=>parseInt(w,16));
+}
+function expand(words) {
+  const result = [];
+  for (const w of words)
+    for (let i=0; i<=(w & 4095); i++) result.push(w>>12);
+  return result;
+}
+
+// Work from the complete input window. The final low is itself a sample.
+// Output values describe the registered bus immediately after each edge.
+function evaluate(request, reply, mask, actual) {
+  if (!request.length || request.length+reply.length>64) throw Error("Store exceeds 64 rows.");
+  if (!Number.isInteger(mask) || mask<1 || mask>15) throw Error("Select a nonzero mask.");
+  if (!actual.length) throw Error("An empty window never triggers.");
+  const expected = expand(request), suffix = expand(reply);
+  let cycle = 0, row = 0, age = 0, fault = 0;
+  for (const word of request) {
+    for (age=0; age<=(word&4095); age++,cycle++) {
+      if (cycle===actual.length) fault=3;
+      else if ((expected[cycle]^actual[cycle]) & mask) fault=2;
+      if (fault) break;
+    }
+    if (fault) break;
+    row++;
+  }
+  if (row===request.length && actual.length>cycle) {
+    fault=4;
+    row--;
+    age=0;
+  }
+  const start=expected.length+1;
+  const size=Math.max(start+suffix.length+1, actual.length+2);
+  const output = new Uint8Array(size);
+  if (!fault) output.set(suffix,start);
+  return {expected, actual, fault, cycle, row, age, start, output, size};
+}
+
+function packet(op, arg=0) {
+  const bytes=[op,arg>>8,arg&255];
+  let crc=0;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let i=0;i<8;i++) crc=((crc<<1)^((crc&128)?7:0))&255;
+  }
+  return [...bytes,crc].map(v=>hex(v,2)).join("");
+}
+function frames(request, reply, mask) {
+  const words = request.concat(reply);
+  return [packet(32), ...words.map(w=>packet(33,w)), packet(36,mask<<12|request.length),packet(0)];
+}
+function vcd(result, mhz) {
+  const lines=["$timescale 1ps $end","$scope module witness $end",
+    "$var wire 1 g gate $end","$var wire 4 e expected [3:0] $end",
+    "$var wire 4 a actual [3:0] $end","$var wire 4 o output [3:0] $end",
+    "$upscope $end","$enddefinitions $end"];
+  const bits=n=>n===undefined?"xxxx":n.toString(2).padStart(4,"0");
+  const {size,actual,expected,output}=result;
+  for (let i=0;i<size;i++) {
+    if (!i || i===size-1 || [actual,expected,output].some(a=>a[i]!==a[i-1]))
+      lines.push("#"+Math.round(i*1e6/mhz), (i<actual.length?"1":"0")+"g",
+        "b"+bits(expected[i])+" e","b"+bits(actual[i])+" a","b"+bits(output[i])+" o");
+  }
+  return lines.join("\n")+"\n";
+}
+if (typeof module!=="undefined") module.exports={expand,parse,dump,evaluate,frames,vcd};
+</script>
+<script>"use strict";
+{
+  const el = id=>document.getElementById(id);
+  let result, mhz;
+  function select(showTrace) {
+    el("trace").hidden=!showTrace;
+    el("teach").hidden=showTrace;
+    el("showTrace").setAttribute("aria-pressed",String(showTrace));
+    el("showTeach").setAttribute("aria-pressed",String(!showTrace));
+  }
+  el("showTrace").onclick=()=>select(true);
+  el("showTeach").onclick=()=>select(false);
+
+  function cursor() {
+    const t=+el("seek").value, {expected,actual,output,size}=result;
+    const at=a=>a[t]===undefined?"–":hex(a[t]);
+    el("readout").textContent="t="+t+" · "+(1000*t/mhz).toFixed(1)+" ns · expected "+
+      at(expected)+" · in "+at(actual)+" · out "+at(output);
+    el("hair").setAttribute("d","M"+(66+(t+.5)*620/size)+" 0v277");
+  }
+
+  function draw() {
+    const {size,cycle,fault,actual,output}=result, dx=620/size;
+    const rows=[["GATE", [1,0], "#94afc5"]];
+    for (const [label,data,color] of [["IN",actual,"#82ebbd"],["OUT",output,"#ffc577"]]) {
+      for(let bit=3;bit>=0;bit--) rows.push([label+bit,data,color,bit]);
+    }
+    let svg='<g font-family="monospace" font-size="14">';
+    const x=i=>(66+i*dx).toFixed(3);
+    const step=Math.max(1,Math.ceil(size/8));
+    for(let i=0;i<size;i+=step) {
+      svg+='<path d="M'+x(i)+' 0v277" stroke="#23323d"/><text fill="#9cb3c5" x="'+x(i)+'" y="294">'+i+'</text>';
+    }
+    svg+='<rect x="'+x(cycle)+'" width="'+Math.max(dx,2)+'" height="277" fill="'+
+      (fault?"#ff6a58":"#829ab4")+'" opacity=".35"/>';
+    rows.forEach(([label,data,color,bit],j)=>{
+      const y=25+j*30, n=j?data.length:actual.length;
+      let d='M66 '+y, last=-1;
+      for(let i=0;i<n;i++) {
+        const v=j?(data[i]>>bit)&1:1;
+        if(v!==last) d+='H'+x(i)+'V'+(y-17*v);
+        last=v;
+      }
+      d+='H'+x(n);
+      if(!j) d+='V'+y+'H686';
+      svg+='<text x="9" y="'+(y-4)+'" fill="'+color+'">'+label+'</text>'+
+        '<path stroke="'+color+'" d="'+d+'" stroke-width="2" fill="none"/>';
+    });
+    el("plot").innerHTML=svg+'</g><path id="hair" stroke="white"/>';
+    el("seek").max=size-1;
+    el("seek").value=cycle;
+    cursor();
+  }
+
+  function run(change) {
+    try {
+      const req=parse(el("req").value);
+      const res=el("res").value.trim()?parse(el("res").value):[];
+      const mask=parseInt(el("mask").value,16);
+      mhz=+el("mhz").value;
+      if (!Number.isInteger(mhz)||mhz<1||mhz>40) throw Error("Use 1–40 whole MHz.");
+      if(change) {
+        const a=expand(req);
+        if(change==="flip") a[Math.min(5,a.length-1)]^=mask&-mask;
+        if(change==="short") a.pop();
+        if(change==="long") a.push(a[a.length-1]);
+        const runs=[];
+        for(let i=0;i<a.length;) {
+          let end=i+1;
+          while(a[end]===a[i] && end-i<4096) end++;
+          runs.push(a[i]<<12|(end-i-1));
+          i=end;
+        }
+        if (!runs.length || runs.length>64) throw Error("Edited capture must fit 1–64 runs.");
+        el("seen").value=dump(runs);
+      }
+      result=evaluate(req,res,mask,expand(parse(el("seen").value)));
+      const {fault,cycle,start,row,age}=result;
+      const errors=["","","Mismatch","Early end","Late end"];
+      el("status").textContent=fault?errors[fault]+" at t="+cycle+" · fault "+fault+
+        (fault===4?"":" · row "+row+" + "+age):(res.length?"Reply at t="+start:"Match only");
+      el("status").className=fault?"bad":"";
+      el("memory").textContent=(req.length+res.length)+" / 64 rows";
+      el("spi").textContent=frames(req,res,mask).join("\n");
+      draw();
+    } catch(e) {
+      result=null;
+      for(const id of ["plot","readout","memory","spi"]) el(id).replaceChildren();
+      el("status").textContent=e.message;
+      el("status").className="bad";
+    }
+    for(const id of ["saveVcd","saveFrames","seek"]) el(id).disabled=!result;
+  }
+
+  function download(name,text) {
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));
+    a.download=name;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  el("saveVcd").onclick=()=>download("window.vcd",vcd(result,mhz));
+  el("saveFrames").onclick=()=>download("upload.hex",el("spi").textContent+"\n");
+  el("seek").oninput=cursor;
+  el("plot").onpointerdown=e=>{
+    if(!result) return;
+    const box=el("plot").getBoundingClientRect();
+    el("seek").value=Math.floor(((e.clientX-box.left)*700/box.width-66)*result.size/620);
+    cursor();
+  };
+  for(const id of ["req","res","mask","mhz","seen"]) el(id).oninput=()=>run();
+  for(const button of el("edits").children) button.onclick=()=>run(button.id);
+  presets.forEach((s,i)=>el("scene").add(new Option(s.name,i)));
+  el("scene").onchange=()=>{
+    const scene=presets[+el("scene").value];
+    el("req").value=dump(scene.request);
+    el("res").value=dump(scene.reply);
+    el("mask").value=hex(scene.mask);
+    el("mhz").value=scene.clock;
+    el("note").textContent=scene.note;
+    run("match");
+  };
+  el("scene").onchange();
+}
+</script></body></html>

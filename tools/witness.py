@@ -58,6 +58,10 @@ def usb_data(payload, data1=False):
         for _ in range(8):
             crc = (crc >> 1) ^ (0xa001 if crc & 1 else 0)
     data = bytes([0x4b if data1 else 0xc3]) + bytes(payload) + (crc ^ 65535).to_bytes(2, "little")
+    yield from usb_symbols(data)
+
+
+def usb_symbols(data):
     level = 1
     ones = 0
     for b in b"\x80" + data:
@@ -74,6 +78,26 @@ def usb_data(payload, data1=False):
                 yield from repeat(level, 16)
     yield from repeat(0, 32)
     yield from repeat(1, 16)
+
+
+def usb_in(address, endpoint):
+    """Compile a low-speed IN token. Field order is address, endpoint, CRC5."""
+    if not (0 <= address < 128 and 0 <= endpoint < 16):
+        raise ValueError("USB address or endpoint out of range")
+    bits = address | endpoint << 7
+    crc = 31
+    for i in range(11):
+        feedback = (bits >> i ^ crc) & 1
+        crc = crc >> 1 ^ (20 if feedback else 0)
+    token = bits | (crc ^ 31) << 11
+    yield from usb_symbols(bytes([0x69]) + token.to_bytes(2, "little"))
+
+
+def usb_reply(payload, data1=False):
+    """One idle bit including the boundary. Q2 enables an external driver."""
+    yield from repeat(0, 15)
+    for symbol in usb_data(payload, data1):
+        yield 4 | symbol
 
 
 def manchester(payload):

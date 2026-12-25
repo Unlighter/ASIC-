@@ -2,7 +2,7 @@
 from pathlib import Path
 from itertools import repeat
 import json
-from witness import encode, expand, manchester, usb_data
+from witness import encode, expand, manchester, usb_data, usb_in, usb_reply
 
 
 def uart(byte):
@@ -41,6 +41,8 @@ def scenes():
         "CS, clock and data on bits 2, 1 and 0. Two consecutive controller traces, no MISO.")
     yield "LED · 800 kbit/s", 40, 1, led(0x53), led(0xd2), (
         "Eight pulse-width symbols per burst. A strip would need more bytes and a latch gap.")
+    yield "USB LS · IN → DATA0", 24, 3, usb_in(5, 1), usb_reply(b'\xa5'), (
+        "IN to address 5, endpoint 1. Q2 enables a digital DATA0 reply. Requires external clock and packet alignment.")
     yield "USB LS · DATA0", 24, 3, usb_data(b'\xff'), [8]*24, (
         "24 MHz only. Bits 0 and 1 are D− and D+. Output 8 marks an exact packet match.")
     yield "Manchester · 10 Mbit/s", 40, 3, manchester(b'\x55\xd5'), manchester(b'\x31'), (
