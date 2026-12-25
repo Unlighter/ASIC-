@@ -13,13 +13,14 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r test/requirements.txt
-      - run: make check
+      - run: make check bench
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: digital
           path: |
             build/*.bin
+            build/Rivet.html
             build/synth.log
             build/traces.json
             test/results.xml
@@ -36,6 +37,15 @@ jobs:
           tar -xzf suite.tgz
           echo "$PWD/oss-cad-suite/bin" >> "$GITHUB_PATH"
       - run: make formal
+      - run: make fpga
+      - uses: actions/upload-artifact@v7
+        with:
+          name: proofs-and-placement
+          path: |
+            build/formal/logfile.txt
+            build/route.json
+            build/route.log
+            build/ice40.log
   proofs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

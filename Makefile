@@ -45,3 +45,16 @@ proof:
 
 formal:
 	sby -f -d build/formal formal/lane.sby
+
+.PHONY: fpga bench
+fpga:
+	mkdir -p build
+	yosys -ql build/ice40.log -p 'read_verilog src/*.v fpga/bridge.v; synth_ice40 -top bridge -json build/fpga.json'
+	nextpnr-ice40 --hx8k --package ct256 --freq 25 --seed 17 --json build/fpga.json --report build/route.json --log build/route.log
+
+bench:
+	mkdir -p build
+	python3 tools/bundle.py
+	google-chrome --headless --disable-gpu --dump-dom "file://$(CURDIR)/build/Rivet.html" >build/rendered.html
+	grep -q 'Reply · 640 ns' build/rendered.html
+	grep -q 'width 0 1 11 15' build/rendered.html
