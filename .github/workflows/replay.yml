@@ -30,7 +30,9 @@ jobs:
             grep -i -m 10 'VIOLATED' "$p/checks.rpt" || true
           done
           for p in src/* info.yaml; do cmp "$p" "build/artifact/$p"; done
-          sha256sum build/artifact/tt_submission/*
+          find build/artifact/tt_submission -maxdepth 1 -type f -exec sha256sum {} +
+          jq 'with_entries(select(.key|test("CTS_|REPAIR|MARGIN|FANOUT|MAX_TRANSITION|WIRE_LENGTH|SLEW|DELAY|RESIZER|DENSITY|CORNER")))' build/artifact/tt_submission/resolved.json
+          grep -m 8 -E '(_11160_|_10811_|_11330_)' build/artifact/tt_submission/*.v || true
       - uses: actions/upload-artifact@v7
         with:
           name: tt_submission
