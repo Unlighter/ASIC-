@@ -1,0 +1,176 @@
+"""Independent peers first, then compare their entire run with Icarus."""
+import json
+import random
+from pathlib import Path
+
+from model import Engine
+from rivet import assemble
+
+fw = {p.stem: assemble(p.read_text()) for p in sorted(Path("firmware").glob("*.rv"))}
+for name, image in fw.items():
+    Path(f"build/{name}.bin").write_bytes(image.packed())
+stream = Path("build/cycles.txt").open("w")
+core = Engine()
+traces = {}
+covered = set()
+
+
+def tick(pins=15, cmd=None, data=0, reset=False):
+    if reset:
+        core.__init__()
+    else:
+        if core.running:
+            covered.add(core.image.words[core.pc] >> 12)
+        core.step(pins, cmd, data)
+    value = 0
+    for n, width in [(core.epoch, 8), (core.pc, 5), (core.fault, 4),
+                     (core.drive, 4), (core.oe, 4), (len(core.tx), 3),
+                     (len(core.rx), 3), (core.running, 1), (core.duration, 16),
+                     (core.x, 8), (core.y, 8), (core.rx[0] if core.rx else 0, 16)]:
+        assert 0 <= n < 1 << width
+        value = (value << width) | n
+    bus = 0 if cmd is None else 128 + cmd
+    print(f"{int(reset)} {bus:x} {data:x} {pins:x} {value:020x}", file=stream)
+    return core.drive
+
+
+def install(image, queue=(), fresh=True):
+    if fresh:
+        tick(reset=True)
+    tick(cmd=1)
+    for w in image.words:
+        tick(cmd=2, data=w)
+    for byte in queue:
+        tick(cmd=5, data=byte)
+    tick(cmd=3, data=image.od)
+    tick()
+
+
+def run(name, byte, source, limit=5000, trace=None):
+    install(fw[name], [] if byte is None else [byte])
+    rows = []
+    for t in range(limit):
+        p = source(t)
+        tick(p)
+        rows.append([core.pc, p, core.drive, core.oe, core.fault, len(core.rx)])
+        if core.fault or core.duration:
+            break
+    else:
+        raise AssertionError(name)
+    if trace:
+        traces[trace] = rows
+    return rows
+
+
+def bits(n, msb=False):
+    return [n >> (7-i if msb else i) & 1 for i in range(8)]
+
+
+def serial():
+    for byte in (0, 1, 0x55, 0xa6, 0xff):
+        frame = [0] + bits(byte) + [1]
+        rows = run("uart_tx", byte, lambda t: 0, trace="UART TX")
+        assert [r[2] for r in rows[2:-1]] == [b for b in frame for _ in range(217)]
+        for period in (212, 217, 222):
+            for stop in [0, 1]:
+                install(fw["uart_rx"])
+                for level in [0] + bits(byte) + [stop]:
+                    for _ in range(period):
+                        tick(level)
+                assert (core.fault, list(core.rx)) == ((0, [256+byte]) if stop else (4, []))
+        for mode in range(4):
+            cpol, cpha = divmod(mode, 2)
+            def peer(t):
+                return (bits(0x96, True)[min(7, max(0, t-10)//24)] << 2)
+            rows = run(f"spi{mode}", byte, peer, trace=f"SPI {mode}")
+            assert list(core.rx) == [0x196]
+            sampled = []
+            edges = []
+            for t, (a, b) in enumerate(zip(rows, rows[1:]), 1):
+                if (a[2] ^ b[2]) & 2:
+                    assert b[2] & 8 == 0
+                    edges.append(t)
+                    if (b[2] >> 1 & 1) == (cpol ^ cpha ^ 1):
+                        sampled.append(b[2] & 1)
+            assert sampled == bits(byte, True)
+            assert len(edges) == 16 and all(y-x == 12 for x,y in zip(edges,edges[1:]))
+
+
+def i2c():
+    for rate in [100, 400]:
+        for scenario in ["ACK", "NACK", "arbitration", "stretch", "stuck"]:
+            previous, clocks, levels, held = 1, [], [], 0
+            def peer(t):
+                nonlocal previous, held
+                assert not core.drive
+                scl = int(not (core.oe & 2))
+                sda = int(not (core.oe & 1))
+                if not previous and len(clocks) == 8 and scenario != "NACK":
+                    sda = 0
+                if not previous and not clocks and scenario == "arbitration":
+                    sda = 0
+                if scl and not previous:
+                    if scenario == "stuck" or (scenario == "stretch" and held < 65):
+                        held += 1
+                        scl = 0
+                    else:
+                        clocks.append(t)
+                        levels.append(sda)
+                if scl and len(clocks) == 9 and scenario != "NACK":
+                    sda = 0
+                if scl and len(clocks) == 1 and scenario == "arbitration":
+                    sda = 0
+                previous = scl
+                return 2*scl + sda
+            run("i2c"+str(rate), 0xa0, peer, trace=f"I2C {rate} {scenario}")
+            if scenario in ("arbitration", "stuck"):
+                assert core.fault == (4 if scenario == "arbitration" else 3)
+                assert not core.rx and core.oe == 0 and len(clocks) <= 1
+            else:
+                assert core.fault == 0 and list(core.rx) == [256+int(scenario == "NACK")]
+                assert len(clocks) == 10 and levels[:8] == bits(0xa0, True)
+                assert all(y-x >= (250 if rate == 100 else 63)
+                           for x,y in zip(clocks[:7],clocks[1:8]))
+
+
+def pulses():
+    # The first high is seen by IF at t=1. WIDTH starts counting at t=2.
+    for a in range(4, 12):
+        for b in range(7, 14):
+            for c in range(10, 17):
+                ok = 5 <= a-1 <= 9 and 8 <= b <= 12 and 11 <= c <= 15
+                line = [0]+[1]*a+[0]*b+[1]*c+[0]*25
+                rows = run("pulse_lock", None, lambda t: line[t],
+                           trace="Pulse accepted" if ok else "Pulse refused")
+                assert (core.fault == 0) == ok
+                assert sum(r[2] == 2 for r in rows) == 16*ok
+
+
+def stress():
+    rng = random.Random(0x52a17)
+    install(assemble("gate auto zzz1\nforever: jump forever"))
+    for _ in range(65537):
+        tick()
+    assert core.fault == 2 and core.oe == 0
+    install(fw["uart_tx"], [45, 1])
+    tick()
+    install(fw["edge_capture"], fresh=False)
+    assert core.epoch == 1 and core.pending
+    for _ in range(3000):
+        tick()
+    assert core.epoch == 2 and len(core.rx) == 4
+    for image in list(fw.values()) + [assemble("gate auto zzzz\nload 19\nend")]:
+        install(image)
+        for _ in range(3500):
+            cmd = rng.choice([None]*12 + [5, 6, 9])
+            tick(rng.randrange(16), cmd, rng.randrange(256))
+    assert covered == set(range(16))
+
+
+serial()
+i2c()
+pulses()
+stress()
+stream.close()
+Path("build/traces.json").write_text(json.dumps(traces, separators=(",", ":")))
+print(f"{len(fw)} images, {len(covered)} opcode classes, {len(traces)} peer traces")

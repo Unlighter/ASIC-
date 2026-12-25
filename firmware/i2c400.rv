@@ -17,13 +17,13 @@ zero: out 0 msb 22
 set 1 1 1
 wait 1 1 512
 sleep 13
-tail: sleep 13
+tail: sleep 14
 set 1 0 10
 loop send
 set 0 1 24
 set 1 1 1
 wait 1 1 512
-in 0 msb 26
+in 0 msb 27
 set 1 0 10
 set 0 0 24
 set 1 1 1
