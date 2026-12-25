@@ -24,3 +24,13 @@ pre{overflow:auto;font:14px/1.8 monospace;min-height:220px}pre span{display:bloc
 footer{margin:28px 0 45px;border-top:1px solid var(--edge);padding-top:14px}
 @media(max-width:1050px){.grid{grid-template-columns:1fr 1.8fr}.grid section:last-child{grid-column:1/-1}}
 @media(max-width:680px){.grid{display:block}.grid section{margin-bottom:12px}header{font-size:11px}.intro p{font-size:16px}}
+nav button{margin:0}nav button[aria-pressed=true],.primary{background:var(--mint);color:#10181e}
+nav button[aria-pressed=true]:hover,.primary:hover{color:#10181e}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1px solid #45545d;border-radius:5px;padding:10px}
+#trace textarea{resize:vertical;overflow-wrap:anywhere}
+#plot{background:#070e14;width:100%;touch-action:pan-y;cursor:crosshair;display:block}
+#readout{color:var(--amber);font:14px/1.7 monospace;min-height:24px}
+#spi{max-height:310px;min-height:0;letter-spacing:.18em;color:#cedae4}
+#trace .legend span{font-weight:400;color:#9eafbb}
+@media(max-width:510px){header{height:70px;padding:0 3vw;gap:4px}header strong{font-size:18px;gap:5px}nav button{font-size:12px;padding:7px}.grid section{padding:14px}}

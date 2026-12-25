@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 .PHONY: check rtl lint synthesis proof formal
-check: lint synthesis rtl timing
+check: lint synthesis rtl timing mutate
 
 lint:
 	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module tt_um_unlighter_rivet src/*.v
@@ -15,7 +15,7 @@ rtl:
 	python3 -m cocotb_tools.check_results test/results.xml
 
 .PHONY: vectors
-vectors:
+vectors: windows
 	mkdir -p build
 	PYTHONPATH=tools python3 test/negative.py
 	PYTHONPATH=tools python3 test/witness_check.py
@@ -58,5 +58,18 @@ bench:
 	mkdir -p build
 	python3 tools/bundle.py
 	google-chrome --headless --disable-gpu --dump-dom "file://$(CURDIR)/build/Rivet.html" >build/rendered.html
+	grep -q "Reply at t=9" build/rendered.html
 	grep -q 'Reply · 640 ns' build/rendered.html
 	grep -q 'width 0 1 11 15' build/rendered.html
+
+.PHONY: windows
+windows:
+	mkdir -p build
+	node test/witness.js
+	PYTHONPATH=tools python3 test/scenes_check.py
+	iverilog -g2012 -s window_tb -o build/window test/window_tb.v src/witness.v
+	vvp build/window
+
+.PHONY: mutate
+mutate: windows
+	python3 test/mutants.py

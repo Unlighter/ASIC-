@@ -1,14 +1,51 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rivet · Pulse bench</title>
+<title>Rivet · Protocol bench</title>
 <link rel="stylesheet" href="scope.css">
 </head><body>
 <header><strong><svg width="37" height="24" viewBox="0 0 37 24" aria-hidden="true"><path stroke="currentColor" stroke-width="4" fill="none" d="M1 18h8V5h8v13h8V5h11"/></svg> Rivet</strong>
-<span>Pulse bench / 25 MHz</span></header>
-<main>
+<nav aria-label="Experiments"><button id="showTrace" aria-pressed="true">Witness</button>
+<button id="showTeach" aria-pressed="false">Pulse teacher</button></nav></header>
+<main id="trace">
+<section class="intro"><h1>One clock decides.</h1>
+<p>Load a four-bit request and a reply. Change a single sample to see exactly when the hardware withholds the reply.</p></section>
+<div class="grid">
+<section>
+<h2>01 &nbsp; Store</h2>
+<label for="scene">Experiment</label><select id="scene"></select>
+<p id="note"></p>
+<label for="req">Expected request</label><textarea rows="3" id="req" spellcheck="false"></textarea>
+<label for="res">Reply · optional</label><textarea rows="2" id="res" spellcheck="false"></textarea>
+<div class="pair"><label>Mask · hex<input id="mask" maxlength="1"></label>
+<label>Clock · MHz<input id="mhz" type="number" min="1" max="40"></label></div>
+<p>Each word is one level nibble and three hex digits for duration minus one. 7003 means four clocks of 7.</p>
+</section>
+<section class="scope">
+<h2>02 &nbsp; Incoming window</h2>
+<div class="controls" id="edits"><button id="match">Exact</button><button id="flip">Flip a bit</button>
+<button id="short">−1 clock</button><button id="long">+1 clock</button></div>
+<div class="legend"><b id="status" role="status"></b><span id="memory"></span></div>
+<svg id="plot" viewBox="0 0 700 302" role="img" aria-label="Gate, four input bits and four output bits on the same time axis"></svg>
+<input type="range" min="0" value="0" id="seek" aria-label="Sample clock">
+<div id="readout"></div>
+<label for="seen">Observed runs · paste a capture to compare</label>
+<textarea id="seen" rows="2" spellcheck="false"></textarea>
+<p>The cursor reads synchronized inputs and registered outputs. The low boundary clock belongs to neither burst. The first reply sample follows it.</p>
+</section>
+<section>
+<h2>03 &nbsp; Host transfer</h2>
+<p>One 32-bit frame per line. Pulse CS between frames. The final read collects the arm response.</p>
+<button class="primary" id="saveFrames">Save SPI</button>
+<button id="saveVcd">Save VCD</button>
+<pre id="spi"></pre>
+<p>These frames clear the store, append the two bursts and arm a single comparison. Observed samples arrive separately on UI3–6 with UI7 high.</p>
+</section></div>
+<footer>Offline digital model · one armed window · no asynchronous pin delays or electrical bus model. The physical SPI driver must check each response.</footer>
+</main>
+<main id="teach" hidden>
 <section class="intro"><h1>Teach a reply.</h1>
-<p>Give the chip a few pulse sequences. Then move one edge and watch the receiver decide whether to answer.</p></section>
+<p>At 25 MHz, give the chip a few pulse sequences. Then move one edge and watch the receiver decide whether to answer.</p></section>
 <div class="grid">
 <section>
 <h2>01 &nbsp; Training traces</h2>
@@ -40,4 +77,5 @@
 <button id="source">Save source</button>
 </section></div>
 <footer>Widths are counts from detection. The entry loop can miss the first two clocks of a physical high. This offline model covers the emitted pulse program only.</footer>
-</main><script src="scope.js"></script></body></html>
+</main><script src="scope.js"></script><script src="presets.js"></script><script src="witness.js"></script>
+<script src="bench.js"></script></body></html>
