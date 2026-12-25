@@ -1,0 +1,71 @@
+{
+  "revision": "acabe9d369dc64d7d918f5373eb2215431438bdb",
+  "source_run": 51783283453,
+  "netlist_sha256": "c711b9dbf39bde148ba1ddbb75deab1bb9885078e8f8d405f70559058a0780b1",
+  "spef_sha256": "5bebef97e96ce3ea7587c9a5e068269a4bd6603067b78b50f02cea83cc8beb32",
+  "pdk": "e73adb4045731ddec21634146d536380057f6a26",
+  "functional": {
+    "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795040708/job/160124986163",
+    "passed": [
+      "load_exchange_and_isolation",
+      "live_exchange",
+      "loopback_and_crc",
+      "witness_round_trip",
+      "witness_limits",
+      "i2c_fixture"
+    ]
+  },
+  "timed": {
+    "slow": {
+      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795412303/job/160126169039",
+      "passed": [
+        "load_exchange_and_isolation",
+        "live_exchange",
+        "loopback_and_crc",
+        "witness_round_trip",
+        "witness_limits",
+        "i2c_fixture"
+      ],
+      "sinks": 51003,
+      "outputs": 24,
+      "arcs": 47256,
+      "miso_transitions": 2980,
+      "min_ns": 2.039,
+      "max_ns": 2.096
+    },
+    "typ": {
+      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795412303/job/160126169107",
+      "passed": [
+        "load_exchange_and_isolation",
+        "live_exchange",
+        "loopback_and_crc",
+        "witness_round_trip",
+        "witness_limits",
+        "i2c_fixture"
+      ],
+      "sinks": 51003,
+      "outputs": 24,
+      "arcs": 47256,
+      "miso_transitions": 2980,
+      "min_ns": 1.309,
+      "max_ns": 1.352
+    },
+    "fast": {
+      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795412303/job/160126169160",
+      "passed": [
+        "load_exchange_and_isolation",
+        "live_exchange",
+        "loopback_and_crc",
+        "witness_round_trip",
+        "witness_limits",
+        "i2c_fixture"
+      ],
+      "sinks": 51003,
+      "outputs": 24,
+      "arcs": 47256,
+      "miso_transitions": 2980,
+      "min_ns": 0.901,
+      "max_ns": 0.922
+    }
+  }
+}
