@@ -13,9 +13,11 @@ assume a 25 MHz system clock unless the table says otherwise. Connect a
 | SCK, idle low | UI1 | in |
 | CS, idle high | UI2 | in |
 | MISO, dedicated | UO0 | out |
+| Recorder D0…D3 | UI3–6 | in |
+| Recorder gate | UI7 | in |
 | Scope channels | UO1–7 and UIO0–7 | observe |
 
-Hold unused dedicated inputs low. For I²C connect SDA and SCL separately
+Hold unused dedicated inputs low. Keep CS high when idle. For I²C connect SDA and SCL separately
 to 3.3 V through external pull-ups. Start with 4.7 kΩ on a short,
 low-capacitance bus and check rise time on a scope. At 400 kHz use
 a measured rise time of at most 300 ns and verify sink current. 1-Wire
@@ -63,7 +65,7 @@ assert port.pop(1) == (epoch, 0xA6)
 ```
 
 5. Scope the start bit. It should be 8.68 µs at 25 MHz. UO3 and UO4
-   indicate buffered results. If UO5 or UO6 asserts, read
+   indicate buffered results when Witness is clear. If UO5 or UO6 asserts, read
    `port.command(lane, 7)` before reloading. For a fresh start, issue
    STOP and upload again. Reload after every power cycle or deselection.
 
@@ -80,6 +82,10 @@ except for the scratch output P3 noted below.
 
 | Image | Setup and observable result | Boundary |
 |---|---|---|
+| uart40_tx, uart40_rx | **40 MHz**, 8N1, P0, 115274 baud nominal | Same host procedure as the 25 MHz pair, 347 clocks per bit |
+| i2c40_100, i2c40_400 | **40 MHz** address probes | Same interface as the 25 MHz probes |
+| i2c_target | **40 MHz**, arm on idle bus with a write address byte. P0 SDA, P1 SCL, P3 scratch | One write, both ACKs and STOP check. Foreign address faults and releases. Reload to rearm. No reads or repeated START |
+| i2c_write | **40 MHz**, address from TX, data 36 hex at PC 15, returns two ACK bits | Isolated bus. Sends second byte even on NACK. No stretching during STOP |
 | uart_tx | P0, TX byte, 115207 baud nominal, 8N1 | Idle high |
 | uart_rx | P0, returns validated 8N1 byte | Start glitch filter, bad stop halts, full queue misses arrivals |
 | uart_ack | P0 input, P1 sends 06 after valid stop, result is input byte | Half duplex. Peer must wait |
@@ -99,17 +105,22 @@ except for the scratch output P3 noted below.
 | manchester | P0 line, P3 scratch | 500 kbit/s payload in bursts. One rises at center. No Ethernet framing |
 | usb_ls_ack | **24 MHz system clock**, P0 D−, P1 D+, TX token | Pre-encoded low-speed sync, ACK PID, SE0 for two cells and J. No attach, decoding, clock recovery or enumeration |
 
-The I²C presets target Standard and Fast timing. An SCL-high wait follows
+The I²C **probe** presets target Standard and Fast timing. An SCL-high wait follows
 release and tolerates up to 512 observations. At 25 MHz this is only
 20.48 µs. On an ideal digital bus, the minimum data periods in the
-controller programs are 252 and 63 cycles before pad/synchronizer delay.
+25 MHz probe programs are 252 and 63 cycles before pad/synchronizer delay.
+The 40 MHz probes budget at least 400 and 100 clocks. At this rate
+a 512-sample wait lasts 12.8 µs. The independent target tests use
+symmetric half-phases of 54 and 200 clocks at 40 MHz. Arm only when the bus is
+idle. The entire transaction, including polling for START, must fit
+the 65,535-clock watchdog. The [three-pass experiment](witness.md)
+connects the 40 MHz controller, target and recorder.
 Physical pull-ups, loading, competing controllers and threshold behavior
-must be checked separately. This is a bench controller with contention
-detection, not a complete multi-controller implementation.
+must be checked separately. Contention detection covers the address probes. Use the other images on an exclusive bus.
 
 ## Reprogram with a measured example
 
-Open [the bench](../lab/index.html) locally or use the CLI.
+Select **Pulse teacher** in [the offline bench](../lab/Rivet.html) or use the CLI.
 
 ```sh
 python3 tools/teach.py examples/knock.json > knock.rv
@@ -122,8 +133,8 @@ alternating run. The compiler takes column extrema, adds the selected
 tolerance and converts run lengths to additional sample counts. It rejects
 an unencodable interval and any negative example inside the resulting
 box. The classifier accepts unseen combinations inside that box, so add
-counterexamples for correlations that matter. The on-chip capture example
-is too slow for these short pulses. Use the supplied CSV-like numeric rows
+counterexamples for correlations that matter. For on-chip measurements use Witness at the same 25 MHz.
+The decimated edge_capture lane program misses short pulses. Use the supplied CSV-like numeric rows
 in the browser or arrays in JSON.
 
 Load the new binary and apply high for 8 clocks, low for 11 and high for

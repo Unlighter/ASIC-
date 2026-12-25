@@ -1,5 +1,31 @@
 # Programming Rivet
 
+## System boundary
+
+```mermaid
+flowchart LR
+  host["UI0–2 · SPI"] --> packet["32 bits + residue check"]
+  packet --> A["Lane A · 2 × 32 words"]
+  packet --> B["Lane B · 2 × 32 words"]
+  packet --> W["Witness · 64 runs"]
+  A <--> pinsA["UIO0–3"]
+  B <--> pinsB["UIO4–7"]
+  gate["UI7 · gate"] --> W
+  data["UI3–6 · samples"] --> W
+  A --> mux["Status / reply"]
+  B --> mux
+  W --> mux
+  mux --> out["UO1–4"]
+  packet --> miso["UO0 · pipelined read"]
+```
+
+The lanes and [Witness](witness.md) advance on the same clock. They
+have separate memories. A host command can address exactly one unit.
+The lanes never drive each other's pads. Witness never changes UIO
+enables. It borrows four status outputs for its response. Losing the
+instantaneous status view is the cost of a four-bit replay port.
+The host can always poll the lanes. UO5–7 retain their fault functions.
+
 ## Transaction model
 
 A lane owns four adjacent pads. A can only drive UIO[3:0], B can only
@@ -130,17 +156,18 @@ waiting at the gate.
 Use a dedicated four-wire SPI mode 0 link. Each CS assertion transfers
 one 32-bit word, MSB first. Keep CS and each SCK half-phase stable at
 least five system clocks. Use 1 MHz or less at 25 MHz, with 2 µs guards
-on CS. MOSI bits 31..24 hold lane in bit 7 and opcode in bits 6..0, then
+on CS. For lane frames, MOSI bits 31..24 hold lane in bit 7 and opcode in bits 6..0, then
 16 bits of argument. The last byte is CRC-8 polynomial 0x07, initial zero,
 MSB first, no reflection or final XOR over the first three bytes. Incorrect
 length or residue produces E0FF without issuing a request. This detects
 transport errors but does not authenticate images or detect every dropped
 or duplicated frame. Check the append index on every write.
 
+Command bytes 20–2F hex select [Witness](witness.md#on-the-wire) instead.
 MISO returns the previous response in bits 31..16 followed by zeros.
 Send a status command to retrieve a pending response. MISO remains driven
 when deselected. First response is 5249 hex. UO[7] indicates a malformed
-last host frame. UO[6:5] are B,A fault, [4:3] B,A RX nonempty, [2:1] B,A
+last host frame. Unless Witness owns UO[4:1], UO[6:5] are B,A fault, [4:3] B,A RX nonempty, [2:1] B,A
 running (including waiting at gate), [0] MISO.
 
 | Op | Request | 16-bit response, hex unless stated |
