@@ -206,3 +206,52 @@ theorem exact_or_silent (q r seen : List Nat) (sent : answer q r seen ≠ []) :
   · contradiction
 
 end Witness
+
+namespace Witness
+
+abbrev Bus := BitVec 4
+
+-- The comparator uses one XOR/AND per bit. The reference specification
+-- projects each trace separately onto the pins selected by the host.
+theorem pins_agree (x y mask : Bus) :
+    ((x ^^^ y) &&& mask) = 0 ↔ (x &&& mask) = (y &&& mask) := by
+  bv_decide
+
+def scan (mask : Bus) : List Bus → List Bus → Bool
+  | [], [] => true
+  | x :: xs, y :: ys =>
+      if ((x ^^^ y) &&& mask) = 0 then scan mask xs ys else false
+  | _, _ => false
+
+def projected (mask : Bus) (xs : List Bus) := xs.map (fun x => x &&& mask)
+
+theorem scan_iff (mask : Bus) (expected observed : List Bus) :
+    scan mask expected observed = true ↔
+      projected mask expected = projected mask observed := by
+  induction expected generalizing observed with
+  | nil => cases observed <;> simp [scan, projected]
+  | cons x xs ih =>
+    cases observed with
+    | nil => simp [scan, projected]
+    | cons y ys =>
+      rw [scan, pins_agree]
+      by_cases equal : x &&& mask = y &&& mask
+      · rw [if_pos equal, ih]
+        simp [projected, equal]
+      · rw [if_neg equal]
+        simp [projected, equal]
+
+theorem gate_length (m : Bus) (q s : List Bus) (h : scan m q s = true) :
+    q.length = s.length := by
+  have same := congrArg List.length ((scan_iff m q s).mp h)
+  simpa [projected] using same
+
+-- A matching prefix does not relax any requirement on the remaining samples.
+theorem drop_prefix (m : Bus) (p q s : List Bus) :
+    scan m (p ++ q) (p ++ s) = true ↔ scan m q s = true := by
+  rw [scan_iff, scan_iff]
+  simp [projected]
+
+#print axioms scan_iff
+#print axioms drop_prefix
+end Witness

@@ -1,0 +1,49 @@
+name: Timed replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [witness]
+    paths: ['evidence/layout-run']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    strategy:
+      fail-fast: false
+      matrix:
+        corner: [fast, typ, slow]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog opensta
+          pip install -r test/requirements.txt
+      - name: Extract pin delays and exercise the selected netlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORNER: ${{ matrix.corner }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            id=$(cat evidence/layout-run)
+            [[ "$id" =~ ^[0-9]+$ ]]
+            gh run download "$id" -n tt_submission -D build/artifact
+            python3 timing/run.py "$CORNER" build/artifact
+          else
+            python3 timing/run.py "$CORNER"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: delays-${{ matrix.corner }}
+          path: |
+            build/delay/*/*.log
+            build/delay/*/*.sdf
+            build/delay/*/results.xml
