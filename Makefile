@@ -21,6 +21,7 @@ vectors:
 	PYTHONPATH=tools python3 test/vectors.py
 	iverilog -g2012 -s lane_tb -o build/lane test/lane_tb.v src/lane.v
 	vvp build/lane
+	node test/lab.js
 
 .PHONY: timing
 timing: vectors
@@ -37,7 +38,7 @@ proof:
 	PYTHONPATH=tools python3 formal/bind.py >> build/Check.lean
 	cat formal/Binaries.lean >> build/Check.lean
 	lean -DwarningAsError=true build/Check.lean
-	sed 's/def uart_tx : List Nat := \\[273,/def uart_tx : List Nat := [272,/' build/Check.lean > build/Mutant.lean
+	sed 's/def uart_tx : List Nat := \[273,/def uart_tx : List Nat := [272,/' build/Check.lean > build/Mutant.lean
 	! lean build/Mutant.lean > build/rejected.log
 	grep 'error:' build/rejected.log
 
