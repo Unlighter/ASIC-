@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [witness]
-    paths: ['evidence/layout-run']
+    paths: ['evidence/layout-run', 'timing/**', '.github/workflows/delays.yml']
 permissions:
   contents: read
   actions: read
@@ -24,7 +24,12 @@ jobs:
           python-version: '3.11'
       - run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog opensta
+          sudo apt-get install -y iverilog tcl8.6
+          curl -fsSL --retry 4 -o sta.deb 'https://deb.debian.org/debian/pool/main/o/opensta/opensta_0~20191111gitc018cb2+dfsg-1.1_amd64.deb'
+          echo "070f1da9b307cc9273453ea50e7dffbadf1b95ee8712f2430f518bc7008e4e10  sta.deb" | sha256sum -c -
+          dpkg-deb -x sta.deb tools-sta
+          tools-sta/usr/bin/sta -version
+          echo "$PWD/tools-sta/usr/bin" >> "$GITHUB_PATH"
           pip install -r test/requirements.txt
       - name: Extract pin delays and exercise the selected netlist
         env:
