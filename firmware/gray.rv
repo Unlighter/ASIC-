@@ -1,0 +1,8 @@
+# Two-bit Gray phase source. Only one pin changes at each transition.
+gate auto zz00
+drive zz00 13
+drive zz01 16
+drive zz11 16
+drive zz10 16
+drive zz00 1
+end

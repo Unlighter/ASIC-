@@ -164,7 +164,7 @@ def stress():
         for _ in range(3500):
             cmd = rng.choice([None]*12 + [5, 6, 9])
             tick(rng.randrange(16), cmd, rng.randrange(256))
-    assert covered == set(range(16))
+    assert covered == set(range(16)), set(range(16)) - covered
 
 
 serial()
