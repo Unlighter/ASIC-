@@ -6,8 +6,9 @@ driving a transaction. A lane can check an input sequence, withhold a
 response on failure and identify the instruction that rejected it.
 
 [![Checks](https://github.com/Unlighter/ASIC-/actions/workflows/verify.yml/badge.svg)](https://github.com/Unlighter/ASIC-/actions/workflows/verify.yml)
-[![Tiny Tapeout](https://github.com/Unlighter/ASIC-/actions/workflows/gds.yaml/badge.svg)](https://github.com/Unlighter/ASIC-/actions/workflows/gds.yaml)
 [![UART](https://github.com/Unlighter/ASIC-/actions/workflows/parrot.yml/badge.svg)](https://github.com/Unlighter/ASIC-/actions/workflows/parrot.yml)
+
+**[Download the checked CMOS5L layout](evidence/Rivet-CMOS5L.zip)** · [Physical results](docs/physical.md) · [9 prechecks and 3 gate tests](https://github.com/Unlighter/ASIC-/actions/runs/51756855843)
 
 [Architecture and ISA](docs/architecture.md) · [Board guide and firmware](docs/bench.md) · [Verification](docs/verification.md) · [Datasheet](docs/info.md)
 
@@ -67,6 +68,8 @@ distinguishes transactions, byte primitives and waveform experiments.
 
 ## Build and reproduce
 
+Run `python3 tools/verify_archive.py` to check the committed physical bundle offline.
+
 Use Python 3.11, Icarus Verilog, Verilator, Yosys, Make, OCaml and Node.
 The assembler and model use the Python standard library. Only the
 top-level RTL simulation needs cocotb.
@@ -91,8 +94,9 @@ for the proof boundaries and reproduction notes.
 
 Tiny Tapeout IHP SG13CMOS5L, 6×4 tiles, 25 MHz target. The
 [physical workflow](.github/workflows/gds.yaml) runs the Tiny Tapeout
-hardening, precheck and gate-level jobs. Check the build records before
-using any layout. This design has no silicon measurements.
+hardening, precheck and gate-level jobs. The selected layout achieved +21.480 ns worst setup and +0.106 ns
+worst hold with zero reported slew, capacitance and fanout violations.
+These are post-route estimates. This design has no silicon measurements.
 
 This project targets the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
 See [design provenance and AI use](docs/verification.md#development-and-attribution).
