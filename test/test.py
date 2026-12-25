@@ -120,3 +120,58 @@ async def live_exchange(dut):
     assert await send(dut, 0x80) == 0x200
     assert int(dut.uio_oe.value) == 0x13
     assert int(dut.uio_out.value) & 16 == 0
+
+
+@cocotb.test()
+async def loopback_and_crc(dut):
+    """Use the exact binary programs and jumper described in docs/bench.md."""
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    from rivet import assemble
+
+    await start(dut)
+    for bit in range(32):
+        await send(dut, 5, 0xa6, flip=1 << bit)
+        assert await send(dut, 0) == 0xe0ff
+    assert await send(dut, 0) == 0
+    await send(dut, 128)
+    assert await send(dut, 0) == 0
+
+    for idx, name in enumerate(["uart_tx", "uart_rx"]):
+        program = assemble((root / "firmware" / (name + ".rv")).read_text())
+        await image(dut, list(program.words), idx, program.od)
+
+    async def jumper():
+        while True:
+            await FallingEdge(dut.clk)
+            assert int(dut.uio_oe.value) == 1
+            tx = int(dut.uio_out.value) & 1
+            dut.uio_in.value = 0xef | (tx << 4)
+
+    cable = cocotb.start_soon(jumper())
+    for byte in [0xa6, 0x00, 0xff, 0x81]:
+        await send(dut, 5, byte)
+        assert await send(dut, 0) == 0x5a05
+        await ClockCycles(dut.clk, 2200)
+        await send(dut, 0x86)
+        assert await send(dut, 0) == (0x100 | byte)
+        assert int(dut.uo_out.value) & 0x60 == 0
+    cable.cancel()
+    # Replace the loopback by an external break. A low stop must never
+    # publish the accumulated byte. Check the fault at RX PC 8 instead.
+    dut.uio_in.value = 0xef
+    await ClockCycles(dut.clk, 2400)
+    await send(dut, 0x86)
+    assert await send(dut, 0x87) == 0xe006
+    assert await send(dut, 0) == 0x08e4
+    # A new reset invalidates all code and queue state.
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 10)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 10)
+    assert await send(dut, 128) == 0x5249
+    assert await send(dut, 0) == 0
+    assert await send(dut, 0) == 0
+    assert int(dut.uio_oe.value) == 0

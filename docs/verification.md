@@ -36,6 +36,11 @@ nonterminating image must trip the watchdog and release its pins.
 The random phase is additional instruction stress. Class coverage is
 not branch, mutation or exhaustive state coverage.
 
+The loopback test assembles the UART images, programs both lanes through
+the actual host port and models a jumper from UIO0 to UIO4. It checks
+four returned epoch-tagged bytes and a bad-stop fault, tests every
+single-bit corruption of a 32-bit PUSH frame and resets both lanes.
+
 The top-level live exchange test runs a ten-clock output on lane A and
 stages a replacement in the middle of a long loop on lane B. It checks
 pin levels and enables over 15,000 clocks, observes pending status and
