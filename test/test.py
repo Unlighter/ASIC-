@@ -19,7 +19,7 @@ async def start(dut):
     dut.rst_n.value = 0
     dut.ui_in.value = 4
     dut.uio_in.value = 255
-    cocotb.start_soon(Clock(dut.clk, 40, unit="ns").start())
+    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
     await ClockCycles(dut.clk, 12)
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 12)
@@ -175,3 +175,76 @@ async def loopback_and_crc(dut):
     assert await send(dut, 0) == 0
     assert await send(dut, 0) == 0
     assert int(dut.uio_oe.value) == 0
+
+
+async def control(dut, op, arg=0):
+    await send(dut, op, arg)
+    return await send(dut, 0)
+
+
+async def probe(dut, samples, tail):
+    """Sample outputs on falling edges after each of two input registers."""
+    await FallingEdge(dut.clk)
+    out = []
+    for i in range(len(samples) + tail):
+        dut.ui_in.value = 4 | ((128 | samples[i] << 3) if i < len(samples) else 0)
+        await FallingEdge(dut.clk)
+        out.append((int(dut.uo_out.value) >> 1) & 15)
+    return out
+
+
+@cocotb.test()
+async def witness_round_trip(dut):
+    await start(dut)
+    # Both lanes keep their pads while the observer records a four-bit bus.
+    await image(dut, [0x111, 0xf000])
+    await image(dut, [0x122, 0xf000], 1)
+    assert await control(dut, 0x22) == 0x5a22
+    request = [3, 3, 4, 7, 7, 7, 7, 0]
+    await probe(dut, request, 8)
+    assert await control(dut, 0x26) == 4
+    for row, word in enumerate([0x3001, 0x4000, 0x7003, 0x0000]):
+        assert await control(dut, 0x25, row) == word
+    assert await control(dut, 0x23) == 0x5a23
+    out = await probe(dut, [15], 16)
+    assert out == [0]*3 + request + [0]*6, out
+    for i, word in enumerate([0xc002, 0xb000, 0x5001]):
+        assert await control(dut, 0x21, word) == i+4
+    assert await control(dut, 0x24, 0xf084) == 0x5a24
+    for _ in range(2):
+        out = await probe(dut, request, 14)
+        assert out == [0]*11 + [12]*3 + [11, 5, 5] + [0]*5, out
+    assert await control(dut, 0x2a) == 2
+    for bad, reason in [(request[:5]+[6]+request[6:], 2),
+                        (request[:-1], 3), (request+[0], 4)]:
+        await control(dut, 0x29)
+        assert await control(dut, 0x24, 0xf004) == 0x5a24
+        assert not any(await probe(dut, bad, 15))
+        assert (await control(dut, 0x26) >> 9) & 7 == reason
+        assert await control(dut, 0x2a) == 0
+        if reason == 2:
+            assert await control(dut, 0x27) == 0x276
+            assert await control(dut, 0x28) == 2
+    assert int(dut.uio_oe.value) == 0x21
+    assert int(dut.uio_out.value) == 0x21
+
+
+@cocotb.test()
+async def witness_limits(dut):
+    await start(dut)
+    assert await control(dut, 0x23) == 0xe023
+    assert await control(dut, 0x22) == 0x5a22
+    await probe(dut, [9]*4097, 6)
+    assert await control(dut, 0x25, 0) == 0x9fff
+    assert await control(dut, 0x25, 1) == 0x9000
+    for n in (64, 65):
+        await control(dut, 0x22)
+        await probe(dut, [i & 15 for i in range(n)], 8)
+        status = await control(dut, 0x26)
+        assert (status & 127) == 64
+        assert (status >> 9) & 7 == n - 64
+        assert await control(dut, 0x25, 63) == 0xf000
+        assert await control(dut, 0x21) == 0xe021
+    assert await control(dut, 0x23) == 0xe023
+    assert await control(dut, 0x20) == 0x5a20
+    assert await control(dut, 0x26) == 0

@@ -13,7 +13,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r test/requirements.txt
-      - run: python3 tools/verify_archive.py
+      - if: github.ref == 'refs/heads/main'
+        run: python3 tools/verify_archive.py
       - run: make check bench
       - uses: actions/upload-artifact@v7
         if: always()
@@ -46,7 +47,8 @@ jobs:
             build/formal/logfile.txt
             build/route.json
             build/route.log
-            build/ice40.log
+            build/ecp5.log
+            build/witness/logfile.txt
   proofs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

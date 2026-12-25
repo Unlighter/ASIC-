@@ -45,12 +45,13 @@ proof:
 
 formal:
 	sby -f -d build/formal formal/lane.sby
+	sby -f -d build/witness formal/witness.sby
 
 .PHONY: fpga bench
 fpga:
 	mkdir -p build
-	yosys -ql build/ice40.log -p 'read_verilog src/*.v fpga/bridge.v; synth_ice40 -top bridge -json build/fpga.json'
-	nextpnr-ice40 --hx8k --package ct256 --freq 25 --seed 17 --json build/fpga.json --report build/route.json --log build/route.log
+	yosys -ql build/ecp5.log -p 'read_verilog src/*.v fpga/bridge.v; synth_ecp5 -top bridge -json build/fpga.json'
+	nextpnr-ecp5 --25k --package CABGA381 --freq 40 --seed 17 --json build/fpga.json --report build/route.json --log build/route.log
 
 bench:
 	mkdir -p build

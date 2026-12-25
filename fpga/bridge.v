@@ -3,6 +3,7 @@
 `default_nettype none
 module bridge (
     input wire clock, reset_n, mosi, sck, cs_n,
+    input wire [4:0] probe,
     output wire [7:0] status,
     inout wire [7:0] pins
 );
@@ -15,7 +16,7 @@ module bridge (
     endgenerate
     tt_um_unlighter_rivet chip (
         .clk(clock), .rst_n(reset_n), .ena(1'b1),
-        .ui_in({5'b0, cs_n, sck, mosi}), .uo_out(status),
+        .ui_in({probe, cs_n, sck, mosi}), .uo_out(status),
         .uio_in(pins), .uio_out(data), .uio_oe(oe)
     );
 endmodule

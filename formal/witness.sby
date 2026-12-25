@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 12
+
+[engines]
+abc pdr
+
+[script]
+read -formal witness.v
+prep -top rivet_witness
+
+[files]
+src/witness.v

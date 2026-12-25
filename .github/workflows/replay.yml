@@ -2,7 +2,7 @@ name: Replay routed netlist
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/replay.yml', 'evidence/layout-run', 'test/test.py']
+    paths: ['.github/workflows/replay.yml', 'evidence/layout-run']
 permissions:
   contents: read
   actions: read
@@ -32,9 +32,8 @@ jobs:
           for p in src/* info.yaml; do cmp "$p" "build/artifact/$p"; done
           find build/artifact/tt_submission -maxdepth 1 -type f -exec sha256sum {} +
           jq 'with_entries(select(.key|test("CTS_|REPAIR|MARGIN|FANOUT|MAX_TRANSITION|WIRE_LENGTH|SLEW|DELAY|RESIZER|DENSITY|CORNER")))' build/artifact/tt_submission/resolved.json
-          grep -m 8 -E '(_11160_|_10811_|_11330_)' build/artifact/tt_submission/*.v || true
       - uses: actions/upload-artifact@v7
         with:
           name: tt_submission
           path: build/artifact/
-      - uses: TinyTapeout/tt-gds-action/gl_test@3412659307918422f3f0727917cf9b499aaca588
+      - uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a

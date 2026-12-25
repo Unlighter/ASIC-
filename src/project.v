@@ -44,6 +44,20 @@ module tt_um_unlighter_rivet (
     wire [7:0] oe;
     wire [1:0] busy, ready, failed;
     wire selected = packet[31];
+    wire witness_req = packet[31:28] == 4'h2;
+    wire [15:0] witness_reply;
+    wire owns;
+    wire [3:0] wave;
+    reg [4:0] probe_meta, probe;
+    always @(posedge clk) begin
+        probe_meta <= reset ? 0 : ui_in[7:3];
+        probe <= reset ? 0 : probe_meta;
+    end
+    rivet_witness observer (
+        .clk(clk), .reset(reset), .request(accept && witness_req),
+        .cmd(packet[27:24]), .data(packet[23:8]), .trigger(probe[4]),
+        .sample(probe[3:0]), .reply(witness_reply), .owns(owns), .wave(wave)
+    );
     wire feedback = crc[7] ^ mosi;
 
     always @(posedge clk) begin
@@ -59,7 +73,7 @@ module tt_um_unlighter_rivet (
             crc <= 0;
             if (finish) begin
                 bad_frame <= !accept;
-                response <= accept ? (selected ? b_reply : a_reply) : 16'he0ff;
+                response <= accept ? (witness_req ? witness_reply : selected ? b_reply : a_reply) : 16'he0ff;
             end
         end else begin
             if (last_cs) shifter <= response;
@@ -85,6 +99,6 @@ module tt_um_unlighter_rivet (
         .running(busy[1]), .ready(ready[1]), .failed(failed[1])
     );
     assign uio_oe = oe & {8{rst_n && !reset}};
-    assign uo_out = {bad_frame,failed,ready,busy,shifter[15]};
-    wire _unused = &{1'b0,ui_in[7:3],packet[7:0]};
+    assign uo_out = {bad_frame,failed,owns ? wave : {ready,busy},shifter[15]};
+    wire _unused = &{1'b0,packet[7:0]};
 endmodule
