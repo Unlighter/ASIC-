@@ -1,0 +1,38 @@
+name: Replay routed netlist
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/replay.yml', 'evidence/layout-run', 'test/test.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify design inputs and show physical checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(cat evidence/layout-run)
+          [[ "$id" =~ ^[0-9]+$ ]]
+          gh run view "$id" --json jobs,workflowName | jq -e '.workflowName == "gds" and any(.jobs[]; .name=="gds" and .conclusion=="success")'
+          gh run download "$id" -n GDS_logs -D build/logs
+          gh run download "$id" -n tt_submission -D build/artifact
+          find build/logs -path '*/final/metrics.json' -exec jq 'with_entries(select(.key|test("__(ws|tns|violations|area|utilization|count)($|__)")))' {} \;
+          for p in build/logs/runs/wokwi/*-openroad-stapostpnr/*/; do
+            echo "$p"
+            head -40 "$p/violator_list.rpt"
+            grep -i -m 10 'VIOLATED' "$p/checks.rpt" || true
+          done
+          for p in src/* info.yaml; do cmp "$p" "build/artifact/$p"; done
+          sha256sum build/artifact/tt_submission/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tt_submission
+          path: build/artifact/
+      - uses: TinyTapeout/tt-gds-action/gl_test@3412659307918422f3f0727917cf9b499aaca588
