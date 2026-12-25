@@ -1,0 +1,45 @@
+name: Layout receipt
+on:
+  workflow_run:
+    workflows: ["gds"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Successful gds workflow run number (Actions URL ID)
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  package:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BUILD_ID: ${{ inputs.run || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify upstream jobs and download evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$BUILD_ID" =~ ^[0-9]+$ ]]
+          mkdir -p build/evidence
+          gh run view "$BUILD_ID" --json headSha,conclusion,workflowName,url,jobs > build/evidence/upstream.json
+          jq -e '.workflowName=="gds" and .conclusion=="success" and ([.jobs[] | select(.conclusion=="success") | .name] | contains(["gds","gl_test","precheck"]))' build/evidence/upstream.json
+          for item in tt_submission precheck_reports gatelevel_test_results GDS_logs; do
+            gh run download "$BUILD_ID" -n "$item" -D "build/$item"
+          done
+      - run: python3 tools/receipt.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: physical-evidence
+          path: |
+            build/evidence/
+            build/tt_submission/tt_submission/
+            build/precheck_reports/
+            build/gatelevel_test_results/results.xml

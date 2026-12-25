@@ -78,3 +78,18 @@ The CMOS5L configuration, test harness and physical workflow adapt the
 Changes include the top and source list, 6×4 allocation, 40 ns clock
 constraint, test hookup and workflow triggers. Third-party tools and
 PDK data remain under their own licenses.
+
+## Reproduction links
+
+[Digital, Lean, formal and FPGA run](https://github.com/Unlighter/ASIC-/actions/runs/51746310908)
+and [independent UART reference](https://github.com/Unlighter/ASIC-/actions/runs/51744854245).
+The FPGA run used 5,449 of 7,680 logic cells and no block RAM.
+The routed internal clock estimate was 46.59 MHz against a 25 MHz
+constraint. Automatic pin placement was intentional. This says nothing
+about CMOS5L slack or external board timing.
+
+The [receipt workflow](../.github/workflows/receipt.yml) takes a successful
+Tiny Tapeout run, checks that the downloaded source and configuration
+match the checkout, reads the gate and precheck XML, and records file
+hashes alongside the flow metrics. Use the numeric Actions URL ID to
+rebuild a receipt while the original artifacts are retained.
