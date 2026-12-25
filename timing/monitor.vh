@@ -17,4 +17,3 @@
     if (transitions >= 100 && earliest > 0.1 && latest < 12.5)
       $display("Measured MISO %0d transitions at %0.3f..%0.3f ns",transitions,earliest,latest);
   end
-

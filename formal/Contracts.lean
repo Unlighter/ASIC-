@@ -234,11 +234,11 @@ theorem scan_iff (mask : Bus) (expected observed : List Bus) :
     cases observed with
     | nil => simp [scan, projected]
     | cons y ys =>
-      rw [scan, pins_agree]
+      rw [scan]
       by_cases equal : x &&& mask = y &&& mask
-      · rw [if_pos equal, ih]
+      · rw [if_pos ((pins_agree x y mask).mpr equal), ih]
         simp [projected, equal]
-      · rw [if_neg equal]
+      · rw [if_neg (mt (pins_agree x y mask).mp equal)]
         simp [projected, equal]
 
 theorem gate_length (m : Bus) (q s : List Bus) (h : scan m q s = true) :
