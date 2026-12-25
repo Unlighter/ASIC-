@@ -158,3 +158,51 @@ theorem framing (stop : Bool) (x : Nat) :
   cases stop <;> rfl
 
 end Rivet
+
+namespace Witness
+
+def pack (level clocks : Nat) := level * 4096 + (clocks - 1)
+def samples (w : Nat) := List.replicate (w % 4096 + 1) (w / 4096)
+def render (words : List Nat) := words.flatMap samples
+
+theorem decode (v n : Nat) (positive : 0 < n) (fits : n ≤ 4096) :
+    samples (pack v n) = List.replicate n v := by
+  unfold samples pack
+  have h : (v * 4096 + (n-1)) % 4096 + 1 = n := by omega
+  have k : (v * 4096 + (n-1)) / 4096 = v := by omega
+  rw [h,k]
+
+theorem append_exact (a b : List Nat) :
+    render (a ++ b) = render a ++ render b := by
+  simp [render]
+
+private theorem join_runs (v a b : Nat) :
+    List.replicate a v ++ List.replicate b v = List.replicate (a+b) v := by
+  induction a with
+  | zero => simp
+  | succ n ih => simp [Nat.succ_add, List.replicate_succ, ih]
+
+theorem split_long (v n : Nat) (h : 0 < n) (fits : n ≤ 4096) :
+    render [pack v 4096, pack v n] = List.replicate (4096+n) v := by
+  simp only [render, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+    decode v n h fits, decode v 4096 (by decide) (by decide)]
+  exact join_runs v 4096 n
+
+-- This is the full mask case. No prefix can release a nonempty response.
+def answer (request reply observed : List Nat) :=
+  if render request = observed then render reply else []
+
+theorem no_partial (q r seen : List Nat)
+    (h : seen.length ≠ (render q).length) : answer q r seen = [] := by
+  have ne : render q ≠ seen := fun eq => h (congrArg List.length eq.symm)
+  simp [answer, ne]
+
+theorem exact_or_silent (q r seen : List Nat) (sent : answer q r seen ≠ []) :
+    seen = render q ∧ answer q r seen = render r := by
+  unfold answer at *
+  split at sent
+  · rename_i eq
+    simp [eq]
+  · contradiction
+
+end Witness

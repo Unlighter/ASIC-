@@ -18,6 +18,7 @@ rtl:
 vectors:
 	mkdir -p build
 	PYTHONPATH=tools python3 test/negative.py
+	PYTHONPATH=tools python3 test/witness_check.py
 	PYTHONPATH=tools python3 test/vectors.py
 	iverilog -g2012 -s lane_tb -o build/lane test/lane_tb.v src/lane.v
 	vvp build/lane

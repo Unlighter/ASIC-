@@ -70,3 +70,63 @@ class Port:
         if result & 0x8000:
             raise OSError("read failed", result)
         return (result >> 8, result & 255)
+
+
+class Witness:
+    """Access the independent recorder. All methods use a shared Port."""
+
+    def __init__(self, port):
+        self.port = port
+
+    def _request(self, op, arg=0, expect=None):
+        self.port.exchange(0x20 + op, arg)
+        result = self.port.exchange(0)
+        if expect is not None and result != expect:
+            raise OSError("Witness command rejected", op, result)
+        return result
+
+    def clear(self):
+        self._request(0, expect=0x5a20)
+
+    def stop(self):
+        self._request(9, expect=0x5a29)
+
+    def capture(self):
+        self._request(2, expect=0x5a22)
+
+    def status(self):
+        word = self._request(6)
+        return dict(owns=word >> 15, phase=(word >> 12) & 7,
+                    fault=(word >> 9) & 7, mode=(word >> 7) & 3,
+                    size=word & 127)
+
+    def mismatch(self):
+        error = self._request(7)
+        return (error >> 8, self._request(8), (error >> 4) & 15, error & 15)
+
+    def passes(self):
+        return self._request(10)
+
+    def read(self):
+        state = self.status()
+        if state["phase"] or state["fault"] == 1:
+            raise ValueError("busy or truncated capture")
+        return [self._request(5, i) for i in range(state["size"])]
+
+    def append(self, words):
+        state = self.status()
+        n = state["size"]
+        if state["phase"] or state["fault"] == 1 or n + len(words) > 64:
+            raise ValueError("busy, truncated or insufficient capacity")
+        if any(type(w) is not int or not 0 <= w <= 65535 for w in words):
+            raise ValueError("invalid run")
+        for i, word in enumerate(words):
+            self._request(1, word, n+i)
+
+    def play(self, repeat=False):
+        self._request(3, 128 if repeat else 0, 0x5a23)
+
+    def match(self, split, mask=15, repeat=False):
+        if not 1 <= split <= 64 or not 1 <= mask <= 15:
+            raise ValueError("split or mask outside encoding")
+        self._request(4, (mask << 12) | (128 if repeat else 0) | split, 0x5a24)
