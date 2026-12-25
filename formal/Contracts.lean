@@ -94,3 +94,67 @@ theorem edge_inclusive (lo hi : Nat) (ok : lo ≤ hi) :
   simp [window, ok]
 
 end Rivet
+
+namespace Rivet
+
+-- A qualifying edge consumes one sample of the next run. The counter
+-- measures the remaining observations. Widths supplied here include the edge.
+def phase (lo hi n : Nat) : Bool :=
+  decide (0 < n ∧ n - 1 ≤ hi ∧ window lo hi (n-1) false = .advance)
+
+theorem run_length (lo hi n : Nat) :
+    phase lo hi n = true ↔ lo + 1 ≤ n ∧ n ≤ hi + 1 := by
+  by_cases h : lo ≤ n - 1 <;> simp [phase, window, h] <;> omega
+
+def responds : List (Nat × Nat) → List Nat → Bool
+  | [], [] => true
+  | (l, h) :: ws, n :: ns => phase l h n && responds ws ns
+  | _, _ => false
+
+def within : List (Nat × Nat) → List Nat → Prop
+  | [], [] => True
+  | (l, h) :: ws, n :: ns => (l + 1 ≤ n ∧ n ≤ h + 1) ∧ within ws ns
+  | _, _ => False
+
+theorem sequence_exact (ws : List (Nat × Nat)) (ns : List Nat) :
+    responds ws ns = true ↔ within ws ns := by
+  induction ws generalizing ns with
+  | nil => cases ns <;> simp [responds, within]
+  | cons w ws ih =>
+    obtain ⟨l, h⟩ := w
+    cases ns <;> simp [responds, within, run_length, ih]
+
+theorem refuse_outside (ws : List (Nat × Nat)) (ns : List Nat)
+    (h : ¬ within ws ns) : responds ws ns = false := by
+  cases e : responds ws ns with
+  | false => rfl
+  | true => exact (h ((sequence_exact ws ns).mp e)).elim
+
+def readWindow (w : Nat) := (w / 32 % 16, w % 32)
+def packWindow (level lo hi : Nat) := 57344 + 512 * level + 32 * lo + hi
+
+theorem field_roundtrip (level lo hi : Nat) (a : lo < 16) (b : hi < 32) :
+    readWindow (packWindow level lo hi) = (lo, hi) := by
+  unfold readWindow packWindow
+  apply Prod.ext <;> simp <;> omega
+
+-- Bit 0 leaves first. Model a simultaneous one-bit shift over a wire,
+-- independent of the payload at both ends before the first sample.
+def shift (s : BitVec 8 × BitVec 8) :=
+  (s.1 >>> 1, (s.2 >>> 1) ||| (s.1 <<< 7))
+
+theorem eight_bits (tx rx : BitVec 8) :
+    shift (shift (shift (shift (shift (shift (shift (shift (tx, rx)))))))) =
+      (0, tx) := by
+  simp [shift]
+  all_goals bv_decide
+
+-- The receiver branches past publication on a malformed stop sample.
+def stopResult (stop : Bool) (payload : Nat) :=
+  deliver (if stop then .publish else .fail) stop payload
+
+theorem framing (stop : Bool) (x : Nat) :
+    stopResult stop x = if stop then some x else none := by
+  cases stop <;> rfl
+
+end Rivet

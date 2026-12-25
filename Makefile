@@ -32,7 +32,14 @@ timing: vectors
 	! build/timing build/uart_rx.bin=2172
 
 proof:
-	lean -DwarningAsError=true formal/Contracts.lean
+	mkdir -p build
+	cat formal/Contracts.lean > build/Check.lean
+	PYTHONPATH=tools python3 formal/bind.py >> build/Check.lean
+	cat formal/Binaries.lean >> build/Check.lean
+	lean -DwarningAsError=true build/Check.lean
+	sed 's/def uart_tx : List Nat := \\[273,/def uart_tx : List Nat := [272,/' build/Check.lean > build/Mutant.lean
+	! lean build/Mutant.lean > build/rejected.log
+	grep 'error:' build/rejected.log
 
 formal:
 	sby -f -d build/formal formal/lane.sby
