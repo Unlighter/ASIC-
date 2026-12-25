@@ -1,0 +1,13 @@
+# Mode 0. CS low only after arming. External half-period 10..200 clocks.
+gate duplex zzzz
+poll: if 3 1 poll
+count 8
+bit: out 2 msb 1
+wait 1 1 256
+check 3 0
+in 0 msb 1
+wait 1 0 256
+loop bit
+drive zzzz 1
+wait 3 1 256
+publish

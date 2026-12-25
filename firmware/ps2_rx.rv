@@ -1,0 +1,18 @@
+# Device to host, P0 data P1 clock, 10..16 kHz at 4 MHz system clock.
+# Capture 8 data bits. Parity is skipped, verify framing only.
+gate rx zzzz
+if 1 1 idle
+check 0 0
+wait 1 1 512
+count 8
+bit: wait 1 0 512
+in 0 lsb 1
+wait 1 1 512
+loop bit
+wait 1 0 512
+wait 1 1 512
+wait 1 0 512
+check 0 1
+wait 1 1 512
+publish
+idle: end

@@ -1,0 +1,15 @@
+# Write 8 bits at standard speed with 70 us slots.
+.od 1
+gate tx zzz1
+count 8
+loopbit: bit 0 1 one
+set 0 0 250
+sleep 1250
+set 0 1 246
+jump shift
+one: set 0 0 150
+set 0 1 250
+sleep 1347
+shift: out 3 lsb 1
+loop loopbit
+end

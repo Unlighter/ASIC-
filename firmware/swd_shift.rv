@@ -1,0 +1,8 @@
+# One data byte only. External probe controls turnaround, P0 DIO, P1 CLK.
+gate tx zz00
+count 8
+bit: out 0 lsb 12
+set 1 1 12
+set 1 0 1
+loop bit
+end

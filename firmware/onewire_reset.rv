@@ -1,0 +1,15 @@
+# Reset low 480 us, sample presence 70 us after release.
+.od 1
+gate duplex zzz1
+set 0 0 2
+count 3
+hold: sleep 3998
+loop hold
+set 0 1 1
+sleep 1749
+in 0 msb 1
+sleep 4096
+sleep 4096
+sleep 2100
+check 0 1
+publish

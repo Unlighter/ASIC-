@@ -1,0 +1,34 @@
+# Host supplies (address << 1) | 1. Exclusive bus, idle at admission.
+.od 3
+gate duplex zz11
+set 0 0 130
+set 1 0 10
+count 8
+addr: out 0 msb 115
+set 1 1 1
+wait 1 1 512
+sleep 130
+set 1 0 10
+loop addr
+set 0 1 115
+set 1 1 1
+wait 1 1 512
+sleep 125
+check 0 0
+set 1 0 125
+count 8
+read: set 1 1 1
+wait 1 1 512
+in 0 msb 125
+set 1 0 125
+loop read
+set 1 1 1
+wait 1 1 512
+sleep 125
+set 1 0 10
+set 0 0 115
+set 1 1 1
+wait 1 1 512
+sleep 125
+set 0 1 125
+publish

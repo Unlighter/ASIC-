@@ -1,0 +1,24 @@
+# 24 MHz. Digital low-speed USB ACK packet, P0 D-, P1 D+.
+# External line driver required. TX token arms one packet.
+gate tx zzzz
+drive zz10 16
+drive zz01 16
+drive zz10 16
+drive zz01 16
+drive zz10 16
+drive zz01 16
+drive zz10 16
+drive zz10 16
+drive zz01 16
+drive zz01 16
+drive zz10 16
+drive zz01 16
+drive zz01 16
+drive zz10 16
+drive zz10 16
+drive zz10 16
+drive zz00 16
+drive zz00 16
+drive zz01 16
+drive zzzz 1
+end

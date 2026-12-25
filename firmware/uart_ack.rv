@@ -1,0 +1,20 @@
+# Autonomous 115200 ACK after a valid stop.
+# Received data can be read separately. Half duplex, peer waits for reply.
+gate rx zz1z
+if 0 1 idle
+sleep 107
+if 0 1 idle
+count 8
+sleep 215
+data: in 0 lsb 216
+loop data
+check 0 1
+sleep 110
+load 6
+count 8
+set 1 0 217
+ack: out 1 lsb 216
+loop ack
+set 1 1 217
+publish
+idle: end

@@ -167,7 +167,76 @@ def stress():
     assert covered == set(range(16)), set(range(16)) - covered
 
 
+def peripherals():
+    def read_peer(t):
+        nonlocal previous, edges
+        scl = not (core.oe & 2)
+        if scl and not previous:
+            edges += 1
+        previous = scl
+        level = not (core.oe & 1)
+        if scl and edges == 9:
+            level = False
+        if scl and 10 <= edges <= 17:
+            level = bits(0xb6, True)[edges-10]
+        return int(level) + 2*scl
+
+    previous, edges = True, 0
+    run("i2c_read", 0xa1, read_peer, 6000, "I2C single read")
+    assert core.fault == 0 and edges == 19 and list(core.rx) == [0x1b6]
+    previous, edges = True, 0
+    run("i2c_read", 0xa1, lambda t: 3 & ~core.oe)
+    assert core.fault == 4 and not core.rx and core.oe == 0
+
+    def spi_controller(t):
+        if t < 12 or t >= 12+8*40:
+            return 8
+        idx, phase = divmod(t-12, 40)
+        return bits(0x53, True)[idx] | ((phase >= 20) << 1)
+
+    rows = run("spi_target", 0x6a, spi_controller, trace="SPI target")
+    assert list(core.rx) == [0x153]
+    assert [(rows[t][2] >> 2) & 1 for t in range(32,332,40)] == bits(0x6a, True)
+    assert not core.oe
+
+    rows = run("usb_ls_ack", 0, lambda t: 0, trace="USB LS ACK at 24 MHz")
+    wire = [r[2] for r in rows[1:305]]
+    symbols = wire[::16]
+    assert all(wire[i] == symbols[i//16] for i in range(304))
+    assert symbols[-3:] == [0,0,1]
+    assert set(symbols[:-3]) == {1,2}
+    decoded = [int(x == y) for x,y in zip([1]+symbols, symbols)]
+    assert decoded[:16] == bits(0x80) + bits(0xd2)
+    assert not core.oe
+
+    rows = run("onewire_reset", 0, lambda t: 0 if 12600 <= t <= 14500 else 1, 25000)
+    assert sum(r[3] & 1 for r in rows) == 12000
+    assert list(core.rx) == [0x100]
+    rows = run("onewire_write", 0xa3, lambda t: 1, 16000)
+    assert sum(r[3] & 1 for r in rows) == 4*1500 + 4*150
+
+    for byte in (0x00,0x96,0xff):
+        frame = [0] + bits(byte) + [1]
+        rows = run("uart_ack", None, lambda t: frame[min(t//217,9)])
+        assert list(core.rx) == [0x100 + byte]
+        assert [(r[2] >> 1) & 1 for r in rows[-2171:-1:217]] == [0]+bits(6)+[1]
+        rows = run("ps2_rx", None,
+                   lambda t: ([0]+bits(byte)+[1,1])[min(t//320,10)] + 2*(t%320 >= 160))
+        assert list(core.rx) == [0x100+byte]
+        rows = run("swd_shift", byte, lambda t: 0)
+        assert [r[2] & 1 for r in rows if r[2] & 2][::12] == bits(byte)
+        rows = run("jtag_shift", byte, lambda t: 4)
+        assert list(core.rx) == [0x1ff]
+        assert [r[2] & 1 for r in rows if r[2] & 2][::12] == bits(byte)
+        rows = run("ws2812", byte, lambda t: 0)
+        assert [sum(r[2] & 1 for r in rows[i:i+31]) for i in range(2,250,31)] == [
+            18 if bit else 9 for bit in bits(byte, True)]
+        rows = run("manchester", byte, lambda t: 0)
+        assert [rows[i][2] & 1 for i in range(28,402,50)] == bits(byte, True)
+
+
 serial()
+peripherals()
 i2c()
 pulses()
 stress()
