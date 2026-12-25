@@ -1,0 +1,86 @@
+"""Black-box exercises shared by RTL and the Tiny Tapeout gate job."""
+import cocotb
+from cocotb.clock import Clock
+from cocotb.triggers import ClockCycles, FallingEdge
+
+
+def encode(op, arg):
+    header = bytes([op, arg >> 8, arg & 255])
+    check = 0
+    for byte in header:
+        check ^= byte
+        for _ in range(8):
+            check = ((check << 1) ^ (7 if check & 128 else 0)) & 255
+    return (int.from_bytes(header, "big") << 8) | check
+
+
+async def start(dut):
+    dut.ena.value = 1
+    dut.rst_n.value = 0
+    dut.ui_in.value = 4
+    dut.uio_in.value = 255
+    cocotb.start_soon(Clock(dut.clk, 40, unit="ns").start())
+    await ClockCycles(dut.clk, 12)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 12)
+
+
+async def send(dut, op, arg=0, flip=0, length=32):
+    packet = encode(op, arg) ^ flip
+    result = 0
+    for i in reversed(range(length)):
+        bit = (packet >> i) & 1
+        dut.ui_in.value = bit
+        await ClockCycles(dut.clk, 5)
+        await FallingEdge(dut.clk)
+        result = result * 2 + (int(dut.uo_out.value) & 1)
+        dut.ui_in.value = 2 | bit
+        await ClockCycles(dut.clk, 5)
+        await FallingEdge(dut.clk)
+    dut.ui_in.value = 0
+    await ClockCycles(dut.clk, 5)
+    dut.ui_in.value = 4
+    await ClockCycles(dut.clk, 6)
+    return result >> 16
+
+
+async def image(dut, words, lane=0, od=0):
+    base = lane << 7
+    await send(dut, base + 1)
+    for i, ins in enumerate(words + [0] * (32 - len(words))):
+        reply = await send(dut, base + 2, ins)
+        assert reply == (0x5a01 if not i else i - 1)
+    assert await send(dut, base + 3, od) == 31
+    assert await send(dut, base) == 0x5a03
+
+
+@cocotb.test()
+async def load_exchange_and_isolation(dut):
+    await start(dut)
+    assert int(dut.uio_oe.value) == 0
+    assert await send(dut, 1) == 0x5249
+    await send(dut, 3)
+    assert await send(dut, 0) == 0xe004
+    for args in ({"length": 31}, {"length": 33}, {"flip": 32}):
+        await send(dut, 5, 123, **args)
+        assert await send(dut, 0) == 0xe0ff
+    assert (await send(dut, 0) & 15) == 0
+    # Arm a transmitter that waits at a driven idle level.
+    await image(dut, [0x111, 0x1010, 0xf000])
+    await image(dut, [0x133, 0xf000], 1, od=2)
+    assert int(dut.uio_oe.value) == 0x11
+    assert int(dut.uio_out.value) == 0x11
+    # Replace A with an autonomous sampler. Stop admitting at four.
+    await image(dut, [0x200, 0x6000, 0xb000])
+    assert int(dut.uio_oe.value) == 0x10
+    assert int(dut.uo_out.value) & 0x7e == 0x0e
+    await send(dut, 6)
+    assert await send(dut, 0) == 0x0201
+    # A cannot release B even on a failed predicate.
+    await image(dut, [0x11, 0x4000, 0xf000])
+    await send(dut, 7)
+    assert await send(dut, 0) == 0x1f4
+    assert int(dut.uio_oe.value) == 0x10
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 4)
+    assert int(dut.uio_oe.value) == 0
