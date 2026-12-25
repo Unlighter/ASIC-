@@ -84,3 +84,39 @@ async def load_exchange_and_isolation(dut):
     dut.rst_n.value = 0
     await ClockCycles(dut.clk, 4)
     assert int(dut.uio_oe.value) == 0
+
+
+@cocotb.test()
+async def live_exchange(dut):
+    """One lane runs throughout an upload. The other changes mid-loop."""
+    await start(dut)
+    # Ten clocks per period. P0 is light, P1 is its complement.
+    await image(dut, [0x32, 0x1431, 0x1232, 0xf000])
+    # B stays high throughout a long bounded loop.
+    await image(dut, [0x111, 0x700a, 0x2fff, 0x8002, 0xf000], 1)
+    await send(dut, 0x85, 7)
+
+    async def monitor():
+        for k in range(15000):
+            await FallingEdge(dut.clk)
+            value = int(dut.uio_out.value)
+            assert value & 3 in (1, 2)
+            assert int(dut.uio_oe.value) == 0x13
+            assert value & 16
+            if k == 0:
+                initial = value
+            if k % 10 == 0:
+                assert value == initial
+            if k % 10 == 5:
+                assert value ^ initial == 3
+
+    task = cocotb.start_soon(monitor())
+    await image(dut, [0x110, 0xf000], 1)
+    await send(dut, 0x80)
+    assert await send(dut, 0x80) & 0x4000
+    await task
+    await ClockCycles(dut.clk, 28000)
+    await send(dut, 0x89)
+    assert await send(dut, 0x80) == 0x200
+    assert int(dut.uio_oe.value) == 0x13
+    assert int(dut.uio_out.value) & 16 == 0

@@ -18,16 +18,23 @@ jobs:
         if: always()
         with:
           name: digital
-          path: build/
+          path: |
+            build/*.bin
+            build/synth.log
+            build/traces.json
+            test/results.xml
+            test/tb.fst
   invariants:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: YosysHQ/setup-oss-cad-suite@v3
-        with:
-          version: "2026-12-24"
-          github-token: ${{ github.token }}
+      - name: Fetch pinned OSS CAD Suite
+        run: |
+          curl --retry 4 --retry-all-errors -fLsS -o suite.tgz https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-24/oss-cad-suite-linux-x64-20261224.tgz
+          echo "e03ee55dc14c2a23e9b7d215fbf03199ae9698ed29b80eef66c91125a3f38ad5  suite.tgz" | sha256sum -c -
+          tar -xzf suite.tgz
+          echo "$PWD/oss-cad-suite/bin" >> "$GITHUB_PATH"
       - run: make formal
   proofs:
     runs-on: ubuntu-24.04
