@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 .PHONY: check rtl lint synthesis proof formal
-check: lint synthesis rtl vectors
+check: lint synthesis rtl timing
 
 lint:
 	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module tt_um_unlighter_rivet src/*.v
@@ -20,6 +20,15 @@ vectors:
 	PYTHONPATH=tools python3 test/vectors.py
 	iverilog -g2012 -s lane_tb -o build/lane test/lane_tb.v src/lane.v
 	vvp build/lane
+
+.PHONY: timing
+timing: vectors
+	ocamlc -o build/timing tools/timing.ml
+	build/timing build/uart_tx.bin=2172 build/spi{0,1,2,3}.bin=210 \
+	  build/ws2812.bin=250 build/manchester.bin=402 build/jtag_shift.bin=226 \
+	  build/edge_capture.bin=130
+	! build/timing build/uart_tx.bin=2171
+	! build/timing build/uart_rx.bin=2172
 
 proof:
 	lean -DwarningAsError=true formal/Contracts.lean

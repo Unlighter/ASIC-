@@ -138,11 +138,11 @@ def pulses():
     for a in range(4, 12):
         for b in range(7, 14):
             for c in range(10, 17):
-                ok = 5 <= a-1 <= 9 and 8 <= b <= 12 and 11 <= c <= 15
+                ok = 5 <= a-1 <= 9 and 8 <= b-1 <= 12 and 11 <= c-1 <= 15
                 line = [0]+[1]*a+[0]*b+[1]*c+[0]*25
                 rows = run("pulse_lock", None, lambda t: line[t],
                            trace="Pulse accepted" if ok else "Pulse refused")
-                assert (core.fault == 0) == ok
+                assert (core.fault == 0) == ok, (a,b,c,rows)
                 assert sum(r[2] == 2 for r in rows) == 16*ok
 
 

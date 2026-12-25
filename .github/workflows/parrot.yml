@@ -1,0 +1,25 @@
+name: UART oracle
+on:
+  workflow_dispatch:
+  push:
+    paths: ['test/uart_oracle.pir', 'firmware/uart_tx.rv', 'test/oracle.py', '.github/workflows/parrot.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: parrot/parrot
+          ref: 9aa237af2b7f534c1f3a34b38dd8c2b7d1dafbbb
+          path: build/parrot
+          persist-credentials: false
+      - working-directory: build/parrot
+        run: |
+          perl Configure.pl --without-icu --without-gmp --without-opengl --without-readline --ccflags="-fcommon -Wno-implicit-function-declaration -Wno-incompatible-pointer-types"
+          make -j3 parrot
+          ./parrot ../../test/uart_oracle.pir > ../frames.txt
+      - run: PYTHONPATH=tools python3 test/oracle.py
