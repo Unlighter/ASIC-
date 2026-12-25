@@ -27,7 +27,7 @@ vectors: windows
 .PHONY: timing
 timing: vectors
 	ocamlc -o build/timing tools/timing.ml
-	build/timing build/uart_tx.bin=2172 build/spi{0,1,2,3}.bin=210 \
+	build/timing build/uart_tx.bin=2172 build/uart40_tx.bin=3472 build/spi{0,1,2,3}.bin=210 \
 	  build/ws2812.bin=250 build/manchester.bin=402 build/jtag_shift.bin=226 \
 	  build/edge_capture.bin=130 build/usb_ls_ack.bin=306 build/swd_shift.bin=210 \
 	  build/onewire_write.bin=14002 build/gray.bin=63

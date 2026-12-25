@@ -97,7 +97,7 @@ def serial():
 
 
 def i2c():
-    for rate in [100, 400]:
+    for rate, minimum in [("100", 250), ("400", 63), ("40_100", 400), ("40_400", 100)]:
         for scenario in ["ACK", "NACK", "arbitration", "stretch", "stuck"]:
             previous, clocks, levels, held = 1, [], [], 0
             def peer(t):
@@ -129,7 +129,7 @@ def i2c():
             else:
                 assert core.fault == 0 and list(core.rx) == [256+int(scenario == "NACK")]
                 assert len(clocks) == 10 and levels[:8] == bits(0xa0, True)
-                assert all(y-x >= (250 if rate == 100 else 63)
+                assert all(y-x >= minimum
                            for x,y in zip(clocks[:7],clocks[1:8]))
 
 
@@ -235,6 +235,52 @@ def peripherals():
         assert [rows[i][2] & 1 for i in range(28,402,50)] == bits(byte, True)
 
 
+def target():
+    # Data changes on falling edges. The controller releases SDA for
+    # each ACK. Only the device can pull it low during those high phases.
+    for half in (54, 200):
+        for case in ("write", "foreign", "read", "missing_stop", "bad_stop"):
+            address = {"foreign": 0xa2, "read": 0xa1}.get(case, 0xa0)
+            data = bits(address, True) + [1] + bits(0x36, True) + [1]
+            bus = [3]*20 + [2]*half
+            for bit in data:
+                bus += [bit]*half + [bit+2]*half
+            bus += [0]*half + [2]*half
+            bus += [{"missing_stop": 2, "bad_stop": 1}.get(case, 3)]*600
+            ack = []
+
+            def peer(t):
+                assert not (core.drive & 3) and not (core.oe & 2)
+                slot, phase = divmod(t-20-half, half*2)
+                if slot in (8, 17) and phase == half:
+                    ack.append(core.oe & 1)
+                return bus[t] & ~core.oe
+
+            run("i2c_target", 0xa0, peer, len(bus), f"Target {case} half={half}")
+            if case == "write":
+                assert ack == [1, 1] and list(core.rx) == [0x136]
+            else:
+                assert not core.oe and not core.rx
+                assert core.fault == (3 if case == "missing_stop" else 4)
+                assert ack == ([] if case in ("foreign", "read") else [1, 1])
+
+
+def native_uart():
+    for value in (0, 1, 0x55, 0x96, 0xff):
+        wire = [0] + bits(value) + [1]
+        rows = run("uart40_tx", value, lambda t: 0, trace="UART 40 MHz")
+        assert [row[2] for row in rows[2:-1]] == [v for v in wire for _ in range(347)]
+        for period in (340, 347, 354):
+            for stop in (0, 1):
+                install(fw["uart40_rx"])
+                for level in wire[:-1] + [stop]:
+                    for _ in range(period):
+                        tick(level)
+                assert (core.fault, list(core.rx)) == ((0, [256+value]) if stop else (4, []))
+
+
+target()
+native_uart()
 serial()
 peripherals()
 i2c()

@@ -1,0 +1,34 @@
+# Arm on an idle bus with address << 1. Accept one write only.
+# SDA=P0 and SCL=P1. P3 shifts out the comparison byte for observation.
+.od 3
+gate duplex zzzz
+start: if 0 1 start
+check 1 1
+count 8
+addr: wait 1 0 512
+wait 1 1 512
+bit 7 1 one
+check 0 0
+jump next
+one: check 0 1
+next: out 3 msb 1
+loop addr
+wait 1 0 512
+set 0 0 1
+wait 1 1 512
+wait 1 0 512
+set 0 1 1
+count 8
+data: wait 1 1 512
+in 0 msb 1
+wait 1 0 512
+loop data
+set 0 0 1
+wait 1 1 512
+wait 1 0 512
+set 0 1 1
+wait 1 1 512
+check 0 0
+wait 0 1 512
+check 1 1
+publish

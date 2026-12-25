@@ -1,0 +1,35 @@
+# Isolated single-controller bus at 40 MHz. Both ACK levels returned,
+# address supplied by host, payload literal at PC 15. No retry on NACK.
+.od 3
+gate duplex zz11
+set 0 0 50
+set 1 0 15
+count 8
+addr: out 0 msb 38
+set 1 1 1
+wait 1 1 512
+sleep 44
+set 1 0 15
+loop addr
+set 0 1 39
+set 1 1 1
+wait 1 1 512
+in 0 msb 44
+set 1 0 15
+load 0x36
+count 8
+data: out 0 msb 38
+set 1 1 1
+wait 1 1 512
+sleep 44
+set 1 0 15
+loop data
+set 0 1 39
+set 1 1 1
+wait 1 1 512
+in 0 msb 44
+set 1 0 15
+set 0 0 39
+set 1 1 54
+set 0 1 60
+publish

@@ -2,7 +2,7 @@
 from pathlib import Path
 from itertools import repeat
 import json
-from witness import encode, manchester, usb_data
+from witness import encode, expand, manchester, usb_data
 
 
 def uart(byte):
@@ -31,6 +31,10 @@ def led(byte):
 def scenes():
     yield "Four-bit exchange", 40, 15, [3,3,4,7,7,7,7,0], [12,12,12,11,5,5], (
         "The pin-level regression uses this exact request. Change clock 5 from 7 to 6.")
+    capture = Path("examples/i2c.hex").read_text()
+    words = [int(w, 16) for w in capture.split()]
+    yield "I²C · RTL capture", 40, 3, expand(words), [8]*8, (
+        "Controller and target share SDA and SCL. This capture comes from a real RTL run. The marker lasts 200 ns.")
     yield "UART · 1 Mbaud", 40, 1, uart(0xa6), uart(6), (
         "8N1 on bit 0. The window covers one complete character, including the stop bit.")
     yield "SPI · mode 0", 40, 7, spi(0x9f), spi(0x61), (

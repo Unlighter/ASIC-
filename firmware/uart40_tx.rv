@@ -1,0 +1,10 @@
+# 40 MHz / 347 = 115274 baud. Split the SET delay at 256.
+gate tx zzz1
+count 8
+set 0 0 256
+sleep 91
+data: out 0 lsb 346
+loop data
+set 0 1 256
+sleep 91
+end

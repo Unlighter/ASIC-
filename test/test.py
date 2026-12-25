@@ -248,3 +248,94 @@ async def witness_limits(dut):
     assert await control(dut, 0x23) == 0xe023
     assert await control(dut, 0x20) == 0x5a20
     assert await control(dut, 0x26) == 0
+
+
+@cocotb.test()
+async def i2c_fixture(dut):
+    """Join the two OD ports and run a second exchange under the recorder."""
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    from rivet import assemble
+    from witness import encode as compress
+
+    await start(dut)
+    for i, name in enumerate(("i2c_write", "i2c_target")):
+        prog = assemble((root / "firmware" / (name + ".rv")).read_text())
+        await image(dut, list(prog.words), i, prog.od)
+
+    async def bus():
+        # Open-drain wiring with ideal pull-ups. On the second pass route
+        # both bus levels to the recorder while CS is high.
+        reading = False
+        while True:
+            await FallingEdge(dut.clk)
+            oe = int(dut.uio_oe.value)
+            assert not (int(dut.uio_out.value) & oe & 0x33)
+            pins = 3 & ~(oe | (oe >> 4))
+            dut.uio_in.value = 0xcc | pins | (pins << 4)
+            if observe and pins != 3:
+                reading = True
+            if reading:
+                trace.append(pins)
+                dut.ui_in.value = 132 | (pins << 3)
+                if len(trace) > 2200:
+                    dut.ui_in.value = 4
+                    return
+
+    trace, observe = [], False
+    cable = cocotb.start_soon(bus())
+    await control(dut, 0x85, 0xa0)
+    await control(dut, 5, 0xa0)
+    await ClockCycles(dut.clk, 2400)
+    assert await control(dut, 6) == 0x100
+    assert await control(dut, 0x86) == 0x136
+    # A complete exchange fits one recording. Start observing just before
+    # the end of the PUSH command so SPI and sample inputs never contend.
+    assert await control(dut, 0x22) == 0x5a22
+    assert await control(dut, 0x85, 0xa0) == 0x5a05
+    observe = True
+    await send(dut, 5, 0xa0)
+    await ClockCycles(dut.clk, 2400)
+    assert cable.done() and len(trace) == 2201
+    await cable
+    words = compress(trace[:-1])
+    stored = (root / "examples/i2c.hex").read_text()
+    assert words == [int(w, 16) for w in stored.split()]
+    assert await control(dut, 0x26) == len(words)
+    for i, word in enumerate(words):
+        assert await control(dut, 0x25, i) == word
+    sampled = [b & 1 for a,b in zip(trace,trace[1:]) if a < 2 <= b]
+    bits = "".join(map(str,sampled))
+    assert bits == "10100000" + "0" + "00110110" + "0" + "0"
+    assert await control(dut, 6) == 0x100
+    assert await control(dut, 0x86) == 0x136
+
+    # Append an eight-clock marker without reloading the recorded request.
+    # Send the identical transaction again. This time the comparator owns
+    # the four outputs, so the host may read lane flags over SPI only.
+    async def observe_marker():
+        await cable
+        output = []
+        for _ in range(16):
+            await FallingEdge(dut.clk)
+            output.append((int(dut.uo_out.value) >> 1) & 15)
+        return output
+
+    assert await control(dut, 0x21, 0x8007) == len(words)
+    assert await control(dut, 0x24, 0x3000 | len(words)) == 0x5a24
+    observe = False
+    trace.clear()
+    cable = cocotb.start_soon(bus())
+    markers = cocotb.start_soon(observe_marker())
+    await control(dut, 0x85, 0xa0)
+    observe = True
+    await send(dut, 5, 0xa0)
+    await ClockCycles(dut.clk, 2400)
+    assert cable.done()
+    await cable
+    assert markers.result() == [0]*3 + [8]*8 + [0]*5
+    assert await control(dut, 0x2a) == 1
+    assert await control(dut, 6) == 0x100
+    assert await control(dut, 0x86) == 0x136

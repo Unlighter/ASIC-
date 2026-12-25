@@ -1,0 +1,34 @@
+# 40 MHz fast mode address probe. P0 SDA, P1 SCL.
+.od 3
+gate duplex zz11
+check 1 1
+check 0 1
+set 0 0 42
+set 1 0 15
+count 8
+send: bit 7 0 zero
+out 0 msb 37
+set 1 1 1
+wait 1 1 512
+sleep 20
+check 0 1
+jump tail
+zero: out 0 msb 37
+set 1 1 1
+wait 1 1 512
+sleep 22
+tail: sleep 22
+set 1 0 15
+loop send
+set 0 1 39
+set 1 1 1
+wait 1 1 512
+in 0 msb 42
+set 1 0 15
+set 0 0 39
+set 1 1 1
+wait 1 1 512
+sleep 42
+set 0 1 54
+check 0 1
+publish

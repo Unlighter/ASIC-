@@ -1,0 +1,12 @@
+# Sample at 173, 520 + 347*k and 3296 clocks from detection.
+gate rx zzzz
+if 0 1 idle
+sleep 172
+if 0 1 idle
+count 8
+sleep 345
+data: in 0 lsb 346
+loop data
+check 0 1
+publish
+idle: end

@@ -37,3 +37,21 @@ theorem equal_cells :
 #print axioms pulse_contract
 #print axioms Rivet.eight_bits
 #print axioms equal_cells
+
+theorem forty_mhz_cells :
+    uart40_tx.take 9 = [0x111, 0x7008, 0xc1ff, 0x205a, 0x5359, 0x8004,
+      0xc3ff, 0x205a, 0xf000] ∧
+    uart40_rx.take 11 = [0x200, 0x920a, 0x20ab, 0x920a, 0x7008, 0x2158,
+      0x6359, 0x8006, 0x4200, 0xb000, 0xf000] ∧
+    ticks uart40_tx[2]! + ticks uart40_tx[3]! = 347 ∧
+    ticks uart40_tx[4]! + ticks uart40_tx[5]! = 347 ∧
+    ticks uart40_tx[6]! + ticks uart40_tx[7]! = 347 ∧
+    ticks uart40_rx[6]! + ticks uart40_rx[7]! = 347 := by decide
+
+theorem bus_fixture :
+    i2c_target_od = 3 ∧ i2c_write_od = 3 ∧
+    i2c_write[15]! = 0xc036 ∧ i2c_write[31]! = 0xb000 ∧
+    (i2c_target.drop 26).take 5 = [0x37ff,0x4000,0x33ff,0x4600,0xb000] := by decide
+
+#print axioms forty_mhz_cells
+#print axioms bus_fixture
