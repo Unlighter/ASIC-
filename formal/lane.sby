@@ -1,0 +1,13 @@
+[options]
+mode prove
+depth 12
+
+[engines]
+abc pdr
+
+[script]
+read -formal lane.v
+prep -top rivet_lane
+
+[files]
+src/lane.v
