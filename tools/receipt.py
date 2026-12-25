@@ -39,9 +39,9 @@ for path in (build / "GDS_logs").glob("**/*-openroad-stapostpnr/*/violator_list.
 stats = json.loads(metrics[0].read_text())
 physical = {}
 for key, value in sorted(stats.items()):
-    if any(s in key for s in ("__ws", "__wns", "__tns", "__violations", "instance__area",
+    if any(s in key for s in ("__ws", "__wns", "__tns", "__violations", "violation__count", "error__count", "instance__area",
                               "instance__count", "design__die__area", "__utilization")):
-        if "__corner" not in key or "__ws" in key or "__violations" in key:
+        if "__corner" not in key or "__ws" in key or "__violations" in key or "violation__count" in key:
             physical[key] = value
 files = sorted((artifact / "tt_submission").glob("*"))
 if not any(".gds" in p.name for p in files):
