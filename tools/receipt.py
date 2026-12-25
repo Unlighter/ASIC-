@@ -33,12 +33,15 @@ metrics = sorted((build / "GDS_logs").rglob("final/metrics.json"))
 if len(metrics) != 1:
     raise ValueError(f"expected one final metrics file, found {metrics}")
 shutil.copyfile(metrics[0], out / "metrics.json")
+for path in (build / "GDS_logs").glob("**/*-openroad-stapostpnr/*/violator_list.rpt"):
+    print(path.parent.name, path.read_text()[:1200])
+    shutil.copyfile(path, out / (path.parent.name + ".violations.rpt"))
 stats = json.loads(metrics[0].read_text())
 physical = {}
 for key, value in sorted(stats.items()):
     if any(s in key for s in ("__ws", "__wns", "__tns", "__violations", "instance__area",
                               "instance__count", "design__die__area", "__utilization")):
-        if "__corner" not in key:
+        if "__corner" not in key or "__ws" in key or "__violations" in key:
             physical[key] = value
 files = sorted((artifact / "tt_submission").glob("*"))
 if not any(".gds" in p.name for p in files):
