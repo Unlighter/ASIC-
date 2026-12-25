@@ -52,6 +52,21 @@ with ZipFile(filename) as archive:
     for name, digest in record["deliverables"].items():
         verify(read_one(name), digest, name)
     verify(read_one("tt_um_unlighter_rivet.gds"), selected["gds_sha256"], "layout")
+    replay = json.loads(Path("evidence/replay.json").read_text())
+    if (replay["source_run"] != selected["run"] or
+            f'/runs/{selected["replay"]}/' not in replay["functional"]["url"] or
+            replay["pdk"] != json.loads(read_one("pdk.json"))["PDK_VERSION"]):
+        raise ValueError("replay input identity differs from physical release")
+    verify(read_one("tt_um_unlighter_rivet.v"), replay["netlist_sha256"], "replay netlist")
+    verify(read_one("tt_um_unlighter_rivet.nom.spef"), replay["spef_sha256"], "replay SPEF")
+    expected_tests = set(record["gate"]) | {"i2c_fixture"}
+    if set(replay["functional"]["passed"]) != expected_tests:
+        raise ValueError("incomplete functional replay")
+    for corner in ("fast", "typ", "slow"):
+        sim = replay["timed"][corner]
+        if (set(sim["passed"]) != expected_tests or sim["miso_transitions"] < 100 or
+                not 0.1 < sim["min_ns"] <= sim["max_ns"] < 12.5):
+            raise ValueError(f"incomplete timed replay at {corner}")
     stats = json.loads(read_one("metrics.json"))
     for name, value in record["physical"].items():
         if stats[name] != value:

@@ -14,6 +14,8 @@ Neither lane has to stop for the host to read it.
 
 [Download the offline bench](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet.html) · [Experiment guide](docs/witness.md) · [Physical results](docs/physical.md)
 
+[Download GDS and reports](evidence/Rivet-CMOS5L.zip) · [10 prechecks](https://github.com/Unlighter/ASIC-/actions/runs/51783283453) · [Six gate tests](https://github.com/Unlighter/ASIC-/actions/runs/51795040708) · [Three timed replays](https://github.com/Unlighter/ASIC-/actions/runs/51795412303)
+
 [Architecture and ISA](docs/architecture.md) · [Board guide and firmware](docs/bench.md) · [Verification](docs/verification.md) · [Datasheet](docs/info.md)
 
 ## A 55 µs experiment
@@ -103,7 +105,7 @@ distinguishes transactions, byte primitives and waveform experiments.
 
 ## Build and reproduce
 
-Run `python3 tools/verify_archive.py` to check the selected physical bundle offline after a release.
+Run `python3 tools/verify_archive.py` to check the selected physical bundle offline.
 
 Use Python 3.11, Icarus Verilog, Verilator, Yosys, Make, OCaml and Node.
 The assembler and model use the Python standard library. Only the
@@ -133,7 +135,11 @@ Tiny Tapeout IHP SG13CMOS5L, 8×4 tiles, 40 MHz system clock.
 The [physical workflow](.github/workflows/gds.yaml) runs hardening,
 precheck and gate simulation. Match the clock to the selected firmware.
 The original UART pair uses 25 MHz and the native pair uses 40 MHz.
-No silicon measurements are available.
+The selected layout passed precheck and reports +12.642 ns worst
+setup and +0.106 ns worst hold. All six pin tests passed in each of
+three delay simulations. No silicon measurements are available.
+
+![Selected 8×4 GDS placement by cell family](docs/placement.svg)
 
 This project targets the [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/).
 See [design provenance and AI use](docs/verification.md#development-and-attribution).
