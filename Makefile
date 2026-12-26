@@ -95,3 +95,13 @@ windows:
 .PHONY: mutate
 mutate: windows
 	python3 test/mutants.py
+
+.PHONY: campaign generic
+campaign:
+	mkdir -p build
+	PYTHONPATH=tools python3 test/vectors.py
+	bash test/record.sh
+	python3 test/campaign.py
+
+generic:
+	bash test/netlist.sh

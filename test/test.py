@@ -1,4 +1,5 @@
 """Black-box exercises shared by RTL and the Tiny Tapeout gate job."""
+import os
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge
@@ -396,11 +397,11 @@ async def usb_enumeration(dut):
         await ClockCycles(dut.clk, count)
         await FallingEdge(dut.clk)
 
-    async def host(packet, reply=None, stuff=True, jitter=False):
+    async def host(packet, reply=None, stuff=True, jitter=False, drift=0):
         wire = nrzi(packet, stuff)
         for i in range(0, len(wire), 16):
             width = 16 + ((i//16 % 3)-1 if jitter else 0)
-            await put(wire[i], width)
+            await put(wire[i], width + (drift if i % 80 == 0 else 0))
         for wait in range(120):
             if int(dut.uo_out.value) & 8:
                 break
@@ -416,13 +417,13 @@ async def usb_enumeration(dut):
         assert not int(dut.uo_out.value) & 8
         await put(1, 40)
 
-    async def setup(request, value=0, size=0):
+    async def setup(request, value=0, size=0, selector=0):
         await host(token(0x2d, address))
-        body = struct.pack("<HHHH", request, value, 0, size)
+        body = struct.pack("<HHHH", request, value, selector, size)
         await host(data_packet(body, False), ack)
 
-    async def read(request, value, size, data):
-        await setup(request, value, size)
+    async def read(request, value, size, data, selector=0):
+        await setup(request, value, size, selector)
         for at in range(0, len(data), 8):
             await host(token(0x69, address), data_packet(data[at:at+8], at % 16 == 0))
             await host(ack)
@@ -453,6 +454,62 @@ async def usb_enumeration(dut):
     await read(0x0681, 0x2200, 255, report)
     await read(0x0880, 0, 1, b"\x01")
     poll = token(0x69, address, 1)
+    if os.getenv("RIVET_EXTENDED"):
+        stall = b"\x1e"
+        await read(0x0681, 0x2100, 9, config[18:27])
+        await read(0x0080, 0, 2, bytes(2))
+        await read(0x0082, 0, 2, bytes(2), 129)
+        dut.uio_in.value = 0x93
+        await read(0x01a1, 256, 1, b"\x93")
+        dut.uio_in.value = 0xff
+        # Malformed ACK, then two successful reads at +/-1.25% drift.
+        await host(ack + b"\x00")
+        for drift in (-1, 1):
+            await host(token(0x2d, address), drift=drift)
+            await host(data_packet(struct.pack("<HHHH", 0x0880, 0, 0, 1), False),
+                       ack, drift=drift)
+            await host(token(0x69, address), data_packet(b"\x01"), drift=drift)
+            # Lost ACK of the final IN. A legal OUT status stage terminates
+            # the read. Lose its ACK too and repeat the zero length packet.
+            for _ in range(2):
+                await host(token(0xe1, address))
+                await host(data_packet(), ack)
+
+        await setup(0x0a21, 5 << 8)
+        await host(token(0x69, address), data_packet())
+        await host(ack)
+        await read(0x02a1, 0, 1, b"\x05")
+        for frame in [(0x0900, 1, 0, 2), (0x0500, 4, 0), (0x0900, 2, 0), (0x0a21, 1, 0),
+                      (0x0080, 1, 2), (0x0880, 1, 1), (0x02a1, 2, 1),
+                      (0x01a1, 0, 1), (0x0681, 0x2100, 0),
+                      (0x0082, 0, 2, 128), (0x0880, 0, 1, 129)]:
+            await setup(*frame)
+            await host(token(0x69, address), stall)
+        # A spurious status OUT cannot rescue an unsupported request.
+        await host(token(0xe1, address))
+        await host(data_packet(), stall)
+        await host(token(0x69, address, 2), stall)
+        await host(token(0x2d, address, 1))
+        await host(data_packet(bytes(8), False))
+        await host(token(0x2d, address))
+        await host(data_packet(bytes(7), False))
+        await host(token(0xe1, address, 1))
+        await host(data_packet())
+        await host(token(0xe1, address))
+        await host(data_packet(b"x"))
+        await host(token(0x2d, address))
+        await host(data_packet(b"x"))
+        await host(token(0x69, address), stall)
+        await setup(0x0900, 0)
+        await host(token(0x69, address), data_packet())
+        await host(ack)
+        await host(poll, stall)
+        await setup(0x0900, 1)
+        await host(token(0x69, address), data_packet())
+        await host(ack)
+        # A K following an illegal SE1 is not a start of packet.
+        await put(3, 20)
+        await host(poll)
     await host(poll[:-1] + bytes([poll[-1] ^ 8]))
     await host(poll, stuff=False)
     await host(poll, data_packet(b"\xff", False))
@@ -504,7 +561,7 @@ async def manchester_filter(dut):
             await FallingEdge(dut.clk)
             if int(dut.uo_out.value) & 4:
                 break
-        if reason == 1:
+        if reason in (1, 6):
             assert 384 <= delay < 395, delay
             for i, bit in enumerate(ethernet_wire(reply)):
                 assert int(dut.uo_out.value) >> 1 & 3 == 2 + bit, i
@@ -519,9 +576,37 @@ async def manchester_filter(dut):
     await peer(wire[:-4], 3)
     await peer(wire[:-4] + [1-i for i in wire[-4:]], 4)
     await peer(ethernet_wire(request[:14] + b"\x00" + request[15:]), 5)
+    if os.getenv("RIVET_EXTENDED"):
+        await peer(ethernet_wire(request[:12] + b"\x08\x00" + request[14:]), 5)
+        await peer(ethernet_wire(request[:-1]), 3)
+        await peer(wire[:2] + [1-wire[2]] + wire[3:], 2)
+        await peer(wire[:44] + [wire[43]]*3 + wire[44:], 2)
+        # Remove a single sample immediately after a boundary transition.
+        edge = next(i for i in range(260, 600, 4) if wire[i] != wire[i-1])
+        await peer(wire[:edge] + wire[edge+1:], 2)
+        await peer(ethernet_wire(request + bytes(96)), 1)
     await peer(wire, 1)
     # Alternating preamble has no boundary edges. Shorten one cell
     # and lengthen another, leaving the packet duration unchanged.
     await peer(wire[:21] + wire[22:45] + wire[44:], 1)
     assert await control(dut, 0x39) == 0xa51f
-    assert await control(dut, 0x38) >> 8 == 2
+    assert await control(dut, 0x38) >> 8 == (3 if os.getenv("RIVET_EXTENDED") else 2)
+
+    if os.getenv("RIVET_EXTENDED"):
+        # Another valid frame arrives during the mandatory quiet interval.
+        # The first reply remains queued. Only one response can be sent.
+        await FallingEdge(dut.clk)
+        for level in wire:
+            dut.ui_in.value = 20 + 8*level
+            await FallingEdge(dut.clk)
+        dut.ui_in.value = 4
+        await ClockCycles(dut.clk, 64)
+        await peer(wire, 6)
+        assert await control(dut, 0x38) >> 8 == 4
+        # A two-byte predicate starting at the last byte must not include FCS.
+        await send(dut, 0x30)
+        await send(dut, 0x34, 59)
+        await send(dut, 0x35, 0)
+        await send(dut, 0x36, 0xff00)
+        await send(dut, 0x30, 2)
+        await peer(wire, 5)

@@ -1,0 +1,31 @@
+name: Extended checks
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/**", "test/**", "firmware/**", "tools/model.py", "tools/endpoint.py", ".github/workflows/stress.yml"]
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [campaign, generic]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog yosys
+      - run: pip install -r test/requirements.txt
+      - run: make ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            build/*.xml
+            build/campaign/results.csv
+            build/generic.log
