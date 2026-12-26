@@ -46,3 +46,25 @@ jobs:
             build/tt_submission/tt_submission/
             build/precheck_reports/
             build/gatelevel_test_results/results.xml
+  archive:
+    needs: package
+    if: github.event_name == 'push' && github.ref == 'refs/heads/relay'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Store the verified archive as a Git object for inclusion in the release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          id=$(gh api "$repo/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="physical-evidence") | .id')
+          gh api "$repo/actions/artifacts/$id/zip" > Rivet-CMOS5L.zip
+          unzip -tq Rivet-CMOS5L.zip
+          sha256sum Rivet-CMOS5L.zip
+          base64 -w 0 Rivet-CMOS5L.zip | jq -Rs '{content: ., encoding: "base64"}' > blob.json
+          digest=$(gh api -X POST "$repo/git/blobs" --input blob.json --jq .sha)
+          test "$digest" = "$(git hash-object Rivet-CMOS5L.zip)"
+          echo "Archive blob $digest"
