@@ -1,0 +1,28 @@
+# 40 MHz. Full Clause 22 frame. Q0 MDIO, Q1 MDC.
+# Four bytes from A include start, write opcode, addresses, TA and data.
+set 1 3
+start: recv r0 a
+       recv r1 a
+       recv r2 a
+       recv r3 a
+       li r4 32
+pre:   set 1 3
+       delay 18
+       set 3 3
+       delay 16
+       djnz r4 pre
+       li r5 4
+octet: li r4 8
+bitout: set 0 2
+       rol r0
+       out r0 1
+       delay 18
+       set 2 2
+       delay 12
+       djnz r4 bitout
+       mov r0 r1
+       mov r1 r2
+       mov r2 r3
+       djnz r5 octet
+       set 1 3
+       jump start

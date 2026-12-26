@@ -1,0 +1,16 @@
+# At 40000000 Hz. Receive byte then ninth bit. 115274 baud.
+set 1 1
+frame: recv r0 a
+       recv r1 a
+       li r2 8
+       set 0 1
+       delay 345
+data:  out r0 1
+       shr r0
+       delay 341
+       djnz r2 data
+       out r1 1
+       delay 345
+       set 1 1
+       delay 345
+       jump frame

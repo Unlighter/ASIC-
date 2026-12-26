@@ -1,0 +1,40 @@
+# At 19200000 Hz. 19.2 kbit/s LIN 2.x. PID 0x92, two data bytes.
+set 1 1
+frame: recv r0 a
+       recv r1 a
+       li r2 146
+       add r2 r0
+       mov r3 r2
+       lt r3 r0
+       add r2 r3
+       add r2 r1
+       mov r3 r2
+       lt r3 r1
+       add r2 r3
+       not r2
+       li r3 85
+       li r4 146
+       li r5 5
+       set 0 1
+       delay 3998
+       delay 4000
+       delay 4000
+       delay 2000
+       set 1 1
+       delay 1996
+byte:  li r6 8
+       set 0 1
+       delay 998
+bitout: out r3 1
+       shr r3
+       delay 994
+       djnz r6 bitout
+       set 1 1
+       delay 998
+       mov r3 r4
+       mov r4 r0
+       mov r0 r1
+       mov r1 r2
+       djnz r5 byte
+       delay 4000
+       jump frame

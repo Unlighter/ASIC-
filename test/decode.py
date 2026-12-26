@@ -82,15 +82,16 @@ transaction = [s for s in rows if len(s)>1]
 assert transaction == ["Start","Write","Address write: 50","ACK","Data write: 36","ACK","Stop"]
 report["loop"]["transaction"] = transaction
 
-# The order and lengths below only locate samples. No model output
-# enters the raw files. The first clock is reset and the second fetch.
+# The order and lengths below only locate samples. Line traces come from the RTL dump.
+# Peer inputs are identified separately below. The first clock is reset and the second fetch.
 records = json.loads(Path("build/cases.js").read_text().split(" = ",1)[1][:-2])
 lines = json.loads(Path("profiles/lines.json").read_text())
 samples = Path("build/router-samples.raw").read_bytes()
 cursor = 0
-traces = {}
+traces, wire = {}, {}
 for key, example in sorted(records.items()):
     end = cursor+1+example["ticks"]
+    wire[key] = samples[cursor+1:end]
     if key in lines:
         traces[key] = frame(samples[cursor+3:end])
     cursor = end
@@ -133,6 +134,64 @@ for key, fmt, data in [("lin_header","19200","55 92"),("dmx_start","250000:stop_
     assert [s for s in payload if re.fullmatch("[0-9A-F]{2}",s)] == data.split()
     assert not any("error" in s.lower() for s in payload)
     report[key]["bytes_after_break"] = data
+
+# Stack the protocol decoders on top of the wire decoders. A subsequent
+# BREAK closes the preceding LIN packet in libsigrokdecode 0.5.3.
+def fields(key, raw, hz, decoder, expected, origin="Relay output"):
+    rows = decode(key,raw,hz,decoder)
+    remaining = iter(rows)
+    for value in expected:
+        assert value in remaining,(key,value,rows[-10:])
+    report[key].update(annotations=expected,source=origin)
+    return rows
+
+
+serial("uart9",wire["uart9"][2:],40000000,"uart:rx=0:baudrate=115200:data_bits=9","1A5 03D")
+fields("mdio_write",wire["mdio_write"][2:],40000000,"mdio:mdio=0:mdc=1",
+       ["WRITE: ABCD PHYAD: 01 REGAD: 01","WRITE: 7351 PHYAD: 01 REGAD: 02"])
+fields("modbus_request",wire["modbus_request"][2:],38400000,
+       "uart:tx=0:baudrate=38400:stop_bits=2.0,modbus",
+       [s for address in ("0x2A / 30043","0x80FF / 63024") for s in
+        ("Slave ID: 1","Function 3: Read Holding Registers","Start at address "+address,
+         "Read 1 units of data","CRC correct")])
+fields("lin_master",wire["lin_master"][2:],19200000,"uart:rx=0:baudrate=19200,lin",
+       ["ID: 12 Parity: 2 (ok)","Data: 0x12","Data: 0x34","Checksum: 0x27",
+        "ID: 12 Parity: 2 (ok)","Data: 0xFF","Data: 0xFF","Checksum: 0x6D"])
+dmx = fields("dmx_universe",wire["dmx_universe"][2:10302],10000000,"dmx512:dmx=0",
+             ["Break","MAB","Start code","0 / 0x0","Channel 1","1 / 0x1",
+              "Channel 2","42 / 0x2a","Channel 3","128 / 0x80","Channel 4","255 / 0xff"])
+assert not any("Invalid" in line for line in dmx)
+pulse = wire["dshot300"]
+# Measure the last period against a repeat of the same 16-symbol frame.
+begin = pulse.index(1)
+pwm = decode("dshot-duty",pulse[:begin]+pulse[begin:begin+1280]*2,24000000,"pwm:data=0")
+widths = [v for v in pwm if v.endswith("%")][:16]
+assert widths==[("37.500000%","75.000000%")[int(bit)] for bit in f"{0x2828:016b}"]
+report["dshot-duty"]["duty"] = widths
+
+# Include peer input signals for receivers. The DUT consumes, but does
+# not originate, the sensor response, the CAN frame or the JTAG TDO.
+def peer(key):
+    sample = records[key]
+    transitions = sample["probe"]
+    return bytes(v for (t,v),(u,_) in zip(transitions,transitions[1:]+[[sample["ticks"],0]])
+                 for _ in range(u-t))
+
+
+fields("jtag_id",bytes(q|(p&1)<<2 for p,q in zip(peer("jtag_id"),wire["jtag_id"],strict=True)),
+       40000000,"jtag:tck=0:tms=1:tdo=2:tdi=3",
+       ["DR TDO: 01001011101000000000010001110111 (0x4ba00477), 32 bits","UPDATE-DR"],
+       "RTL TCK and TMS, peer TDO")
+fields("can_monitor",peer("can_monitor"),40000000,"can:can_rx=1:nominal_bitrate=250000",
+       ["Identifier: 0 (0x0)","Data byte 0: 0x00","CRC-15 sequence: 0x4426",
+        "ACK slot: ACK","End of frame"],"Peer input only")
+fields("dht22",peer("dht22"),4000000,"am230x:sda=0",
+       ["Humidity: 54.7 %","Temperature: 23.1 °C","Checksum: OK"],"Peer input only")
+fields("i2s",peer("i2s"),40000000,"i2s:sck=0:ws=1:sd=2",
+       ["Left channel: 0000ca53","Right channel: 000017ef"],"Peer input only")
+fields("register-bus",peer("i2c_register"),40000000,i2c,
+       ["Address write: 50","ACK","Data write: 37","ACK","Start repeat",
+        "Address read: 50","ACK","Data read: AC","NACK","Stop"],"Resolved peer input")
 
 assert set(lines)-set(report) == {"dshot300","sk6812_rgbw","sirc12"}
 (out/"results.json").write_text(json.dumps(report,indent=2)+"\n")

@@ -143,7 +143,7 @@
     el("routeB").value=sample.input[1].map(hex).join(" ");
     el("routeMode").value=list.value==="bridge"?"wire":list.value==="hysteresis"?"stream":"queue";
     el("routeBudget").value=list.value==="bridge"?33000:list.value==="hysteresis"?310000:sample.ticks;
-    const match=editor.value.match(/at (\d+) Hz/);
+    const match=editor.value.match(/at (\d+) Hz/i);
     const defaults={hx711:4000000,adc:4000000,dht22:4000000};
     el("routeHz").value=match?+match[1]:defaults[list.value]||40000000;
     el("routeProbe").value=sample.probe.map(([i,v])=>i+"="+hex(v)).join(" ");

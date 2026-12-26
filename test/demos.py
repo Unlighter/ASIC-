@@ -11,7 +11,7 @@ programs.update(records())
 programs.update(structured_programs())
 programs.update(library())
 examples = {}
-for group in ("receivers","packets","lines","records","structured"):
+for group in ("receivers","packets","lines","records","structured","writers"):
     part = json.loads(Path(f"build/{group}.json").read_text())
     assert part.keys().isdisjoint(examples)
     examples.update(part)

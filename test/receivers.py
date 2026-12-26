@@ -150,12 +150,16 @@ for identifier, value in [(0,0),(0x7ff,255),(0x523,0x51),(0x261,0x1e)]:
                          (can(identifier,value,control=2),False),
                          ([1]+frame[1:],False)]:
         start("can_monitor")
-        hold(0)
-        hold(4,40)
+        hold(2,2000)
+        hold(6,40)
         for bit in variant:
             hold(5|bit<<1,80)
-            hold(4,80)
-        hold(0,200)
+            hold(4|bit<<1,80)
+        # Release the sample window and finish the bus with delimiter,
+        # an external ACK, ACK delimiter, EOF and intermission.
+        hold(2,160)
+        hold(0,160)
+        hold(2,1920)
         result(*([value] if good else []))
 
 start("can_monitor")

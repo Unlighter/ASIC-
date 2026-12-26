@@ -136,6 +136,8 @@ protocols: router
 	vvp build/router +vectors=build/records.txt
 	PYTHONPATH=tools python3 test/structured_check.py
 	vvp build/router +vectors=build/structured.txt
+	PYTHONPATH=tools python3 test/writers.py
+	vvp build/router +vectors=build/writers.txt
 	PYTHONPATH=tools python3 test/demos.py
 	vvp build/router +vectors=build/demos.txt
 

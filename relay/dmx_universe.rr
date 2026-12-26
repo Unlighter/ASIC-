@@ -1,0 +1,29 @@
+# At 10000000 Hz. NULL start code and four level slots at 250 kbaud.
+set 1 1
+frame: recv r0 a
+       recv r1 a
+       recv r2 a
+       recv r3 a
+       li r4 0
+       li r5 5
+       set 0 1
+       delay 998
+       set 1 1
+       delay 116
+byte:  li r6 8
+       set 0 1
+       delay 38
+bitout: out r4 1
+       shr r4
+       delay 34
+       djnz r6 bitout
+       set 1 1
+       delay 78
+       mov r4 r0
+       mov r0 r1
+       mov r1 r2
+       mov r2 r3
+       djnz r5 byte
+       delay 4000
+       delay 3000
+       jump frame
