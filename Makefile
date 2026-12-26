@@ -134,6 +134,8 @@ protocols: router
 	vvp build/router +vectors=build/lines.txt
 	PYTHONPATH=tools python3 test/records.py
 	vvp build/router +vectors=build/records.txt
+	PYTHONPATH=tools python3 test/structured_check.py
+	vvp build/router +vectors=build/structured.txt
 	PYTHONPATH=tools python3 test/demos.py
 	vvp build/router +vectors=build/demos.txt
 
@@ -153,7 +155,12 @@ equivalence:
 	tail -12 build/nofsm.log
 
 .PHONY: decode
-decode: vectors protocols captures
+decode: sustained captures
 	vvp build/lane +sample
 	vvp build/router +vectors=build/demos.txt +sample
 	python3 test/decode.py
+
+.PHONY: sustained
+sustained: vectors protocols
+	$(MAKE) -C test COCOTB_TEST_MODULES=sustained SIM_BUILD=sim_build/stream COCOTB_RESULTS_FILE=$(CURDIR)/build/stream.xml
+	python3 -m cocotb_tools.check_results build/stream.xml

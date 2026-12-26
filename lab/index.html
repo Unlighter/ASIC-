@@ -188,7 +188,8 @@
   <label for="routeCode">Relay assembly</label>
   <textarea id="routeCode" rows="17" spellcheck="false"></textarea>
   <div id="routeStatus" role="status"></div>
-  <div class="toolbar"><button id="routeSource">Save .rr</button><button id="routeImage">Save image</button></div>
+  <div class="toolbar"><button id="routeSource">Save .rr</button><button id="routeImage">Save image</button><button id="routeLoad">SPI upload</button></div>
+  <p id="routeHint"></p>
 </section>
 <section>
   <h2 id="scopeTitle">Logic analyzer</h2>
@@ -196,7 +197,7 @@
   <div class="toolbar"><button id="routeZoom">First SPI frame</button><button id="routeFit">Fit</button><button id="routeDump">Save VCD</button></div>
   <div id="routeMetrics"></div>
   <label for="routeMode">Lane peers</label>
-  <select id="routeMode"><option value="wire">UART A → SPI B · 40 MHz</option><option value="queue">Byte queues · synchronized probe</option></select>
+  <select id="routeMode"><option value="wire">UART A → SPI B · 40 MHz</option><option value="stream">UART → write-only SPI · 40 MHz</option><option value="queue">Byte queues · synchronized probe</option></select>
   <label for="routeData">A input · hex bytes</label><input id="routeData" spellcheck="false">
   <div id="routeExtra" hidden><label for="routeB">B input · hex bytes</label><input id="routeB" spellcheck="false"></div>
   <label for="routeProbe">Probe schedule · clock=hex level</label><input id="routeProbe" value="0=00" spellcheck="false">

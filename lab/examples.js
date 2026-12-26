@@ -23,6 +23,7 @@ const library = {
   "quad_read": "# Four parallel inputs, high nibble first. Sample 8 and 24 clocks\n# after TX admission. Trigger with any byte. No separate clock input.\ngate duplex zzzz\nsleep 7\nsample\nsleep 15\nsample\npublish\n",
   "smbus_pec": "# Feed bytes in bus order, including the address and R/W bit.\n# Pop each prefix PEC. Reload to start an independent packet.\ngate duplex zzzz\nrecall 0\ncount 8\nbit: fold 0x07\nloop bit\nsave\npublish\n",
   "spi0": "# Controller mode 0, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z00\ncount 8\nset 3 0 8\nnext: out 0 msb 8\nset 1 1 1\nin 2 msb 11\nset 1 0 3\nloop next\nset 3 1 8\npublish\n",
+  "spi0_write": "# Mode 0, write only. Never reserves a result slot.\ngate tx 1z00\ncount 8\nset 3 0 8\nnext: out 0 msb 8\nset 1 1 12\nset 1 0 3\nloop next\nset 3 1 8\nend\n",
   "spi1": "# Controller mode 1, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z00\ncount 8\nset 3 0 8\nnext: set 1 1 1\nout 0 msb 11\nset 1 0 1\nin 2 msb 10\nloop next\nset 3 1 8\npublish\n",
   "spi2": "# Controller mode 2, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z10\ncount 8\nset 3 0 8\nnext: out 0 msb 8\nset 1 0 1\nin 2 msb 11\nset 1 1 3\nloop next\nset 3 1 8\npublish\n",
   "spi3": "# Controller mode 3, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z10\ncount 8\nset 3 0 8\nnext: set 1 0 1\nout 0 msb 11\nset 1 1 1\nin 2 msb 10\nloop next\nset 3 1 8\npublish\n",

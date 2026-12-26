@@ -3,6 +3,27 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
 from shutil import which
+import sys
+sys.path.insert(0,str(Path("tools").resolve()))
+from host import packet
+
+
+def check_upload(page,key,lanes):
+    with page.expect_download() as save:
+        page.click("#routeLoad")
+    frames = []
+    def words(data):
+        return [int.from_bytes(data[i:i+2],"big") for i in range(0,len(data),2)]
+    for i,name in enumerate(lanes):
+        raw = Path("build",name+".bin").read_bytes()
+        frames.append(packet(128*i+1,0))
+        frames.extend(packet(128*i+2,w) for w in words(raw[1:]))
+        frames.append(packet(128*i+3,raw[0]))
+    frames.append(packet(32,0))
+    frames.extend(packet(33,w) for w in words(Path("build",key+".relay").read_bytes()))
+    frames.extend([packet(48,3),packet(0,0)])
+    assert save.value.path().read_text().splitlines() == [f.hex() for f in frames]
+
 from playwright.sync_api import sync_playwright
 
 
@@ -57,11 +78,17 @@ def exercise(browser, width, path):
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     assert page.inner_text("#routeOut") == page.inner_text("#wireOut") == "43 b2"
     assert "R4  01" in page.inner_text("#routeRegs")
+    check_upload(page,"bridge",["uart40_rx","spi0"])
     page.click("#routeZoom")
     assert page.locator("#routeWave path").count() == 8
     page.fill("#routeData", "01 02 03 04 05 01")
     page.click("#routeRun")
     assert page.inner_text("#wireOut") == "03 09"
+    page.select_option("#routeList","hysteresis")
+    page.click("#routeRun")
+    assert page.inner_text("#wireOut")==page.inner_text("#routeOut")
+    assert len(page.inner_text("#wireOut").split()) > 4
+    check_upload(page,"hysteresis",["uart40_rx","spi0_write"])
     for image, expected in (("modbus_rtu", "00 ff"), ("i2c_register", "ac"),
                             ("can_monitor", "00"), ("sht3x", "b1"), ("reverse_path", "—")):
         page.select_option("#routeList", image)
@@ -69,6 +96,7 @@ def exercise(browser, width, path):
         assert page.inner_text("#routeOut") == expected, image
         assert page.locator("#routeWave path").count() == 9
     assert page.inner_text("#routeAOut") == "b1"
+    check_upload(page,"reverse_path",[])
     with page.expect_download() as save:
         page.click("#routeDump")
     assert " P4 $end" in save.value.path().read_text()

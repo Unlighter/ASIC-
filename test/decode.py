@@ -67,6 +67,8 @@ assert responses == Path("test/usb-replies.txt").read_text().splitlines()
 assert sum(s.startswith("PID:") for s in rows) == len(responses) == 40
 report["hid"]["packets"] = responses
 
+serial("threshold", Path("build/sustained.raw").read_bytes(),40000000,spi+":cs=3",
+       " ".join(f"{x:02X}" for x in range(192,212)))
 serial("bridge-rx",bytes(x>>24&1 for x in runs[9]),40000000,uart+"115200","31 12 23 03 81 83 70 42 32")
 serial("bridge-tx",bytes(x>>12&15 for x in runs[9]),40000000,spi+":cs=3","43 B2")
 i2c = "i2c:scl=1:sda=0"

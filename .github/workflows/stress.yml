@@ -2,7 +2,7 @@ name: Extended checks
 on:
   workflow_dispatch:
   push:
-    paths: ["src/**", "test/**", "firmware/**", "relay/**", "profiles/**", "tools/router_model.py", "tools/relay.py", "tools/model.py", "tools/endpoint.py", ".github/workflows/stress.yml"]
+    paths: ["src/**", "test/**", "firmware/**", "relay/**", "programs/**", "profiles/**", "tools/router_model.py", "tools/relay.py", "tools/model.py", "tools/endpoint.py", ".github/workflows/stress.yml"]
 permissions:
   contents: read
 jobs:

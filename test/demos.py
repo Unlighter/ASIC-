@@ -3,13 +3,15 @@ from pathlib import Path
 import json
 from router_vectors import Fixture
 from record import records
+from structured import programs as structured_programs
 from wavecode import library
 
 programs = {p.stem:p.read_text() for p in Path("relay").glob("*.rr")}
 programs.update(records())
+programs.update(structured_programs())
 programs.update(library())
 examples = {}
-for group in ("receivers","packets","lines","records"):
+for group in ("receivers","packets","lines","records","structured"):
     part = json.loads(Path(f"build/{group}.json").read_text())
     assert part.keys().isdisjoint(examples)
     examples.update(part)

@@ -18,7 +18,29 @@
     a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
+  function laneKeys(){
+    return ["uart40_rx",el("routeMode").value==="stream"?"spi0_write":"spi0"];
+  }
+  function upload(){
+    // Start from reset with RX idle. Each line is a separate 32-bit SPI frame.
+    const rows=[];
+    if(el("routeMode").value!=="queue"){
+      laneKeys().forEach((key,i)=>{
+        const {words,od}=Rivet.assemble(library[key]),base=i<<7;
+        rows.push(packet(base+1),...words.map(w=>packet(base+2,w)),packet(base+3,od));
+      });
+    }
+    const {words}=Relay.assemble(editor.value);
+    rows.push(packet(32),...words.map(w=>packet(33,w)),packet(48,3),packet(0));
+    save(list.value+".hex",rows.join("\n")+"\n");
+  }
+  function hint(){
+    const queue=el("routeMode").value==="queue";
+    el("routeHint").textContent="SPI upload from reset · "+(queue?"Relay only. Load compatible lane images separately.":laneKeys().join(" + ")+" + Relay. Keep RX idle while loading.");
+  }
+  el("routeLoad").onclick=guard(upload);
   function build(){
+    hint();
     run=null;
     const image=Relay.assemble(editor.value);
     const parseBytes=id=>el(id).value.trim().split(/\s+/).filter(Boolean).map(s=>{
@@ -32,16 +54,16 @@
       if(!match||+match[1]<=last||parseInt(match[2],16)>31)throw Error("Use increasing clock=level pairs, levels 00–1f");
       last=+match[1];return [last,parseInt(match[2],16)];
     });
-    const wire=el("routeMode").value==="wire";
+    const wire=el("routeMode").value!=="queue";
     const hz=wire?40000000:+el("routeHz").value;
     if(!Number.isInteger(hz)||hz<1||hz>40000000)throw Error("Use 1–40,000,000 Hz");
     el("routeHz").disabled=wire;
     if(wire)el("routeHz").value="40000000";
     el("routeExtra").hidden=wire;
     run={hz,cpu:new Relay.Core(),image,wire,bytes,other,toA:[],probe,level:0,t:0,out:[],spi:[],bit:0,acc:0,
-      trace:[],frame:-1,zoom:false,lanes:["uart40_rx","spi0"].map(key=>new Rivet.Lane(Rivet.assemble(library[key])))};
+      trace:[],frame:-1,zoom:false,lanes:laneKeys().map(key=>new Rivet.Lane(Rivet.assemble(library[key])))};
     el("routeStatus").textContent="Built "+image.rows.length+" / 64 words";
-    el("routeExplain").textContent=wire?"Each group of three UART bytes has 300 extra idle clocks. The example accepts a pair when its XOR equals byte three. It sends the sum and counts rejections in R4.":"P0–P4 follow the recorded probe schedule. Inputs replay as entered, even if an edit changes the output timing. Build to reset.";
+    el("routeExplain").textContent=wire?"Each group of three UART bytes has 300 extra idle clocks. Full-duplex SPI stops after four unread results. Select write-only SPI for a continuous stream.":"P0–P4 follow the recorded probe schedule. Inputs replay as entered, even if an edit changes the output timing. Build to reset.";
     render();
   }
   function step(){
@@ -119,8 +141,8 @@
     const sample=routeCases[list.value];
     el("routeData").value=list.value==="bridge"?seed:sample.input[0].map(hex).join(" ");
     el("routeB").value=sample.input[1].map(hex).join(" ");
-    el("routeMode").value=list.value==="bridge"?"wire":"queue";
-    el("routeBudget").value=list.value==="bridge"?33000:sample.ticks;
+    el("routeMode").value=list.value==="bridge"?"wire":list.value==="hysteresis"?"stream":"queue";
+    el("routeBudget").value=list.value==="bridge"?33000:list.value==="hysteresis"?310000:sample.ticks;
     const match=editor.value.match(/at (\d+) Hz/);
     const defaults={hx711:4000000,adc:4000000,dht22:4000000};
     el("routeHz").value=match?+match[1]:defaults[list.value]||40000000;
@@ -131,7 +153,8 @@
   list.onchange=guard(choose);
   for(const field of [editor,el("routeData"),el("routeB"),el("routeProbe"),el("routeMode"),el("routeHz")]){
     field.oninput=()=>{
-      el("routeExtra").hidden=el("routeHz").disabled=el("routeMode").value==="wire";
+      hint();
+      el("routeExtra").hidden=el("routeHz").disabled=el("routeMode").value!=="queue";
       run=null;el("routeStatus").textContent="Edited · Run rebuilds from reset"};
   }
   el("wireDemo").onclick=guard(demo);

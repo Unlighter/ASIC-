@@ -436,6 +436,11 @@ peripherals()
 i2c()
 pulses()
 stress()
+for value in range(256):
+    rows = run("spi0_write",value,lambda t: 0)
+    assert not core.rx and not core.fault and core.duration==210
+    edges = [b[2]&1 for a,b in zip(rows,rows[1:]) if b[2]&2 and not a[2]&2]
+    assert edges == bits(value,True)
 stream.close()
 Path("build/spans.json").write_text(json.dumps(spans))
 Path("build/traces.json").write_text(json.dumps(traces, separators=(",", ":")))
