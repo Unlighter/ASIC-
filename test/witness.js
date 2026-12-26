@@ -56,3 +56,6 @@ assert.throws(()=>w.evaluate([1],[],0,[0]));
 fs.closeSync(fd);
 fs.writeFileSync("build/frames.json",JSON.stringify(scenes.map(s=>w.frames(s.request,s.reply,s.mask))));
 console.log(tests,"window comparisons");
+const burst=require("../lab/burst.js");
+fs.writeFileSync("build/bursts.json",JSON.stringify(
+  Array.from({length:256},(_,v)=>[burst("fs",v),burst("rmii",v)])));

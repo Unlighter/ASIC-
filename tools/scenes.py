@@ -1,5 +1,6 @@
 """Build deterministic fixtures shared by the standalone lab and RTL tests."""
 from pathlib import Path
+import burst
 from itertools import repeat
 import json
 from witness import encode, expand, manchester, usb_data, usb_in, usb_reply
@@ -47,6 +48,12 @@ def scenes():
         "24 MHz only. Bits 0 and 1 are D− and D+. Output 8 marks an exact packet match.")
     yield "Manchester · 10 Mbit/s", 40, 3, manchester(b'\x55\xd5'), manchester(b'\x31'), (
         "Complementary bits 0 and 1 switch every half-symbol of repeated zeros or ones. Payload only.")
+
+
+    yield "USB FS · 12 Mbit/s", 36, 3, *burst.usb(), (
+        "IN to address 63, endpoint 1. Edit the DATA0 byte to recalculate stuffing and CRC16. Aligned digital samples with an external packet gate.")
+    yield "RMII · 100 Mbit/s", 50, 3, *burst.rmii(), (
+        "Exact Ethernet exchange with a synchronous RX gate. Change the first reply payload byte to recalculate FCS. Experimental 50 MHz clock, above the 40 MHz design target.")
 
 
 if __name__ == '__main__':

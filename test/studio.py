@@ -70,6 +70,16 @@ def exercise(browser, width, path):
     assert page.inner_text("#registers").count("saved 07") == 2
     assert "SPI + UART" in page.inner_text("#buildStatus")
     page.click("#showTrace")
+    for scene,used in (("8",45),("9",63)):
+        page.select_option("#scene",scene)
+        assert page.inner_text("#memory")==f"{used} / 64 rows"
+        old = page.input_value("#res")
+        page.fill("#responseByte","00")
+        page.click("#compileReply")
+        assert page.input_value("#res")!=old
+        page.click("#flip")
+        assert "Mismatch" in page.inner_text("#status")
+    page.select_option("#scene","0")
     assert page.inner_text("#status") == "Reply at t=9"
     page.click("#showTeach")
     page.click("#early")

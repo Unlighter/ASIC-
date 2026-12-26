@@ -12,3 +12,11 @@ for (name, _, mask, request, reply, _), trace in zip(scenes(), frames, strict=Tr
     expected.extend(packet(33, w) for w in prefix + encode(reply))
     expected.extend([packet(36, mask << 12 | len(prefix)), packet(0, 0)])
     assert [line.hex() for line in expected] == trace, name
+
+import burst
+pairs = json.loads(Path("build/bursts.json").read_text())
+assert len(pairs)==256
+for value,(fs, rmii) in enumerate(pairs):
+    assert fs == encode(burst.usb(report=value)[1])
+    assert rmii == encode(burst.rmii(reply=bytes([value]))[1])
+print("512 packet recompilations agree")

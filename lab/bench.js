@@ -60,7 +60,7 @@
       const res=el("res").value.trim()?parse(el("res").value):[];
       const mask=parseInt(el("mask").value,16);
       mhz=+el("mhz").value;
-      if (!Number.isInteger(mhz)||mhz<1||mhz>40) throw Error("Use 1–40 whole MHz.");
+      if (!Number.isInteger(mhz)||mhz<1||mhz>50) throw Error("Use 1–50 whole MHz.");
       if(change) {
         const a=expand(req);
         if(change==="flip") a[Math.min(5,a.length-1)]^=mask&-mask;
@@ -120,6 +120,18 @@
     el("mask").value=hex(scene.mask);
     el("mhz").value=scene.clock;
     el("note").textContent=scene.note;
+    const kind=scene.name.startsWith("USB FS")?"fs":scene.name.startsWith("RMII")?"rmii":"";
+    el("customBurst").hidden=!kind;
+    el("responseByte").value=kind==="fs"?"ff":"02";
+    el("compileReply").onclick=()=>{
+      const value=el("responseByte").value.trim();
+      if(!/^[0-9a-f]{1,2}$/i.test(value)){
+        el("status").textContent="Expected one hex byte. Previous reply retained.";
+        return;
+      }
+      el("res").value=dump(burstWords(kind,parseInt(value,16)));
+      run();
+    };
     run("match");
   };
   el("scene").onchange();

@@ -18,10 +18,14 @@
 <h2>01 &nbsp; Store</h2>
 <label for="scene">Experiment</label><select id="scene"></select>
 <p id="note"></p>
+<div id="customBurst" hidden>
+<label for="responseByte">Reply byte · hex</label>
+<div class="pair"><input id="responseByte" maxlength="2"><button id="compileReply">Rebuild reply</button></div>
+</div>
 <label for="req">Expected request</label><textarea rows="3" id="req" spellcheck="false"></textarea>
 <label for="res">Reply · optional</label><textarea rows="2" id="res" spellcheck="false"></textarea>
 <div class="pair"><label>Mask · hex<input id="mask" maxlength="1"></label>
-<label>Clock · MHz<input id="mhz" type="number" min="1" max="40"></label></div>
+<label>Clock · MHz<input id="mhz" type="number" min="1" max="50"></label></div>
 <p>Each word is one level nibble and three hex digits for duration minus one. 7003 means four clocks of 7.</p>
 </section>
 <section class="scope">
@@ -217,7 +221,7 @@
 <footer>Relay models digital inputs at the synchronized boundary. UART mode runs the two lane programs with real queue limits. Queue mode supplies two independent byte streams and accepts writes immediately. VCD times round to picoseconds. Each build allows 500,000 simulated clocks.</footer>
 </main>
 <script src="scope.js"></script><script src="presets.js"></script><script src="witness.js"></script>
-<script src="bench.js"></script>
+<script src="burst.js"></script><script src="bench.js"></script>
 <script src="machine.js"></script><script src="examples.js"></script>
 <script src="studio.js"></script><script src="captures.js"></script><script src="pins.js"></script><script src="router.js"></script><script src="routers.js"></script>
 <script src="cases.js"></script><script src="routebench.js"></script></body></html>

@@ -105,10 +105,14 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 <h2>01 &nbsp; Store</h2>
 <label for="scene">Experiment</label><select id="scene"></select>
 <p id="note"></p>
+<div id="customBurst" hidden>
+<label for="responseByte">Reply byte · hex</label>
+<div class="pair"><input id="responseByte" maxlength="2"><button id="compileReply">Rebuild reply</button></div>
+</div>
 <label for="req">Expected request</label><textarea rows="3" id="req" spellcheck="false"></textarea>
 <label for="res">Reply · optional</label><textarea rows="2" id="res" spellcheck="false"></textarea>
 <div class="pair"><label>Mask · hex<input id="mask" maxlength="1"></label>
-<label>Clock · MHz<input id="mhz" type="number" min="1" max="40"></label></div>
+<label>Clock · MHz<input id="mhz" type="number" min="1" max="50"></label></div>
 <p>Each word is one level nibble and three hex digits for duration minus one. 7003 means four clocks of 7.</p>
 </section>
 <section class="scope">
@@ -436,7 +440,7 @@ if (typeof document !== "undefined") {
   el("source").onclick=()=>save(model.lines.join("\n")+"\n","rv");
   rebuild();
 }
-</script><script>const presets = [{"name": "Four-bit exchange", "clock": 40, "mask": 15, "request": [12289, 16384, 28675, 0], "reply": [49154, 45056, 20481], "note": "The pin-level regression uses this exact request. Change clock 5 from 7 to 6."}, {"name": "I²C · RTL capture", "clock": 40, "mask": 3, "request": [8241, 15, 4133, 12335, 4111, 37, 8239, 15, 4133, 12335, 4111, 37, 8239, 53, 8239, 53, 8239, 53, 8239, 53, 8239, 54, 8239, 3, 4108, 37, 8239, 53, 8239, 15, 4133, 12335, 4149, 12335, 4111, 37, 8239, 15, 4133, 12335, 4149, 12335, 4111, 37, 8239, 54, 8239, 3, 4106, 38, 8245, 12490], "reply": [32775], "note": "Controller and target share SDA and SCL. This capture comes from a real RTL run. The marker lasts 200 ns."}, {"name": "UART · 1 Mbaud", "clock": 40, "mask": 1, "request": [79, 4175, 79, 4135, 39, 4175], "reply": [79, 4175, 199, 4135], "note": "8N1 on bit 0. The window covers one complete character, including the stop bit."}, {"name": "SPI · mode 0", "clock": 40, "mask": 7, "request": [16384, 4099, 12291, 3, 8195, 3, 8195, 4099, 12291, 4099, 12291, 4099, 12291, 4099, 12291, 4099, 12291, 0, 16384], "reply": [16384, 3, 8195, 4099, 12291, 4099, 12291, 3, 8195, 3, 8195, 3, 8195, 3, 8195, 4099, 12291, 0, 16384], "note": "CS, clock and data on bits 2, 1 and 0. Two consecutive controller traces, no MISO."}, {"name": "LED · 800 kbit/s", "clock": 40, "mask": 1, "request": [4111, 33, 4127, 17, 4111, 33, 4127, 17, 4111, 33, 4111, 33, 4127, 17, 4127, 17], "reply": [4127, 17, 4127, 17, 4111, 33, 4127, 17, 4111, 33, 4111, 33, 4127, 17, 4111, 33], "note": "Eight pulse-width symbols per burst. A strip would need more bytes and a latch gap."}, {"name": "USB LS · IN → DATA0", "clock": 24, "mask": 3, "request": [8207, 4111, 8207, 4111, 8207, 4111, 8239, 4111, 8223, 4143, 8223, 4127, 8207, 4111, 8207, 4127, 8207, 4111, 8207, 4111, 8239, 4111, 31, 4111], "reply": [14, 24591, 20495, 24591, 20495, 24591, 20495, 24639, 20495, 24591, 20495, 24639, 20511, 24591, 20511, 24607, 20495, 24591, 20495, 24591, 20495, 24591, 20511, 24591, 20511, 24591, 20495, 24623, 16415, 20495], "note": "IN to address 5, endpoint 1. Q2 enables a digital DATA0 reply. Requires external clock and packet alignment."}, {"name": "USB LS · DATA0", "clock": 24, "mask": 3, "request": [8207, 4111, 8207, 4111, 8207, 4111, 8255, 4111, 8207, 4111, 8303, 4175, 8207, 4111, 8207, 4111, 8207, 4111, 8207, 4207, 8239, 31, 4111], "reply": [32791], "note": "24 MHz only. Bits 0 and 1 are D− and D+. Output 8 marks an exact packet match."}, {"name": "Manchester · 10 Mbit/s", "clock": 40, "mask": 3, "request": [4097, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8193, 4097, 8193], "reply": [4097, 8195, 4097, 8193, 4097, 8193, 4099, 8193, 4097, 8195, 4097, 8193, 4097], "note": "Complementary bits 0 and 1 switch every half-symbol of repeated zeros or ones. Payload only."}];
+</script><script>const presets = [{"name": "Four-bit exchange", "clock": 40, "mask": 15, "request": [12289, 16384, 28675, 0], "reply": [49154, 45056, 20481], "note": "The pin-level regression uses this exact request. Change clock 5 from 7 to 6."}, {"name": "I²C · RTL capture", "clock": 40, "mask": 3, "request": [8241, 15, 4133, 12335, 4111, 37, 8239, 15, 4133, 12335, 4111, 37, 8239, 53, 8239, 53, 8239, 53, 8239, 53, 8239, 54, 8239, 3, 4108, 37, 8239, 53, 8239, 15, 4133, 12335, 4149, 12335, 4111, 37, 8239, 15, 4133, 12335, 4149, 12335, 4111, 37, 8239, 54, 8239, 3, 4106, 38, 8245, 12490], "reply": [32775], "note": "Controller and target share SDA and SCL. This capture comes from a real RTL run. The marker lasts 200 ns."}, {"name": "UART · 1 Mbaud", "clock": 40, "mask": 1, "request": [79, 4175, 79, 4135, 39, 4175], "reply": [79, 4175, 199, 4135], "note": "8N1 on bit 0. The window covers one complete character, including the stop bit."}, {"name": "SPI · mode 0", "clock": 40, "mask": 7, "request": [16384, 4099, 12291, 3, 8195, 3, 8195, 4099, 12291, 4099, 12291, 4099, 12291, 4099, 12291, 4099, 12291, 0, 16384], "reply": [16384, 3, 8195, 4099, 12291, 4099, 12291, 3, 8195, 3, 8195, 3, 8195, 3, 8195, 4099, 12291, 0, 16384], "note": "CS, clock and data on bits 2, 1 and 0. Two consecutive controller traces, no MISO."}, {"name": "LED · 800 kbit/s", "clock": 40, "mask": 1, "request": [4111, 33, 4127, 17, 4111, 33, 4127, 17, 4111, 33, 4111, 33, 4127, 17, 4127, 17], "reply": [4127, 17, 4127, 17, 4111, 33, 4127, 17, 4111, 33, 4111, 33, 4127, 17, 4111, 33], "note": "Eight pulse-width symbols per burst. A strip would need more bytes and a latch gap."}, {"name": "USB LS · IN → DATA0", "clock": 24, "mask": 3, "request": [8207, 4111, 8207, 4111, 8207, 4111, 8239, 4111, 8223, 4143, 8223, 4127, 8207, 4111, 8207, 4127, 8207, 4111, 8207, 4111, 8239, 4111, 31, 4111], "reply": [14, 24591, 20495, 24591, 20495, 24591, 20495, 24639, 20495, 24591, 20495, 24639, 20511, 24591, 20511, 24607, 20495, 24591, 20495, 24591, 20495, 24591, 20511, 24591, 20511, 24591, 20495, 24623, 16415, 20495], "note": "IN to address 5, endpoint 1. Q2 enables a digital DATA0 reply. Requires external clock and packet alignment."}, {"name": "USB LS · DATA0", "clock": 24, "mask": 3, "request": [8207, 4111, 8207, 4111, 8207, 4111, 8255, 4111, 8207, 4111, 8303, 4175, 8207, 4111, 8207, 4111, 8207, 4111, 8207, 4207, 8239, 31, 4111], "reply": [32791], "note": "24 MHz only. Bits 0 and 1 are D− and D+. Output 8 marks an exact packet match."}, {"name": "Manchester · 10 Mbit/s", "clock": 40, "mask": 3, "request": [4097, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8195, 4099, 8193, 4097, 8193], "reply": [4097, 8195, 4097, 8193, 4097, 8193, 4099, 8193, 4097, 8195, 4097, 8193, 4097], "note": "Complementary bits 0 and 1 switch every half-symbol of repeated zeros or ones. Payload only."}, {"name": "USB FS · 12 Mbit/s", "clock": 36, "mask": 3, "request": [4098, 8194, 4098, 8194, 4098, 8194, 4104, 8194, 4101, 8200, 4116, 8194, 4101, 8194, 4098, 8194, 4098, 8194, 4104, 5, 8194], "reply": [2, 20482, 24578, 20482, 24578, 20482, 24578, 20491, 24578, 20482, 24578, 20500, 24590, 20482, 24578, 20482, 24578, 20482, 24578, 20482, 24596, 20488, 16389, 24578], "note": "IN to address 63, endpoint 1. Edit the DATA0 byte to recalculate stuffing and CRC16. Aligned digital samples with an external packet gate."}, {"name": "RMII · 100 Mbit/s", "clock": 50, "mask": 3, "request": [4126, 12288, 8192, 18, 4096, 2, 8192, 18, 8192, 3, 8192, 0, 8192, 4097, 12288, 8192, 4096, 182, 8193, 0, 8193, 1, 4096, 1, 8193, 0, 8192, 4096, 8192], "reply": [44, 20510, 28672, 24576, 16402, 24576, 16386, 24576, 16402, 20480, 16387, 24576, 16384, 24576, 20481, 28672, 24577, 16566, 28672, 24576, 28672, 20480, 16384, 28672, 16384, 20480, 28672, 20480, 24576, 20480, 16384, 20480, 28672, 16384], "note": "Exact Ethernet exchange with a synchronous RX gate. Change the first reply payload byte to recalculate FCS. Experimental 50 MHz clock, above the 40 MHz design target."}];
 </script><script>"use strict";
 const hex = (n, digits=1) => n.toString(16).padStart(digits, "0");
 const dump = words => words.map(w => hex(w,4)).join(" ");
@@ -512,6 +516,50 @@ function vcd(result, mhz) {
 if (typeof module!=="undefined") module.exports={expand,parse,dump,evaluate,frames,vcd};
 </script>
 <script>"use strict";
+// Compile the complete packet before counting runs. An edit changes its
+// checksum and can change the storage requirement in either direction.
+function burstWords(kind, value) {
+  if (!Number.isInteger(value) || value<0 || value>255) throw Error("Use a single byte.");
+  const bits=bytes=>bytes.flatMap(b=>Array.from({length:8},(_,i)=>b>>i&1));
+  function crc(data,poly,mask) {
+    let r=mask;
+    for(const b of bits(data)) r=(r>>>1)^((r^b)&1?poly:0);
+    return (r^mask)>>>0;
+  }
+  const wave=[];
+  function hold(level,n) {
+    for(let i=0;i<n;i++)wave.push(level);
+  }
+  if(kind==="fs") {
+    const check=crc([value],0xa001,65535);
+    hold(0,3);
+    let state=2,ones=0;
+    for(const b of bits([128,195,value,check&255,check>>8])) {
+      if(!b)state^=3;
+      hold(state|4,3);
+      ones=b?ones+1:0;
+      if(ones===6){state^=3;hold(state|4,3);ones=0}
+    }
+    hold(4,6);hold(6,3);
+  } else if(kind==="rmii") {
+    const body=[2,0,0,0,0,2,2,0,0,0,0,1,136,181,value,...Array(45).fill(0)];
+    const check=crc(body,0xedb88320,0xffffffff);
+    hold(0,45);
+    for(const b of [...Array(7).fill(85),213,...body,check,check>>>8,check>>>16,check>>>24]){
+      for(let i=0;i<8;i+=2)hold(4|(b>>i&3),1);
+    }
+  } else throw Error("Unknown packet type");
+  const rows=[];
+  for(let i=0;i<wave.length;){
+    let end=i+1;
+    while(wave[end]===wave[i])end++;
+    rows.push(wave[i]<<12|(end-i-1));
+    i=end;
+  }
+  return rows;
+}
+if(typeof module!=="undefined")module.exports=burstWords;
+</script><script>"use strict";
 {
   const el = id=>document.getElementById(id);
   let result, mhz;
@@ -573,7 +621,7 @@ if (typeof module!=="undefined") module.exports={expand,parse,dump,evaluate,fram
       const res=el("res").value.trim()?parse(el("res").value):[];
       const mask=parseInt(el("mask").value,16);
       mhz=+el("mhz").value;
-      if (!Number.isInteger(mhz)||mhz<1||mhz>40) throw Error("Use 1–40 whole MHz.");
+      if (!Number.isInteger(mhz)||mhz<1||mhz>50) throw Error("Use 1–50 whole MHz.");
       if(change) {
         const a=expand(req);
         if(change==="flip") a[Math.min(5,a.length-1)]^=mask&-mask;
@@ -633,6 +681,18 @@ if (typeof module!=="undefined") module.exports={expand,parse,dump,evaluate,fram
     el("mask").value=hex(scene.mask);
     el("mhz").value=scene.clock;
     el("note").textContent=scene.note;
+    const kind=scene.name.startsWith("USB FS")?"fs":scene.name.startsWith("RMII")?"rmii":"";
+    el("customBurst").hidden=!kind;
+    el("responseByte").value=kind==="fs"?"ff":"02";
+    el("compileReply").onclick=()=>{
+      const value=el("responseByte").value.trim();
+      if(!/^[0-9a-f]{1,2}$/i.test(value)){
+        el("status").textContent="Expected one hex byte. Previous reply retained.";
+        return;
+      }
+      el("res").value=dump(burstWords(kind,parseInt(value,16)));
+      run();
+    };
     run("match");
   };
   el("scene").onchange();
