@@ -45,6 +45,9 @@ def exercise(browser, width, path):
     page.click("#laneB")
     page.click("#pop")
     assert "a6" in page.inner_text("#popped")
+    page.click("#service")
+    assert page.inner_text("#registers").count("saved 07") == 2
+    assert "SPI + UART" in page.inner_text("#buildStatus")
     page.click("#showTrace")
     assert page.inner_text("#status") == "Reply at t=9"
     page.click("#showTeach")

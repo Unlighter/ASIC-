@@ -153,6 +153,9 @@ example D3 varies, leaving mask 7. The three failures occur at clocks
 
 ## Boundaries of the line-code experiments
 
+The next two examples exercise stored waveforms. For live packet
+handling, use the separate [hardware link modes](links.md).
+
 **USB low speed.** At 24 MHz, 16 clocks represent one bit. The host
 constructs the sync, PID, CRC, bit stuffing, NRZI and end of packet.
 In the IN experiment the stored request is address 5, endpoint 1.

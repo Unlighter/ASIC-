@@ -93,6 +93,7 @@
     status("Edited · build to run");
     for (const id of ["timeline","registers","inspect","usage","listing","clockCount"]) ui(id).replaceChildren();
     ui("scrub").disabled=true;
+    ui("exportVcd").disabled=true;
   }
 
   function parseLane(d) {
@@ -296,7 +297,33 @@
   };
   ui("restoreDemo").onclick=()=>{
     drafts=defaults(); ui("patch").value="uart"; ui("budget").value=3600;
-    ui("frequency").value=40; select(0); build();
+    ui("frequency").value=40; select(0); if (build()) run();
+  };
+  // Drive two independently timed masters from the same command list.
+  ui("service").onclick=()=>{
+    const uart=["0=1"],spi=["0=8"];
+    [0x85,0,0].forEach((cmd,i)=>{
+      const at=i*8000+350;
+      uart.push(at+"=0");
+      for (let k=0;k<8;k++) uart.push((at+(k+1)*347)+"="+(cmd>>k&1));
+      uart.push((at+9*347)+"=1");
+      for (let k=0;k<16;k++) {
+        const value=k<8 ? cmd>>(7-k)&1 : 0;
+        const start=at+48*k;
+        spi.push(start+"="+value,(start+24)+"="+(2+value));
+      }
+      spi.push((at+768)+"=0",(at+780)+"=8");
+    });
+    drafts=["counter_spi","counter_uart"].map((name,i)=>({
+      name,code:library[name],fifo:"",stim:(i?uart:spi).join(" "),breaks:[]
+    }));
+    ui("patch").value="none";
+    ui("frequency").value=40; ui("budget").value=24000;
+    select(0);
+    if (build()) {
+      for (let i=0;i<24000;i++) tick();
+      status("SPI + UART · 85 00 00"); render();
+    }
   };
   ui("runBoth").onclick=run;
   ui("pauseBoth").onclick=()=>{ pause(); status("Paused"); render(); };

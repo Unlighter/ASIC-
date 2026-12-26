@@ -15,9 +15,18 @@ flowchart LR
   A --> mux["Status / reply"]
   B --> mux
   W --> mux
+  packet --> L["USB or Ethernet"]
+  data --> L
+  W -->|Ethernet frame words| L
+  L --> mux
   mux --> out["UO1–4"]
   packet --> miso["UO0 · pipelined read"]
 ```
+
+The [digital link engines](links.md) can replace the waveform output.
+Both lanes remain available. Ethernet takes a read-only lease on the
+recorder RAM while active. USB leaves the RAM accessible. Stop replay
+before selecting a link to avoid having a hidden reply in progress.
 
 The lanes and [Witness](witness.md) advance on the same clock. They
 have separate memories. A host command can address exactly one unit.
@@ -47,6 +56,11 @@ flowchart LR
   I[Pin samples] --> W[Wait, check, width]
   W --> D
   I --> Y[Input shift]
+  Y --> ALU[Byte operations]
+  ALU --> X
+  ALU --> Y
+  Y --> S[Saved byte]
+  S --> ALU
   Y -->|publish| R[4 × 16 RX]
   R --> H
 ```
@@ -118,12 +132,18 @@ clock, except for waits and widths.
 | 6 | in p msb/lsb t | Sample into Y, shift left for msb or right for lsb, t−1 in 8..0 |
 | 7 | count n | Load 1..255 in 7..0 |
 | 8 | loop label | Decrement, take d unless result zero. Underflow faults |
-| 9 | if p v label | Take d on match |
+| 9 | if p v label | Bit 8 clear. Take d on match |
+| 9 | save | 9100. Save Y for subsequent transactions |
 | A | jump label | Unconditional d |
 | B | publish | Commit one result and return to gate. Requires reservation |
-| C | load n | Bit 8 clear, X gets byte 7..0 |
+| C | load n | C0nn. X gets byte 7..0 |
+| C | xor n, add n, and n | C2nn, C4nn, C6nn. Update Y with an immediate byte, modulo 256 |
+| C | reply n | C8nn. X gets Y XOR n, leaving Y available to publish |
+| C | fold n | CAnn. Consume one MSB of X into CRC accumulator Y using polynomial n |
+| C | sample | CC00. Shift Y left four places and append P3…P0 |
+| C | recall n | CEnn. Y gets the saved byte XOR n |
 | C | set p v t | Bit 8 set, update only p, t−1 in 7..0 |
-| D | bit i v label | Compare X[i] with v, i in 7..5 |
+| D | bit i v label, ybit i v label | Compare X[i] or Y[i] with v, i in 7..5. Bit 8 selects Y |
 | E | width p v lo hi | Count 0..31 additional matching samples. lo in 8..5, hi in 4..0. Advance on a different level inside the inclusive interval |
 | F | end | Return without a result |
 
@@ -131,6 +151,21 @@ A gate outside PC 0 faults. Raw images can jump or wrap back to PC 0
 without publishing. The assembler forbids a branch to the gate or a
 fall-through past the last instruction. Firmware must implement its own
 protocol checks before PUBLISH. The hardware cannot infer a valid stop bit.
+
+### State between transactions
+
+Admission clears Y and initializes X from TX or zero. The saved byte
+survives admission and retirement. Reset, STOP and a bank exchange
+clear it. SAVE is immediate. A fault later in the same transaction
+does not undo a save, so validate a request before updating state.
+
+FOLD uses the pre-edge XOR of the two high bits. X shifts left by one,
+Y shifts left by one, and a one in the feedback position selects an XOR
+with the immediate polynomial. Eight folds with 07 hex implement a
+byte step for SMBus PEC. The [running example](../firmware/smbus_pec.rv)
+saves the accumulator after each byte. RECALL 0 restores it when the
+next byte arrives. For a command-dependent reply over two different
+transports see the [counter compiler](studio.md).
 
 ### Timing example
 
@@ -167,7 +202,7 @@ Command bytes 20–2F hex select [Witness](witness.md#on-the-wire) instead.
 MISO returns the previous response in bits 31..16 followed by zeros.
 Send a status command to retrieve a pending response. MISO remains driven
 when deselected. First response is 5249 hex. UO[7] indicates a malformed
-last host frame. Unless Witness owns UO[4:1], UO[6:5] are B,A fault, [4:3] B,A RX nonempty, [2:1] B,A
+last host frame. Unless Witness or a link owns UO[4:1], UO[6:5] are B,A fault, [4:3] B,A RX nonempty, [2:1] B,A
 running (including waiting at gate), [0] MISO.
 
 | Op | Request | 16-bit response, hex unless stated |
@@ -184,7 +219,8 @@ running (including waiting at gate), [0] MISO.
 | 9 | POSITION | Epoch 15..8 and PC 4..0 |
 | 10 | AGE | Current wait or width counter 8..0 |
 | 11 | PADS | OE 7..4 and output data 3..0 |
-| other | Reserved | E001 |
+| 12 | BYTES | Saved byte in 15..8 and Y in 7..0 |
+| other | Reserved | E001 except [Witness](witness.md) at 20–2A hex and [links](links.md) at 30–3A hex |
 
 Fault codes are 1 bad gate, 2 budget expired, 3 wait timeout, 4 check
 mismatch, 5 loop underflow, 6 invalid publication and 7 pulse outside

@@ -22,9 +22,9 @@ to 3.3 V through external pull-ups. Start with 4.7 kΩ on a short,
 low-capacitance bus and check rise time on a scope. At 400 kHz use
 a measured rise time of at most 300 ns and verify sink current. 1-Wire
 also requires a pull-up. UART is logic level, never direct RS-232.
-For the USB example use a digital analyzer on an isolated fixture.
-A real bus needs a suitable external transceiver, proper termination and
-complete protocol firmware. The example is a waveform test only.
+For USB and Ethernet, use digital fixtures and an appropriate external
+front end. See [link modes](links.md) for the independent hardware
+engines, their pin assignments and electrical boundaries.
 
 ## First five minutes
 
@@ -103,6 +103,14 @@ except for the scratch output P3 noted below.
 | onewire_write | P0 OD, P3 scratch | Eight LSB-first standard-speed write slots, 70 µs each |
 | ws2812 | P0 envelope, P3 scratch | One MSB-first byte. Prequeue three bytes with STOP then PUSH ×3 then load with fresh=False for one pixel. Leave low for latch time |
 | manchester | P0 line, P3 scratch | 500 kbit/s payload in bursts. One rises at center. No Ethernet framing |
+| counter_uart, counter_spi | 40 MHz. Serial exchange or 16 SPI clocks under one CS | Same [stateful service](studio.md), generated from JSON. No host work per request |
+| uart_transform | 40 MHz. P0 RX, P1 TX, 115200 baud | Mask off bit 7, add one, log that byte and transmit it XOR A5. Drain results before the queue fills |
+| spi_register | P3 CS, P2 MISO, P1 SCK, P0 MOSI | Mode 0. Simultaneously return prior register and sample command. Bit 7 clear writes, one reads. Drain logged commands |
+| smbus_pec | TX byte stream, no wire activity | Running cumulative CRC-8. Feed address too. Start a new message with a fresh image |
+| lin_pid | 25 MHz, P0 at 19.2 kbaud. Supply six ID bits | Emit protected ID field with both parity bits, no break, sync or checksum. Pop protected byte |
+| quad_read | P3–0 inputs. Trigger with any TX byte | High nibble 8 clocks after admission, low nibble at 24. Fixed-phase sample pair |
+| dmx_start, dmx_slot | 40 MHz. P0, 250 kbaud, 8N2 | First includes 100 µs break and 12 µs mark. Each takes one TX byte. External RS-485 interface required |
+| apa102_pixel | 40 MHz. P0 with pad readback, P1 clock | Grayscale LED word, brightness 31. One TX byte, pop the copied intensity. Supply chain framing separately |
 | usb_ls_ack | **24 MHz system clock**, P0 D−, P1 D+, TX token | Pre-encoded low-speed sync, ACK PID, SE0 for two cells and J. No attach, decoding, clock recovery or enumeration |
 
 The I²C **probe** presets target Standard and Fast timing. An SCL-high wait follows
