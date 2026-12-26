@@ -1,0 +1,28 @@
+# SPI mode 0, 40 MHz. Keep CS low for both bytes.
+# P3 CS_n, P2 MISO, P1 SCK, P0 MOSI. Half-period 24..200 clocks.
+gate auto zzzz
+if 3 1 idle
+count 8
+rx: wait 1 1 256
+check 3 0
+in 0 msb 1
+wait 1 0 256
+loop rx
+ybit 7 1 high
+recall 0
+add 1
+jump merge
+high:
+and 127
+merge:
+save
+reply 0
+count 8
+tx: out 2 msb 1
+wait 1 1 256
+check 3 0
+wait 1 0 256
+loop tx
+drive zzzz 1
+wait 3 1 256
+idle: end

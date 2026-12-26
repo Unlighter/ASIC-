@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 
 from model import Engine
-from rivet import assemble
+from rivet import Image, assemble
 
 fw = {p.stem: assemble(p.read_text()) for p in sorted(Path("firmware").glob("*.rv"))}
 for name, image in fw.items():
@@ -16,6 +16,21 @@ covered = set()
 
 
 def tick(pins=15, cmd=None, data=0, reset=False):
+    # Command predicates see the state before the issue edge.
+    used = len(core.staging) if core.staging is not None else -1
+    reply = 0
+    if cmd == 1:
+        reply = 0xe002 if core.pending else 0x5a01
+    elif cmd == 2:
+        reply = used if 0 <= used < 32 else 0xe003
+    elif cmd == 3:
+        reply = 0x5a03 if used == 32 else 0xe004
+    elif cmd == 4:
+        reply = 0x5a04
+    elif cmd == 5:
+        reply = 0x5a05 if len(core.tx) < 4 else 0xe005
+    elif cmd == 6:
+        reply = core.rx[0] if core.rx else 0xe006
     if reset:
         core.__init__()
     else:
@@ -30,7 +45,7 @@ def tick(pins=15, cmd=None, data=0, reset=False):
         assert 0 <= n < 1 << width
         value = (value << width) | n
     bus = 0 if cmd is None else 128 + cmd
-    print(f"{int(reset)} {bus:x} {data:x} {pins:x} {value:022x}", file=stream)
+    print(f"{int(reset)} {bus:x} {data:x} {pins:x} {value:022x} {reply:04x}", file=stream)
     return core.drive
 
 
@@ -339,7 +354,75 @@ def processors():
         assert [r[2] for r in rows[-13021:-1:1302]] == [0]+bits(result)+[1]
 
 
+# The SPI loader admits raw images too. Exercise a truncated SEAL, a
+# thirty-third word, a bad publish and an unarmed write without the DSL.
+tick(reset=True)
+tick(cmd=2)
+tick(cmd=1)
+tick(cmd=3)
+for _ in range(32):
+    tick(cmd=2)
+tick(cmd=2)
+tick(cmd=3)
+tick()
+assert core.running
+install(Image(0, (0, 0xb000) + (0,) * 30))
+tick()
+tick()
+assert core.fault == 6
 processors()
+def endpoints():
+    from endpoint import compile_endpoint
+    spec = json.loads(Path("examples/counter.json").read_text())
+    for transport in ("spi", "uart"):
+        name = "counter_" + transport
+        assert compile_endpoint(spec, transport) == Path("firmware", name+".rv").read_text()
+        install(fw[name])
+        value = 0
+        sequence = [0x85, 0x00, 0x00, 0xff, 0x02, 0x81]
+        if transport == "spi":
+            sequence += list(range(256)) + [0]*129
+        for command in sequence:
+            value = (command & 127) if command & 128 else (value + 1) % 256
+            if transport == "spi":
+                for _ in range(12):
+                    tick(8)
+                readback = []
+                for i, data in enumerate(bits(command, True) + [0]*8):
+                    for _ in range(24):
+                        tick(data)
+                    if i >= 8:
+                        assert core.oe == 4
+                        readback.append(core.drive >> 2)
+                    for _ in range(24):
+                        tick(2+data)
+                for _ in range(12):
+                    tick(0)
+                for _ in range(12):
+                    tick(8)
+                assert readback == bits(value, True) and not core.oe
+            else:
+                output = []
+                for b in [1, 0] + bits(command) + [1]*12:
+                    for _ in range(347):
+                        output.append(tick(b) >> 1 & 1)
+                start = output.index(0)
+                assert 11*347 <= start <= 11*347+16
+                assert output[start:start+3470] == [
+                    x for x in [0]+bits(value)+[1] for _ in range(347)]
+            assert core.saved == value and not core.fault and not core.rx
+
+    # The assembler is the final size and control flow check.
+    for invalid in [{}, dict(spec, bit=8), dict(spec, one={"from": "x"}),
+                    dict(spec, zero={"from": "request", "mask": -1})]:
+        try:
+            compile_endpoint(invalid, "uart")
+        except ValueError:
+            continue
+        raise AssertionError(invalid)
+
+
+endpoints()
 target()
 native_uart()
 serial()

@@ -1,0 +1,28 @@
+# 40 MHz, 115200 baud. P0 request, P1 response.
+gate auto zz1z
+if 0 1 idle
+sleep 172
+if 0 1 idle
+count 8
+sleep 345
+rx: in 0 lsb 346
+loop rx
+check 0 1
+sleep 174
+ybit 7 1 high
+recall 0
+add 1
+jump merge
+high:
+and 127
+merge:
+save
+reply 0
+count 8
+set 1 0 256
+sleep 91
+tx: out 1 lsb 346
+loop tx
+set 1 1 256
+sleep 91
+idle: end

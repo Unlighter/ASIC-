@@ -1,0 +1,5 @@
+{
+  "bit": 7,
+  "zero": {"from": "saved", "add": 1, "store": true},
+  "one": {"from": "request", "mask": 127, "store": true}
+}
