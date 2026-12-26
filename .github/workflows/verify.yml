@@ -63,6 +63,9 @@ jobs:
             build/usb/logfile.txt
             build/ethernet/logfile.txt
             build/fabric.log
+            build/descriptor.log
+            build/oversize.log
+            build/bad_index.log
             build/bridge.log
             build/logic.log
             build/refinement.log

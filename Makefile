@@ -142,6 +142,7 @@ refinement:
 	python3 formal/step.py
 	PYTHONPATH=tools python3 formal/bridge.py
 	python3 formal/fabric.py
+	python3 formal/descriptor.py
 	python3 formal/logic.py
 	grep 'Equivalence successfully proven' build/logic.log
 
