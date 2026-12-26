@@ -1,0 +1,13 @@
+https://github.com/Unlighter/ASIC-/actions/runs/51923943142/job/160537499741
+fe2becbec6c006243ffc96a390934ce8a9561cbaa43af64e78b0ad9ba72ab81a  build/artifact/tt_submission/tt_um_unlighter_rivet.v
+aa3ee8125845b0275e3aab9afe75c2bcd3ddbfd024c98ebea91fd36a21259db7  build/artifact/tt_submission/tt_um_unlighter_rivet.nom.spef
+125703cba18cdd04e881a56d64b9f43110cd598b1840692485f858d266c0aec3  build/artifact/tt_submission/tt_um_unlighter_rivet.gds
+** test.load_exchange_and_isolation   PASS     1275025.00          76.62      16641.35  **
+** test.live_exchange                 PASS     1679650.00         107.56      15615.79  **
+** test.loopback_and_crc              PASS     1596825.00          96.60      16530.81  **
+** test.witness_round_trip            PASS     1013825.00          59.61      17008.31  **
+** test.witness_limits                PASS      355050.00          19.26      18435.91  **
+** test.i2c_fixture                   PASS     1885250.00         110.43      17072.02  **
+** test.usb_enumeration               PASS     3898833.45         129.01      30220.85  **
+** test.manchester_filter             PASS      969525.00          54.48      17795.61  **
+** TESTS=8 PASS=8 FAIL=0 SKIP=0               12673983.46         653.58      19391.60  **

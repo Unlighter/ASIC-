@@ -1,0 +1,15 @@
+https://github.com/Unlighter/ASIC-/actions/runs/51923943135/job/160537499991
+fe2becbec6c006243ffc96a390934ce8a9561cbaa43af64e78b0ad9ba72ab81a asic.v
+aa3ee8125845b0275e3aab9afe75c2bcd3ddbfd024c98ebea91fd36a21259db7 asic.spef
+PDK e73adb4045731ddec21634146d536380057f6a26
+63376 delayed input pins, 24 output nets, 59097 annotated cell arcs
+** test.load_exchange_and_isolation   PASS     1275025.00         337.23       3780.90  **
+** test.live_exchange                 PASS     1679650.00         302.13       5559.36  **
+** test.loopback_and_crc              PASS     1596825.00         270.82       5896.28  **
+** test.witness_round_trip            PASS     1013825.00         163.20       6212.02  **
+** test.witness_limits                PASS      355050.00          55.60       6385.69  **
+** test.i2c_fixture                   PASS     1885250.00         312.14       6039.69  **
+** test.usb_enumeration               PASS     3898833.45         370.64      10519.31  **
+** test.manchester_filter             PASS      969525.00         154.72       6266.31  **
+** TESTS=8 PASS=8 FAIL=0 SKIP=0               12673983.46        1966.49       6444.96  **
+Measured MISO 3180 transitions at 1.614..1.673 ns

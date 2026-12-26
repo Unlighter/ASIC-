@@ -1,71 +1,79 @@
 {
-  "revision": "acabe9d369dc64d7d918f5373eb2215431438bdb",
-  "source_run": 51783283453,
-  "netlist_sha256": "c711b9dbf39bde148ba1ddbb75deab1bb9885078e8f8d405f70559058a0780b1",
-  "spef_sha256": "5bebef97e96ce3ea7587c9a5e068269a4bd6603067b78b50f02cea83cc8beb32",
+  "revision": "67b3f5107be57a21fd51bab63ac967ecbcf2c5ce",
+  "source_run": 51913623466,
+  "netlist_sha256": "fe2becbec6c006243ffc96a390934ce8a9561cbaa43af64e78b0ad9ba72ab81a",
+  "spef_sha256": "aa3ee8125845b0275e3aab9afe75c2bcd3ddbfd024c98ebea91fd36a21259db7",
   "pdk": "e73adb4045731ddec21634146d536380057f6a26",
   "functional": {
-    "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795040708/job/160124986163",
+    "url": "https://github.com/Unlighter/ASIC-/actions/runs/51923943142/job/160537499741",
     "passed": [
       "load_exchange_and_isolation",
       "live_exchange",
       "loopback_and_crc",
       "witness_round_trip",
       "witness_limits",
-      "i2c_fixture"
+      "i2c_fixture",
+      "usb_enumeration",
+      "manchester_filter"
     ]
   },
   "timed": {
     "slow": {
-      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795412303/job/160126169039",
+      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51923943135/job/160537499680",
       "passed": [
         "load_exchange_and_isolation",
         "live_exchange",
         "loopback_and_crc",
         "witness_round_trip",
         "witness_limits",
-        "i2c_fixture"
+        "i2c_fixture",
+        "usb_enumeration",
+        "manchester_filter"
       ],
-      "sinks": 51003,
+      "sinks": 63376,
       "outputs": 24,
-      "arcs": 47256,
-      "miso_transitions": 2980,
-      "min_ns": 2.039,
-      "max_ns": 2.096
+      "arcs": 59097,
+      "miso_transitions": 3180,
+      "min_ns": 2.53,
+      "max_ns": 2.601
     },
     "typ": {
-      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795412303/job/160126169107",
+      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51923943135/job/160537499991",
       "passed": [
         "load_exchange_and_isolation",
         "live_exchange",
         "loopback_and_crc",
         "witness_round_trip",
         "witness_limits",
-        "i2c_fixture"
+        "i2c_fixture",
+        "usb_enumeration",
+        "manchester_filter"
       ],
-      "sinks": 51003,
+      "sinks": 63376,
       "outputs": 24,
-      "arcs": 47256,
-      "miso_transitions": 2980,
-      "min_ns": 1.309,
-      "max_ns": 1.352
+      "arcs": 59097,
+      "miso_transitions": 3180,
+      "min_ns": 1.614,
+      "max_ns": 1.673
     },
     "fast": {
-      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51795412303/job/160126169160",
+      "url": "https://github.com/Unlighter/ASIC-/actions/runs/51923943135/job/160537499880",
       "passed": [
         "load_exchange_and_isolation",
         "live_exchange",
         "loopback_and_crc",
         "witness_round_trip",
         "witness_limits",
-        "i2c_fixture"
+        "i2c_fixture",
+        "usb_enumeration",
+        "manchester_filter"
       ],
-      "sinks": 51003,
+      "sinks": 63376,
       "outputs": 24,
-      "arcs": 47256,
-      "miso_transitions": 2980,
-      "min_ns": 0.901,
-      "max_ns": 0.922
+      "arcs": 59097,
+      "miso_transitions": 3180,
+      "min_ns": 1.104,
+      "max_ns": 1.132
     }
   }
 }
