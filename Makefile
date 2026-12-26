@@ -150,3 +150,9 @@ equivalence:
 	mkdir -p build
 	yosys -ql build/nofsm.log formal/synthesis.ys
 	tail -12 build/nofsm.log
+
+.PHONY: decode
+decode: vectors protocols captures
+	vvp build/lane +sample
+	vvp build/router +vectors=build/demos.txt +sample
+	python3 test/decode.py

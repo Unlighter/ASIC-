@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
-      - run: sudo apt-get update && sudo apt-get install -y iverilog yosys ocaml verilator
+      - run: sudo apt-get update && sudo apt-get install -y iverilog yosys ocaml verilator sigrok-cli
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -16,7 +16,12 @@ jobs:
       - if: github.ref != 'refs/heads/relay'
         run: python3 tools/verify_archive.py
       - run: make check bench
-      - run: make captures
+      - run: |
+          vvp build/lane +sample
+          vvp build/router +vectors=build/demos.txt +sample
+          make captures
+          sigrok-cli --version
+          python3 test/decode.py
       - run: pip install playwright==1.55.0 && python3 test/studio.py
       - uses: actions/upload-artifact@v7
         if: always()
@@ -28,6 +33,7 @@ jobs:
             build/Rivet.html
             build/synth.log
             build/traces.json
+            build/decoded/
             test/results.xml
             test/tb.fst
   invariants:

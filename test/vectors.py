@@ -12,10 +12,14 @@ for name, image in fw.items():
 stream = Path("build/cycles.txt").open("w")
 core = Engine()
 traces = {}
+spans = []
+cycle = 0
 covered = set()
 
 
 def tick(pins=15, cmd=None, data=0, reset=False):
+    global cycle
+    cycle += 1
     # Command predicates see the state before the issue edge.
     used = len(core.staging) if core.staging is not None else -1
     reply = 0
@@ -74,6 +78,8 @@ def run(name, byte, source, limit=5000, trace=None):
         raise AssertionError(name)
     if trace:
         traces[trace] = rows
+        if name in ("uart_tx", "uart40_tx", "spi0", "spi1", "spi2", "spi3"):
+            spans.append((name,byte,cycle-len(rows),cycle))
     return rows
 
 
@@ -431,5 +437,6 @@ i2c()
 pulses()
 stress()
 stream.close()
+Path("build/spans.json").write_text(json.dumps(spans))
 Path("build/traces.json").write_text(json.dumps(traces, separators=(",", ":")))
 print(f"{len(fw)} images, {len(covered)} opcode classes, {len(traces)} peer traces")

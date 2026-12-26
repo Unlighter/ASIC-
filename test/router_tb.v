@@ -17,7 +17,12 @@ module router_tb;
     integer fd, n, cycle=0;
     reg [154:0] expected;
     reg [1023:0] path;
+    integer capture = 0;
     initial begin
+        if ($test$plusargs("sample")) begin
+            capture = $fopen("build/router-samples.raw","wb");
+            if (!capture) $fatal(1,"cannot write samples");
+        end
         if (!$value$plusargs("vectors=%s",path)) path="build/router.txt";
         fd = $fopen(path,"r");
         if (!fd) $fatal(1,"cannot read vectors");
@@ -26,6 +31,7 @@ module router_tb;
             if (n != 2) $fatal(1,"invalid trace");
             #5 clk=1; #5 clk=0;
             cycle = cycle+1;
+            if (capture) $fwrite(capture,"%c",{4'd0,pads});
             if (actual !== expected)
                 $fatal(1,"cycle %0d got %h want %h",cycle,actual,expected);
         end
