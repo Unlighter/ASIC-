@@ -10,7 +10,7 @@ def compile_frame(frame):
     idle = frame["idle"]
     hz = frame["hz"]
     if any(type(x) is not int for x in (n, idle, hz)) or not (
-            1 <= n <= 40 and 0 <= idle <= 15 and 0 < hz <= 40000000):
+            1 <= n <= 56 and 0 <= idle <= 15 and 0 < hz <= 40000000):
         raise ValueError("invalid width, idle level or clock")
     count = (n+7)//8
     code = [f"# {n} bits at {hz} Hz, first byte MSB first, pad last byte on right",

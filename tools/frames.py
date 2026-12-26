@@ -19,6 +19,25 @@ def serial(x):
 
 def fields(profile, args):
     match profile, args:
+        case "cec_poll", [address]:
+            return bits(address,4)*2
+        case ("step_burst"|"st7735_cmd"), [value]:
+            return bits(value,8)
+        case "tlc5620", [channel, gain, value]:
+            return bits(channel,2)+bits(gain,1)+bits(value,8)
+        case "rgb_spi", [r,g,b]:
+            return bits(r,8)+bits(g,8)+bits(b,8)
+        case "adns_write", [register, value]:
+            return "1"+bits(register,7)+bits(value,8)
+        case "sd_cmd", [command, argument]:
+            body = "01"+bits(command,6)+bits(argument,32)
+            crc = 0
+            for bit in body:
+                feedback = int(bit) ^ (crc >> 6)
+                crc = ((crc << 1) & 127) ^ (9 if feedback else 0)
+            return body+bits(crc,7)+"1"
+        case "rc6_mode0", [address, command]:
+            return bits(address,8)+bits(command,8)
         case "dshot300", [value, telemetry]:
             body = bits(value,11)+bits(telemetry,1)
             n = int(body,2)

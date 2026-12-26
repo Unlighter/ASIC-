@@ -108,6 +108,17 @@ def check(name, decoder, *fields):
     return rows
 
 
+check("adns_write",spi+":cs=2,adns5020","Mouse_Control: 0x0")
+check("rgb_spi",spi+",rgb_led_spi","#3a7fca")
+check("sd_cmd",spi+":cs=2,sdcard_spi","Command: CMD0 (GO_IDLE_STATE)",
+      "Argument: 0x0000","CRC7: 0x4a","End bit: 1")
+check("st7735_cmd","st7735:cs=2:clk=1:mosi=0:dc=3","29")
+check("tlc5620","tlc5620:clk=1:data=0:load=2:ldac=3","DAC select: DACC",
+      "Gain: x1","DAC value: 128","Setting DACC voltage to 1.65V")
+steps = check("step_burst","stepper_motor:step=0:dir=1","1000 steps/s","4 steps")
+assert [x for x in steps if x.endswith(" steps")] == [f"{i} steps" for i in (1,2,3,4,3,2,1)]
+check("cec_poll","cec:cec=0","0x44","EOM=Y","NACK","HDR: Playback_1, Playback_1 | OPC: PING | R: NACK")
+check("rc6_mode0","ir_rc6:ir=0:polarity=active-high","Field: 0","Toggle: 0","Address: 12","Data: 35")
 check("max7219",spi+":cs=2,max7219","Decode: 0b11111110")
 check("dali","dali:dali=0","Raw data: 03","Raw data: 91","Short address: 1")
 check("necir","ir_nec:ir=0:polarity=active-high","Address: 0x12","Address#: 0xED",
@@ -192,6 +203,11 @@ fields("i2s",peer("i2s"),40000000,"i2s:sck=0:ws=1:sd=2",
 fields("register-bus",peer("i2c_register"),40000000,i2c,
        ["Address write: 50","ACK","Data write: 37","ACK","Start repeat",
         "Address read: 50","ACK","Data read: AC","NACK","Stop"],"Resolved peer input")
+
+fields("midi-note",traces["midi_wire"],10000000,uart+"31250,midi",
+       ["Channel 1: note on (note = 60 'C4', velocity = 127)"])
+fields("eeprom-byte",peer("i2c_register"),40000000,i2c+",eeprom24xx",
+       ["Word address byte: 37","Random access read (addr=37, 1 byte): AC"],"Resolved peer input")
 
 assert set(lines)-set(report) == {"dshot300","sk6812_rgbw","sirc12"}
 (out/"results.json").write_text(json.dumps(report,indent=2)+"\n")
