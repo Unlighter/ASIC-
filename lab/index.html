@@ -6,7 +6,8 @@
 </head><body>
 <header><strong><svg width="37" height="24" viewBox="0 0 37 24" aria-hidden="true"><path stroke="currentColor" stroke-width="4" fill="none" d="M1 18h8V5h8v13h8V5h11"/></svg> Rivet</strong>
 <nav aria-label="Experiments"><button id="showTrace" aria-pressed="true">Witness</button>
-<button id="showTeach" aria-pressed="false">Pulse teacher</button></nav></header>
+<button id="showTeach" aria-pressed="false">Pulse teacher</button>
+<button id="showStudio" aria-pressed="false">Lane IDE</button></nav></header>
 <main id="trace">
 <section class="intro"><h1>One clock decides.</h1>
 <p>Load a four-bit request and a reply. Change a single sample to see exactly when the hardware withholds the reply.</p></section>
@@ -77,5 +78,73 @@
 <button id="source">Save source</button>
 </section></div>
 <footer>Widths are counts from detection. The entry loop can miss the first two clocks of a physical high. This offline model covers the emitted pulse program only.</footer>
-</main><script src="scope.js"></script><script src="presets.js"></script><script src="witness.js"></script>
-<script src="bench.js"></script></body></html>
+</main>
+<main id="studio" hidden>
+<div class="desk">
+  <div><h1>Lane studio</h1><p>Assemble both lanes, then step one clock at a time.</p></div>
+  <div class="toolbar">
+    <button id="buildBoth" title="Ctrl + Enter">Build &amp; reset</button>
+    <button id="single">Step</button><button id="runBoth" class="primary">Run</button>
+    <button id="pauseBoth" disabled>Pause</button>
+  </div>
+</div>
+<div class="grid workspace">
+<section>
+  <div class="toolbar"><button id="laneA" aria-pressed="true">Lane A</button>
+    <button id="laneB" aria-pressed="false">Lane B</button>
+    <span id="usage"></span></div>
+  <label for="library">Replace this lane with an example</label>
+  <select id="library"></select>
+  <label for="editor">Source · .rv</label>
+  <textarea id="editor" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+  <div class="toolbar">
+    <button id="openCode">Open</button><input id="pickCode" type="file" accept=".rv,.txt" hidden>
+    <button id="saveCode">Source</button><button id="image">Binary</button><button id="upload">SPI</button>
+  </div>
+  <div class="toolbar projects">
+    <button id="saveProject">Save project</button><button id="openProject">Open project</button>
+    <input id="projectInput" type="file" accept=".json" hidden>
+  </div>
+  <details><summary>Instruction reference</summary>
+  <p>Use # for comments and label: for destinations. Pin 0 is the rightmost bit. Delays include the issue clock.</p>
+  <code>.od mask<br>gate auto|tx|rx|duplex zzzz<br>drive 1z00 ticks<br>set pin value ticks<br>sleep ticks<br>in|out pin msb|lsb ticks<br>wait pin value timeout<br>check pin value<br>width pin value min max<br>if pin value label<br>bit|ybit index value label<br>count n · loop label · jump label<br>load n → X<br>xor|and|add n → Y<br>reply n → X = Y XOR n<br>fold polynomial · sample<br>save · recall xor_mask<br>publish · end</code>
+  </details>
+</section>
+<section class="instrument">
+  <div class="legend"><b id="buildStatus" role="status"></b><span id="clockCount"></span></div>
+  <div class="toolbar">
+    <label>Clocks per run<input id="budget" type="number" min="1" max="65536" value="3600"></label>
+    <label>MHz<input id="frequency" type="number" min="1" max="40" value="40"></label>
+    <label>Patch<select id="patch"><option value="uart">A0 → B0</option><option value="none">Independent</option><option value="local">Pad readback</option></select></label>
+  </div>
+  <svg id="timeline" viewBox="0 0 640 266" role="img" aria-label="A and B lane input, output and high impedance traces"></svg>
+  <input id="scrub" type="range" aria-label="Inspect a clock" min="0" value="0">
+  <div id="inspect"></div>
+  <div class="toolbar">
+    <button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button>
+    <button id="fit">Fit</button><button id="exportVcd">Save VCD</button>
+    <button id="restoreDemo">UART demo</button>
+  </div>
+  <div class="pair">
+    <label>TX · initial hex bytes<input id="fifo" value="a6" placeholder="Up to four"></label>
+    <label>At runtime · hex byte<input id="enqueue" value="5a" maxlength="2"></label>
+  </div>
+  <div class="toolbar"><button id="push">Push TX</button><button id="pop">Pop RX</button><span id="popped"></span></div>
+  <label for="stim">Synchronized input · clock=hex nibble</label>
+  <input id="stim" value="0=f" spellcheck="false" placeholder="0=f 20=0 80=3">
+  <p>Each level holds until the next entry. Patch wiring adds two sample clocks. Push and pop advance both lanes one clock.</p>
+</section>
+<section>
+  <h2>Registers · live</h2>
+  <div id="registers"></div>
+  <h2 id="where">Disassembly</h2>
+  <p>Toggle a PC to break before issue.</p>
+  <div id="listing"></div>
+</section>
+</div>
+<footer id="persistence">A in and B in plot pin 0. A flat midline means high impedance. The simulator starts just after bank exchange. It models lane instructions, queues and digital pins. Hardware USB, Ethernet and SPI sampling are outside the simulator.</footer>
+</main>
+<script src="scope.js"></script><script src="presets.js"></script><script src="witness.js"></script>
+<script src="bench.js"></script>
+<script src="machine.js"></script><script src="examples.js"></script>
+<script src="studio.js"></script></body></html>

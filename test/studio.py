@@ -1,0 +1,65 @@
+"""Optional end-to-end checks against installed Chromium and the offline bundle."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+from pathlib import Path
+from shutil import which
+from playwright.sync_api import sync_playwright
+
+
+def exercise(browser, width, path):
+    page = browser.new_page(viewport={"width": width, "height": 940})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(f"http://127.0.0.1:{server.server_port}/{path}")
+    page.click("#showStudio")
+    assert not errors, errors
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    assert "RX a6" in page.inner_text("#registers")
+    for name in ["saveCode", "image", "upload", "exportVcd", "saveProject"]:
+        with page.expect_download() as download:
+            page.click("#"+name)
+        data = download.value.path().read_bytes()
+        if name == "image":
+            assert data == Path("build/uart40_tx.bin").read_bytes()
+        if name == "upload":
+            assert len(data.splitlines()) == 35
+        if name == "saveProject":
+            project = download.value.path()
+        assert len(data) > 40
+    page.click("#buildBoth")
+    page.locator("#listing button").nth(1).click()
+    page.click("#runBoth")
+    assert "Break" in page.inner_text("#buildStatus")
+    page.click("#single")
+    page.click("#laneB")
+    page.fill("#editor", "gate tx zzzz\nbad\nend")
+    page.click("#buildBoth")
+    assert "Line 2" in page.inner_text("#buildStatus")
+    page.reload()
+    page.click("#showStudio")
+    assert "bad" in page.input_value("#editor")
+    page.set_input_files("#projectInput", project)
+    page.wait_for_function("document.querySelector('#buildStatus').textContent.includes('Built')")
+    page.click("#runBoth")
+    page.wait_for_function("document.querySelector('#registers').textContent.includes('RX a6')")
+    page.click("#laneB")
+    page.click("#pop")
+    assert "a6" in page.inner_text("#popped")
+    page.click("#showTrace")
+    assert page.inner_text("#status") == "Reply at t=9"
+    page.click("#showTeach")
+    page.click("#early")
+    assert "fault 7" in page.inner_text("#verdict")
+    assert not errors, errors
+    page.close()
+    print(path, width, "passed")
+
+
+with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, sync_playwright() as playwright:
+    Thread(target=server.serve_forever, daemon=True).start()
+    chrome = which("google-chrome") or which("chromium")
+    browser = playwright.chromium.launch(executable_path=chrome)
+    exercise(browser, 1370, "build/Rivet.html")
+    exercise(browser, 380, "lab/index.html")
+    browser.close()
+    server.shutdown()

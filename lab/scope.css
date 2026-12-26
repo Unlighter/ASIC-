@@ -34,3 +34,33 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 #spi{max-height:310px;min-height:0;letter-spacing:.18em;color:#cedae4}
 #trace .legend span{font-weight:400;color:#9eafbb}
 @media(max-width:510px){header{height:70px;padding:0 3vw;gap:4px}header strong{font-size:18px;gap:5px}nav button{font-size:12px;padding:7px}.grid section{padding:14px}}
+
+/* Lane workspace */
+.desk,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.desk{margin:26px 0 16px;justify-content:space-between}
+.desk h1{font-size:36px}
+.desk p{margin:7px 0}
+.workspace{grid-template-columns:1.08fr 1.65fr 1fr;gap:12px}
+.workspace section{padding:18px}
+.workspace .toolbar button{margin:0}
+.workspace button,.workspace input,.workspace select{font-size:13px}
+.workspace .toolbar label{flex:1 1 90px;min-width:0;font-size:12px}
+.workspace label input,.workspace label select{margin-top:4px}
+.workspace .legend{margin:0;overflow-wrap:anywhere}
+.workspace .legend span,#usage,#popped{color:#9fb4c3;font:13px monospace}
+.workspace button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#editor{font:14px/1.62 monospace;resize:vertical;margin-bottom:8px;color:#ebf2ff;tab-size:2}
+.workspace details{margin-top:15px;font:13px/1.65 monospace;color:#c2d0da}
+.workspace summary{cursor:pointer;color:var(--mint)}
+#timeline{background:#060e14;width:100%;margin-top:12px;cursor:crosshair;touch-action:pan-y}
+#inspect{font:13px/1.6 monospace;color:var(--amber);margin:8px 0 14px;min-height:42px}
+#registers{font:13px/1.85 monospace;white-space:pre-wrap;color:#dae7ed;overflow-wrap:anywhere}
+#where{border-top:1px solid var(--edge);padding-top:13px;margin:15px 0 0}
+#listing{max-height:320px;overflow:auto}
+#listing button{display:block;width:100%;border:0;font:12px/1.55 monospace;text-align:left;padding:5px;margin:0;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#listing .current{background:#214637;color:#b4ffdd}
+#listing .stop{color:var(--amber);box-shadow:inset 3px 0 var(--amber)}
+@media(max-width:1100px){.workspace{grid-template-columns:1fr 1.6fr}.workspace section:last-child{grid-column:1/-1}}
+@media(max-width:760px){.workspace{display:block}.workspace section{margin-bottom:12px}.desk h1{font-size:32px}.workspace section{padding:14px}}
+@media(max-width:440px){header{height:auto;padding:12px 4vw;gap:10px}nav{width:100%;display:flex;gap:5px}nav button{flex:1;padding:8px 1px}}
+.projects{margin-top:10px}

@@ -77,10 +77,12 @@ bench:
 	mkdir -p build
 	python3 tools/bundle.py
 	cmp build/Rivet.html lab/Rivet.html
+	cmp build/examples.js lab/examples.js
 	google-chrome --headless --disable-gpu --dump-dom "file://$(CURDIR)/build/Rivet.html" >build/rendered.html
 	grep -q "Reply at t=9" build/rendered.html
 	grep -q 'Reply · 640 ns' build/rendered.html
 	grep -q 'width 0 1 11 15' build/rendered.html
+	grep -q "RX a6" build/rendered.html
 
 .PHONY: windows
 windows:

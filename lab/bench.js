@@ -2,14 +2,16 @@
 {
   const el = id=>document.getElementById(id);
   let result, mhz;
-  function select(showTrace) {
-    el("trace").hidden=!showTrace;
-    el("teach").hidden=showTrace;
-    el("showTrace").setAttribute("aria-pressed",String(showTrace));
-    el("showTeach").setAttribute("aria-pressed",String(!showTrace));
+  const tabs = {showTrace:"trace", showTeach:"teach", showStudio:"studio"};
+  for (const button of Object.keys(tabs)) {
+    el(button).onclick=()=>{
+      for (const [id,page] of Object.entries(tabs)) {
+        el(page).hidden=id!==button;
+        el(id).setAttribute("aria-pressed", String(id===button));
+      }
+      if (button!=="showStudio") el("pauseBoth").click();
+    };
   }
-  el("showTrace").onclick=()=>select(true);
-  el("showTeach").onclick=()=>select(false);
 
   function cursor() {
     const t=+el("seek").value, {expected,actual,output,size}=result;

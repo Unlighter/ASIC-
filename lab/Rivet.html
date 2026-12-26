@@ -38,11 +38,42 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 #spi{max-height:310px;min-height:0;letter-spacing:.18em;color:#cedae4}
 #trace .legend span{font-weight:400;color:#9eafbb}
 @media(max-width:510px){header{height:70px;padding:0 3vw;gap:4px}header strong{font-size:18px;gap:5px}nav button{font-size:12px;padding:7px}.grid section{padding:14px}}
+
+/* Lane workspace */
+.desk,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.desk{margin:26px 0 16px;justify-content:space-between}
+.desk h1{font-size:36px}
+.desk p{margin:7px 0}
+.workspace{grid-template-columns:1.08fr 1.65fr 1fr;gap:12px}
+.workspace section{padding:18px}
+.workspace .toolbar button{margin:0}
+.workspace button,.workspace input,.workspace select{font-size:13px}
+.workspace .toolbar label{flex:1 1 90px;min-width:0;font-size:12px}
+.workspace label input,.workspace label select{margin-top:4px}
+.workspace .legend{margin:0;overflow-wrap:anywhere}
+.workspace .legend span,#usage,#popped{color:#9fb4c3;font:13px monospace}
+.workspace button[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
+#editor{font:14px/1.62 monospace;resize:vertical;margin-bottom:8px;color:#ebf2ff;tab-size:2}
+.workspace details{margin-top:15px;font:13px/1.65 monospace;color:#c2d0da}
+.workspace summary{cursor:pointer;color:var(--mint)}
+#timeline{background:#060e14;width:100%;margin-top:12px;cursor:crosshair;touch-action:pan-y}
+#inspect{font:13px/1.6 monospace;color:var(--amber);margin:8px 0 14px;min-height:42px}
+#registers{font:13px/1.85 monospace;white-space:pre-wrap;color:#dae7ed;overflow-wrap:anywhere}
+#where{border-top:1px solid var(--edge);padding-top:13px;margin:15px 0 0}
+#listing{max-height:320px;overflow:auto}
+#listing button{display:block;width:100%;border:0;font:12px/1.55 monospace;text-align:left;padding:5px;margin:0;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#listing .current{background:#214637;color:#b4ffdd}
+#listing .stop{color:var(--amber);box-shadow:inset 3px 0 var(--amber)}
+@media(max-width:1100px){.workspace{grid-template-columns:1fr 1.6fr}.workspace section:last-child{grid-column:1/-1}}
+@media(max-width:760px){.workspace{display:block}.workspace section{margin-bottom:12px}.desk h1{font-size:32px}.workspace section{padding:14px}}
+@media(max-width:440px){header{height:auto;padding:12px 4vw;gap:10px}nav{width:100%;display:flex;gap:5px}nav button{flex:1;padding:8px 1px}}
+.projects{margin-top:10px}
 </style>
 </head><body>
 <header><strong><svg width="37" height="24" viewBox="0 0 37 24" aria-hidden="true"><path stroke="currentColor" stroke-width="4" fill="none" d="M1 18h8V5h8v13h8V5h11"/></svg> Rivet</strong>
 <nav aria-label="Experiments"><button id="showTrace" aria-pressed="true">Witness</button>
-<button id="showTeach" aria-pressed="false">Pulse teacher</button></nav></header>
+<button id="showTeach" aria-pressed="false">Pulse teacher</button>
+<button id="showStudio" aria-pressed="false">Lane IDE</button></nav></header>
 <main id="trace">
 <section class="intro"><h1>One clock decides.</h1>
 <p>Load a four-bit request and a reply. Change a single sample to see exactly when the hardware withholds the reply.</p></section>
@@ -113,7 +144,73 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 <button id="source">Save source</button>
 </section></div>
 <footer>Widths are counts from detection. The entry loop can miss the first two clocks of a physical high. This offline model covers the emitted pulse program only.</footer>
-</main><script>"use strict";
+</main>
+<main id="studio" hidden>
+<div class="desk">
+  <div><h1>Lane studio</h1><p>Assemble both lanes, then step one clock at a time.</p></div>
+  <div class="toolbar">
+    <button id="buildBoth" title="Ctrl + Enter">Build &amp; reset</button>
+    <button id="single">Step</button><button id="runBoth" class="primary">Run</button>
+    <button id="pauseBoth" disabled>Pause</button>
+  </div>
+</div>
+<div class="grid workspace">
+<section>
+  <div class="toolbar"><button id="laneA" aria-pressed="true">Lane A</button>
+    <button id="laneB" aria-pressed="false">Lane B</button>
+    <span id="usage"></span></div>
+  <label for="library">Replace this lane with an example</label>
+  <select id="library"></select>
+  <label for="editor">Source · .rv</label>
+  <textarea id="editor" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+  <div class="toolbar">
+    <button id="openCode">Open</button><input id="pickCode" type="file" accept=".rv,.txt" hidden>
+    <button id="saveCode">Source</button><button id="image">Binary</button><button id="upload">SPI</button>
+  </div>
+  <div class="toolbar projects">
+    <button id="saveProject">Save project</button><button id="openProject">Open project</button>
+    <input id="projectInput" type="file" accept=".json" hidden>
+  </div>
+  <details><summary>Instruction reference</summary>
+  <p>Use # for comments and label: for destinations. Pin 0 is the rightmost bit. Delays include the issue clock.</p>
+  <code>.od mask<br>gate auto|tx|rx|duplex zzzz<br>drive 1z00 ticks<br>set pin value ticks<br>sleep ticks<br>in|out pin msb|lsb ticks<br>wait pin value timeout<br>check pin value<br>width pin value min max<br>if pin value label<br>bit|ybit index value label<br>count n · loop label · jump label<br>load n → X<br>xor|and|add n → Y<br>reply n → X = Y XOR n<br>fold polynomial · sample<br>save · recall xor_mask<br>publish · end</code>
+  </details>
+</section>
+<section class="instrument">
+  <div class="legend"><b id="buildStatus" role="status"></b><span id="clockCount"></span></div>
+  <div class="toolbar">
+    <label>Clocks per run<input id="budget" type="number" min="1" max="65536" value="3600"></label>
+    <label>MHz<input id="frequency" type="number" min="1" max="40" value="40"></label>
+    <label>Patch<select id="patch"><option value="uart">A0 → B0</option><option value="none">Independent</option><option value="local">Pad readback</option></select></label>
+  </div>
+  <svg id="timeline" viewBox="0 0 640 266" role="img" aria-label="A and B lane input, output and high impedance traces"></svg>
+  <input id="scrub" type="range" aria-label="Inspect a clock" min="0" value="0">
+  <div id="inspect"></div>
+  <div class="toolbar">
+    <button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button>
+    <button id="fit">Fit</button><button id="exportVcd">Save VCD</button>
+    <button id="restoreDemo">UART demo</button>
+  </div>
+  <div class="pair">
+    <label>TX · initial hex bytes<input id="fifo" value="a6" placeholder="Up to four"></label>
+    <label>At runtime · hex byte<input id="enqueue" value="5a" maxlength="2"></label>
+  </div>
+  <div class="toolbar"><button id="push">Push TX</button><button id="pop">Pop RX</button><span id="popped"></span></div>
+  <label for="stim">Synchronized input · clock=hex nibble</label>
+  <input id="stim" value="0=f" spellcheck="false" placeholder="0=f 20=0 80=3">
+  <p>Each level holds until the next entry. Patch wiring adds two sample clocks. Push and pop advance both lanes one clock.</p>
+</section>
+<section>
+  <h2>Registers · live</h2>
+  <div id="registers"></div>
+  <h2 id="where">Disassembly</h2>
+  <p>Toggle a PC to break before issue.</p>
+  <div id="listing"></div>
+</section>
+</div>
+<footer id="persistence">A in and B in plot pin 0. A flat midline means high impedance. The simulator starts just after bank exchange. It models lane instructions, queues and digital pins. Hardware USB, Ethernet and SPI sampling are outside the simulator.</footer>
+</main>
+<script>"use strict";
 function compile(yes, no, slack) {
   const n = yes[0]?.length;
   if (!n || !(n % 2) || n > 27) throw Error("Use 1–27 runs, ending high.");
@@ -325,14 +422,16 @@ if (typeof module!=="undefined") module.exports={expand,parse,dump,evaluate,fram
 {
   const el = id=>document.getElementById(id);
   let result, mhz;
-  function select(showTrace) {
-    el("trace").hidden=!showTrace;
-    el("teach").hidden=showTrace;
-    el("showTrace").setAttribute("aria-pressed",String(showTrace));
-    el("showTeach").setAttribute("aria-pressed",String(!showTrace));
+  const tabs = {showTrace:"trace", showTeach:"teach", showStudio:"studio"};
+  for (const button of Object.keys(tabs)) {
+    el(button).onclick=()=>{
+      for (const [id,page] of Object.entries(tabs)) {
+        el(page).hidden=id!==button;
+        el(id).setAttribute("aria-pressed", String(id===button));
+      }
+      if (button!=="showStudio") el("pauseBoth").click();
+    };
   }
-  el("showTrace").onclick=()=>select(true);
-  el("showTeach").onclick=()=>select(false);
 
   function cursor() {
     const t=+el("seek").value, {expected,actual,output,size}=result;
@@ -444,5 +543,598 @@ if (typeof module!=="undefined") module.exports={expand,parse,dump,evaluate,fram
     run("match");
   };
   el("scene").onchange();
+}
+</script>
+<script>"use strict";
+// Independent browser implementation of the binary format and lane boundary.
+// Never interpret the user's source as JavaScript.
+const Rivet = (() => {
+  const math = ["load", "xor", "add", "and", "reply", "fold", "sample", "recall"];
+  function assemble(source) {
+    const labels = new Map(), rows = [], words = [];
+    let od = 0, line = 0;
+    const fail = message => { throw Error("Line " + line + " · " + message); };
+    function num(text, high, low=0) {
+      if (!/^(?:0+|[1-9]\d*|0x[\da-f]+|0b[01]+|0o[0-7]+)$/.test(text) ||
+          !(+text >= low && +text <= high)) fail("Expected " + low + "…" + high);
+      return Number(text);
+    }
+    function pins(text) {
+      if (!/^[01z]{4}$/.test(text)) fail("Use four states, P3 first, e.g. zz01");
+      return [...text].reduce((v, p) => 2*v + (p === "z" ? 0 : 16 + Number(p)), 0);
+    }
+    for (const raw of source.toLowerCase().split("\n")) {
+      line++;
+      const s = raw.split("#")[0].trim();
+      if (!s) continue;
+      const tokens = s.split(/\s+/);
+      if (tokens[0].endsWith(":")) {
+        const key = tokens.shift().slice(0,-1);
+        if (!/^[\p{ID_Start}_]\p{ID_Continue}*$/u.test(key) || labels.has(key))
+          fail("Invalid or duplicate label");
+        labels.set(key, rows.length);
+      }
+      if (!tokens.length) continue;
+      if (!rows.length && tokens[0] === ".od" && tokens.length === 2) od = num(tokens[1],15);
+      else rows.push({line, op:tokens.shift(), args:tokens, raw:raw.trim()});
+    }
+    if (rows.length < 2 || rows.length > 32 || rows[0].op !== "gate")
+      fail("Start with a gate, then 1…31 instructions");
+    if (!["end","publish","jump"].includes(rows.at(-1).op)) fail("Missing terminal instruction");
+
+    for (const row of rows) {
+      line = row.line;
+      const {op,args} = row, [a,b,c,d] = args;
+      const check = n => { if (args.length !== n) fail(op + " takes " + n + " operands"); };
+      const pin = () => num(a,3) << 10, flag = () => num(b,1) << 9;
+      const delay = (t,max) => num(t,max,1)-1;
+      function branch(label) {
+        const target = labels.get(label);
+        if (!(target > 0 && target < rows.length)) fail("Invalid destination " + label);
+        return target;
+      }
+      let w;
+      switch (op) {
+        case "gate": {
+          check(2);
+          const mode = ["auto","tx","rx","duplex"].indexOf(a);
+          if (words.length || mode < 0) fail("Invalid gate");
+          w = mode*256 + pins(b); break;
+        }
+        case "drive": check(2); w = 0x1000 | delay(b,16)<<8 | pins(a); break;
+        case "sleep": check(1); w = 0x2000 | delay(a,4096); break;
+        case "wait": check(3); w = 0x3000 | pin() | flag() | delay(c,512); break;
+        case "check": check(2); w = 0x4000 | pin() | flag(); break;
+        case "in": case "out":
+          check(3);
+          if (!["lsb","msb"].includes(b)) fail("Expected msb or lsb");
+          w = (op === "out" ? 0x5000 : 0x6000) | pin() | (b === "lsb" ? 512 : 0) | delay(c,512);
+          break;
+        case "count": check(1); w = 0x7000 | num(a,255,1); break;
+        case "loop": case "jump":
+          check(1); w = (op === "loop" ? 0x8000 : 0xa000) | branch(a); break;
+        case "if": check(3); w = 0x9000 | pin() | flag() | branch(c); break;
+        case "save": check(0); w = 0x9100; break;
+        case "publish":
+          check(0);
+          if (!(words[0] & 512)) fail("Gate needs RX space");
+          w = 0xb000; break;
+        case "set": check(3); w = 0xc100 | pin() | flag() | delay(c,256); break;
+        case "bit": case "ybit":
+          check(3); w = (op === "bit" ? 0xd000 : 0xd100) | num(a,7)<<5 | flag() | branch(c); break;
+        case "width": check(4); w = 0xe000 | pin() | flag() | num(c,15)<<5 | num(d,31,+c); break;
+        case "end": check(0); w = 0xf000; break;
+        default:
+          if (!math.includes(op)) fail("Unknown instruction " + op);
+          check(op === "sample" ? 0 : 1);
+          w = 0xc000 | math.indexOf(op)<<9 | (args.length ? num(a,255) : 0);
+      }
+      words.push(w);
+    }
+    while (words.length < 32) words.push(0);
+    return {od,words,rows,bytes:Uint8Array.from([od,...words.flatMap(w=>[w>>8,w&255])])};
+  }
+
+  class Lane {
+    constructor(image=null) {
+      this.tx=[]; this.rx=[]; this.staging=null; this.pending=null;
+      this.epoch=0;
+      this.install(image);
+    }
+    install(image) {
+      this.image=image;
+      if (image) this.epoch=(this.epoch+1)&255;
+      this.drive=this.oe=this.fault=this.duration=this.saved=0;
+      this.pc=this.delay=this.age=this.used=this.x=this.y=this.count=0;
+      this.reserved=false;
+    }
+    get running() { return !!this.image && !this.fault; }
+    step(pins, cmd, value=0) {
+      if (cmd===4) return Object.assign(this,new Lane());
+      const push=cmd===5 && this.tx.length<4, pop=cmd===6 && this.rx.length>0;
+      if (this.pending && (!this.running || !this.pc)) {
+        this.install(this.pending);
+        this.pending=null;
+      } else {
+        if (this.running) this.issue(pins);
+        if (cmd===1 && !this.pending) this.staging=[];
+        if (cmd===2 && this.staging?.length<32) this.staging.push(value);
+        if (cmd===3 && this.staging?.length===32) {
+          this.pending={od:value&15,words:this.staging};
+          this.staging=null;
+        }
+      }
+      if (push) this.tx.push(value&255);
+      if (pop) this.rx.shift();
+    }
+    output(oe,drive) {
+      this.drive=drive & ~this.image.od & 15;
+      this.oe=oe & ~(drive & this.image.od) & 15;
+    }
+    abort(code) {
+      this.fault=code;
+      this.duration=this.used;
+      this.drive=this.oe=0;
+    }
+    issue(pins) {
+      const w=this.image.words[this.pc], op=w>>12, k=w&255, p=w>>10&3;
+      const mask=1<<p, bit=w>>9&1, sense=pins>>p&1, target=w&31;
+      if (!this.pc) {
+        if (op) return this.abort(1);
+        this.output(w>>4,w);
+        if ((w&256 && !this.tx.length) || (w&512 && this.rx.length===4)) return;
+        this.used=this.age=this.delay=this.y=this.count=0;
+        this.x=w&256 ? this.tx.shift() : 0;
+        this.reserved=!!(w&512);
+        this.pc=1;
+        return;
+      }
+      if (this.used===65535) return this.abort(2);
+      if (this.delay) { this.delay--; this.used++; return; }
+      let next=(this.pc+1)&31, age=0;
+      const set = b => this.output(this.oe|mask,(this.drive & ~mask) | b<<p);
+      switch (op) {
+        case 0: return this.abort(1);
+        case 1: this.output(w>>4,k); this.delay=w>>8&15; break;
+        case 2: this.delay=w&4095; break;
+        case 3:
+          if (sense!==bit) {
+            if (this.age >= (w&511)) return this.abort(3);
+            next=this.pc; age=this.age+1;
+          }
+          break;
+        case 4: if (sense!==bit) return this.abort(4); break;
+        case 5:
+          set(bit ? this.x&1 : this.x>>7);
+          this.x=bit ? this.x>>1 : this.x<<1&255;
+          this.delay=w&511; break;
+        case 6:
+          this.y=bit ? this.y>>1 | sense<<7 : this.y<<1&255 | sense;
+          this.delay=w&511; break;
+        case 7: this.count=k; break;
+        case 8:
+          if (!this.count) return this.abort(5);
+          if (--this.count) next=target;
+          break;
+        case 9:
+          if (w&256) this.saved=this.y;
+          else if (sense===bit) next=target;
+          break;
+        case 10: next=target; break;
+        case 11: case 15:
+          if (op===11) {
+            if (!this.reserved || this.rx.length===4) return this.abort(6);
+            this.rx.push((this.epoch&127)<<8 | this.y);
+          }
+          next=0; this.duration=this.used+1; break;
+        case 12:
+          if (w&256) { set(bit); this.delay=k; break; }
+          switch (w>>9&7) {
+            case 0: this.x=k; break;
+            case 1: this.y^=k; break;
+            case 2: this.y=(this.y+k)&255; break;
+            case 3: this.y&=k; break;
+            case 4: this.x=this.y^k; break;
+            case 5:
+              this.y=(this.y<<1&255) ^ ((this.x^this.y)&128 ? k : 0);
+              this.x=this.x<<1&255; break;
+            case 6: this.y=this.y<<4&255 | pins; break;
+            case 7: this.y=this.saved^k; break;
+          }
+          break;
+        case 13:
+          if (((w&256 ? this.y : this.x) >> (w>>5&7) & 1)===bit) next=target;
+          break;
+        case 14:
+          if (sense===bit) {
+            if (this.age>=target) return this.abort(7);
+            next=this.pc; age=this.age+1;
+          } else if (this.age<(w>>5&15)) return this.abort(7);
+          break;
+      }
+      this.pc=next; this.age=age; this.used++;
+    }
+  }
+  return {assemble,Lane};
+})();
+if (typeof module!=="undefined") module.exports=Rivet;
+</script><script>const library = {
+  "apa102_pixel": "# Grayscale via P0 pad readback, brightness 31. P1 clocks 32 bits.\n# Send a start and end frame separately when driving a chain.\ngate duplex zz00\ncount 8\ncopy: out 0 msb 4\nin 0 msb 1\nloop copy\nload 0xff\ncount 8\nheader: out 0 msb 19\nset 1 1 18\nset 1 0 2\nloop header\nset 1 0 1\nreply 0\ncount 8\nblue: out 0 msb 19\nset 1 1 18\nset 1 0 2\nloop blue\nreply 0\ncount 8\ngreen: out 0 msb 19\nset 1 1 18\nset 1 0 2\nloop green\nreply 0\ncount 8\nred: out 0 msb 19\nset 1 1 18\nset 1 0 2\nloop red\npublish\n",
+  "dmx_slot": "# One DMX512 data slot. 40 MHz, 250 kbaud, 8N2, external RS-485.\ngate tx zzz1\ncount 8\nset 0 0 160\nbit: out 0 lsb 159\nloop bit\nset 0 1 160\nsleep 160\nend\n",
+  "dmx_start": "# Break 100 us, mark 12 us, then a start-code slot at 40 MHz.\ngate tx zzz1\nset 0 0 1\nsleep 3999\nset 0 1 1\nsleep 478\ncount 8\nset 0 0 160\nbit: out 0 lsb 159\nloop bit\nset 0 1 160\nsleep 160\nend\n",
+  "edge_capture": "# Sample a pin every 16 clocks, oldest sample appears at bit 7.\ngate rx zzzz\ncount 8\nmore: in 0 msb 15\nloop more\npublish\n",
+  "gray": "# Two-bit Gray phase source. Only one pin changes at each transition.\ngate auto zz00\ndrive zz00 13\ndrive zz01 16\ndrive zz11 16\ndrive zz10 16\ndrive zz00 1\nend\n",
+  "i2c100": "# Send one address byte and return the ACK level. P0 SDA, P1 SCL.\n.od 3\ngate duplex zz11\ncheck 1 1\ncheck 0 1\nset 0 0 125\nset 1 0 10\ncount 8\nsend: bit 7 0 zero\nout 0 msb 113\nset 1 1 1\nwait 1 1 512\nsleep 60\ncheck 0 1\njump tail\nzero: out 0 msb 113\nset 1 1 1\nwait 1 1 512\nsleep 62\ntail: sleep 63\nset 1 0 10\nloop send\nset 0 1 115\nset 1 1 1\nwait 1 1 512\nin 0 msb 125\nset 1 0 10\nset 0 0 115\nset 1 1 1\nwait 1 1 512\nsleep 125\nset 0 1 125\ncheck 0 1\npublish\n",
+  "i2c400": "# Send one address byte and return the ACK level. P0 SDA, P1 SCL.\n.od 3\ngate duplex zz11\ncheck 1 1\ncheck 0 1\nset 0 0 26\nset 1 0 10\ncount 8\nsend: bit 7 0 zero\nout 0 msb 22\nset 1 1 1\nwait 1 1 512\nsleep 11\ncheck 0 1\njump tail\nzero: out 0 msb 22\nset 1 1 1\nwait 1 1 512\nsleep 13\ntail: sleep 14\nset 1 0 10\nloop send\nset 0 1 24\nset 1 1 1\nwait 1 1 512\nin 0 msb 27\nset 1 0 10\nset 0 0 24\nset 1 1 1\nwait 1 1 512\nsleep 26\nset 0 1 34\ncheck 0 1\npublish\n",
+  "i2c40_100": "# 40 MHz standard mode address probe. P0 SDA, P1 SCL.\n.od 3\ngate duplex zz11\ncheck 1 1\ncheck 0 1\nset 0 0 200\nset 1 0 15\ncount 8\nsend: bit 7 0 zero\nout 0 msb 183\nset 1 1 1\nwait 1 1 512\nsleep 98\ncheck 0 1\njump tail\nzero: out 0 msb 183\nset 1 1 1\nwait 1 1 512\nsleep 100\ntail: sleep 98\nset 1 0 15\nloop send\nset 0 1 185\nset 1 1 1\nwait 1 1 512\nin 0 msb 200\nset 1 0 15\nset 0 0 185\nset 1 1 1\nwait 1 1 512\nsleep 200\nset 0 1 200\ncheck 0 1\npublish\n",
+  "i2c40_400": "# 40 MHz fast mode address probe. P0 SDA, P1 SCL.\n.od 3\ngate duplex zz11\ncheck 1 1\ncheck 0 1\nset 0 0 42\nset 1 0 15\ncount 8\nsend: bit 7 0 zero\nout 0 msb 37\nset 1 1 1\nwait 1 1 512\nsleep 20\ncheck 0 1\njump tail\nzero: out 0 msb 37\nset 1 1 1\nwait 1 1 512\nsleep 22\ntail: sleep 22\nset 1 0 15\nloop send\nset 0 1 39\nset 1 1 1\nwait 1 1 512\nin 0 msb 42\nset 1 0 15\nset 0 0 39\nset 1 1 1\nwait 1 1 512\nsleep 42\nset 0 1 54\ncheck 0 1\npublish\n",
+  "i2c_read": "# Host supplies (address \u003c\u003c 1) | 1. Exclusive bus, idle at admission.\n.od 3\ngate duplex zz11\nset 0 0 130\nset 1 0 10\ncount 8\naddr: out 0 msb 115\nset 1 1 1\nwait 1 1 512\nsleep 130\nset 1 0 10\nloop addr\nset 0 1 115\nset 1 1 1\nwait 1 1 512\nsleep 125\ncheck 0 0\nset 1 0 125\ncount 8\nread: set 1 1 1\nwait 1 1 512\nin 0 msb 125\nset 1 0 125\nloop read\nset 1 1 1\nwait 1 1 512\nsleep 125\nset 1 0 10\nset 0 0 115\nset 1 1 1\nwait 1 1 512\nsleep 125\nset 0 1 125\npublish\n",
+  "i2c_target": "# Arm on an idle bus with address \u003c\u003c 1. Accept one write only.\n# SDA=P0 and SCL=P1. P3 shifts out the comparison byte for observation.\n.od 3\ngate duplex zzzz\nstart: if 0 1 start\ncheck 1 1\ncount 8\naddr: wait 1 0 512\nwait 1 1 512\nbit 7 1 one\ncheck 0 0\njump next\none: check 0 1\nnext: out 3 msb 1\nloop addr\nwait 1 0 512\nset 0 0 1\nwait 1 1 512\nwait 1 0 512\nset 0 1 1\ncount 8\ndata: wait 1 1 512\nin 0 msb 1\nwait 1 0 512\nloop data\nset 0 0 1\nwait 1 1 512\nwait 1 0 512\nset 0 1 1\nwait 1 1 512\ncheck 0 0\nwait 0 1 512\ncheck 1 1\npublish\n",
+  "i2c_write": "# Isolated single-controller bus at 40 MHz. Both ACK levels returned,\n# address supplied by host, payload literal at PC 15. No retry on NACK.\n.od 3\ngate duplex zz11\nset 0 0 50\nset 1 0 15\ncount 8\naddr: out 0 msb 38\nset 1 1 1\nwait 1 1 512\nsleep 44\nset 1 0 15\nloop addr\nset 0 1 39\nset 1 1 1\nwait 1 1 512\nin 0 msb 44\nset 1 0 15\nload 0x36\ncount 8\ndata: out 0 msb 38\nset 1 1 1\nwait 1 1 512\nsleep 44\nset 1 0 15\nloop data\nset 0 1 39\nset 1 1 1\nwait 1 1 512\nin 0 msb 44\nset 1 0 15\nset 0 0 39\nset 1 1 54\nset 0 1 60\npublish\n",
+  "jtag_shift": "# One byte in Shift-DR. TMS=0 P3, TDO P2, TCK P1, TDI P0.\ngate duplex 0z00\ncount 8\nnext: out 0 lsb 8\nin 2 lsb 4\nset 1 1 12\nset 1 0 3\nloop next\npublish\n",
+  "lin_pid": "# LIN protected identifier at 19.2 kbaud / 25 MHz, after sync.\n# Form even P0 and complemented P1 in the same XOR network as the ID.\ngate duplex zzz1\nxor 0x80\nbit 0 0 b1\nxor 0x41\nb1: bit 1 0 b2\nxor 0xc2\nb2: bit 2 0 b3\nxor 0x44\nb3: bit 3 0 b4\nxor 0x88\nb4: bit 4 0 b5\nxor 0xd0\nb5: bit 5 0 emit\nxor 0xa0\nemit: reply 0\ncount 8\nset 0 0 1\nsleep 1301\ndata: out 0 lsb 1\nsleep 1300\nloop data\nset 0 1 1\nsleep 1301\npublish\n",
+  "manchester": "# Manchester: a one rises at mid-cell, a zero falls.\ngate tx zzz0\ncount 8\nagain: bit 7 1 one\nset 0 1 25\nset 0 0 21\njump shift\none: set 0 0 25\nset 0 1 22\nshift: out 3 msb 1\nloop again\nend\n",
+  "onewire_reset": "# Reset low 480 us, sample presence 70 us after release.\n.od 1\ngate duplex zzz1\nset 0 0 2\ncount 3\nhold: sleep 3998\nloop hold\nset 0 1 1\nsleep 1749\nin 0 msb 1\nsleep 4096\nsleep 4096\nsleep 2100\ncheck 0 1\npublish\n",
+  "onewire_write": "# Write 8 bits at standard speed with 70 us slots.\n.od 1\ngate tx zzz1\ncount 8\nloopbit: bit 0 1 one\nset 0 0 250\nsleep 1250\nset 0 1 246\njump shift\none: set 0 0 150\nset 0 1 250\nsleep 1347\nshift: out 3 lsb 1\nloop loopbit\nend\n",
+  "ps2_rx": "# Device to host, P0 data P1 clock, 10..16 kHz at 4 MHz system clock.\n# Capture 8 data bits. Parity is skipped, verify framing only.\ngate rx zzzz\nif 1 1 idle\ncheck 0 0\nwait 1 1 512\ncount 8\nbit: wait 1 0 512\nin 0 lsb 1\nwait 1 1 512\nloop bit\nwait 1 0 512\nwait 1 1 512\nwait 1 0 512\ncheck 0 1\nwait 1 1 512\npublish\nidle: end\n",
+  "pulse_lock": "# Two widths separated by a fixed gap. Emit only after the last edge.\ngate auto zz0z\nif 0 0 idle\nwidth 0 1 5 9\nwidth 0 0 8 12\nwidth 0 1 11 15\nset 1 1 16\nset 1 0 1\nidle: end\n",
+  "quad_read": "# Four parallel inputs, high nibble first. Sample 8 and 24 clocks\n# after TX admission. Trigger with any byte. No separate clock input.\ngate duplex zzzz\nsleep 7\nsample\nsleep 15\nsample\npublish\n",
+  "smbus_pec": "# Feed bytes in bus order, including the address and R/W bit.\n# Pop each prefix PEC. Reload to start an independent packet.\ngate duplex zzzz\nrecall 0\ncount 8\nbit: fold 0x07\nloop bit\nsave\npublish\n",
+  "spi0": "# Controller mode 0, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z00\ncount 8\nset 3 0 8\nnext: out 0 msb 8\nset 1 1 1\nin 2 msb 11\nset 1 0 3\nloop next\nset 3 1 8\npublish\n",
+  "spi1": "# Controller mode 1, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z00\ncount 8\nset 3 0 8\nnext: set 1 1 1\nout 0 msb 11\nset 1 0 1\nin 2 msb 10\nloop next\nset 3 1 8\npublish\n",
+  "spi2": "# Controller mode 2, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z10\ncount 8\nset 3 0 8\nnext: out 0 msb 8\nset 1 0 1\nin 2 msb 11\nset 1 1 3\nloop next\nset 3 1 8\npublish\n",
+  "spi3": "# Controller mode 3, P3 CS_n, P2 MISO, P1 SCK, P0 MOSI\ngate duplex 1z10\ncount 8\nset 3 0 8\nnext: set 1 0 1\nout 0 msb 11\nset 1 1 1\nin 2 msb 10\nloop next\nset 3 1 8\npublish\n",
+  "spi_register": "# SPI mode 0. While selected return the last write, then store MOSI.\n# A command with bit 7 set only reads. P2 floats between transfers.\ngate rx zzzz\nrecall 0\nreply 0\npoll: if 3 1 poll\ncount 8\nbit: out 2 msb 1\nwait 1 1 256\ncheck 3 0\nin 0 msb 1\nwait 1 0 256\nloop bit\ndrive zzzz 1\nwait 3 1 256\nybit 7 1 read\nsave\nread: publish\n",
+  "spi_target": "# Mode 0. CS low only after arming. External half-period 10..200 clocks.\ngate duplex zzzz\npoll: if 3 1 poll\ncount 8\nbit: out 2 msb 1\nwait 1 1 256\ncheck 3 0\nin 0 msb 1\nwait 1 0 256\nloop bit\ndrive zzzz 1\nwait 3 1 256\npublish\n",
+  "swd_shift": "# One data byte only. External probe controls turnaround, P0 DIO, P1 CLK.\ngate tx zz00\ncount 8\nbit: out 0 lsb 12\nset 1 1 12\nset 1 0 1\nloop bit\nend\n",
+  "uart40_rx": "# Sample at 173, 520 + 347*k and 3296 clocks from detection.\ngate rx zzzz\nif 0 1 idle\nsleep 172\nif 0 1 idle\ncount 8\nsleep 345\ndata: in 0 lsb 346\nloop data\ncheck 0 1\npublish\nidle: end\n",
+  "uart40_tx": "# 40 MHz / 347 = 115274 baud. Split the SET delay at 256.\ngate tx zzz1\ncount 8\nset 0 0 256\nsleep 91\ndata: out 0 lsb 346\nloop data\nset 0 1 256\nsleep 91\nend\n",
+  "uart_ack": "# Autonomous 115200 ACK after a valid stop.\n# Received data can be read separately. Half duplex, peer waits for reply.\ngate rx zz1z\nif 0 1 idle\nsleep 107\nif 0 1 idle\ncount 8\nsleep 215\ndata: in 0 lsb 216\nloop data\ncheck 0 1\nsleep 110\nload 6\ncount 8\nset 1 0 217\nack: out 1 lsb 216\nloop ack\nset 1 1 217\npublish\nidle: end\n",
+  "uart_rx": "# Re-enter through the gate while idle. No watchdog timeout on silence.\ngate rx zzzz\nif 0 1 idle\nsleep 107\nif 0 1 idle\ncount 8\nsleep 215\ndata: in 0 lsb 216\nloop data\ncheck 0 1\npublish\nidle: end\n",
+  "uart_transform": "# 115200 baud at 40 MHz. RX on P0, TX on P1. Leave a frame gap.\n# Response = ((request & 0x7f) + 1) XOR 0xa5. Log the sum.\ngate rx zz1z\nif 0 1 idle\nsleep 172\nif 0 1 idle\ncount 8\nsleep 345\nrx: in 0 lsb 346\nloop rx\ncheck 0 1\nand 0x7f\nadd 1\nreply 0xa5\nsleep 173\ncount 8\nset 1 0 256\nsleep 91\ntx: out 1 lsb 346\nloop tx\nset 1 1 256\nsleep 91\npublish\nidle: end\n",
+  "uart_tx": "# 25 MHz / 217 = 115207 baud, 8N1.\ngate tx zzz1\ncount 8\nset 0 0 217\ndata: out 0 lsb 216\nloop data\nset 0 1 217\nend\n",
+  "usb_ls_ack": "# 24 MHz. Digital low-speed USB ACK packet, P0 D-, P1 D+.\n# External line driver required. TX token arms one packet.\ngate tx zzzz\ndrive zz10 16\ndrive zz01 16\ndrive zz10 16\ndrive zz01 16\ndrive zz10 16\ndrive zz01 16\ndrive zz10 16\ndrive zz10 16\ndrive zz01 16\ndrive zz01 16\ndrive zz10 16\ndrive zz01 16\ndrive zz01 16\ndrive zz10 16\ndrive zz10 16\ndrive zz10 16\ndrive zz00 16\ndrive zz00 16\ndrive zz01 16\ndrive zzzz 1\nend\n",
+  "ws2812": "# One GRB byte per TX item. Queue all three before enabling.\ngate tx zzz0\ncount 8\nagain: bit 7 1 one\nset 0 1 9\nset 0 0 18\njump shift\none: set 0 1 18\nset 0 0 10\nshift: out 3 msb 1\nloop again\nend\n"
+};
+</script>
+<script>"use strict";
+{
+  const ui=id=>document.getElementById(id);
+  const draftKey="rivet.studio.1";
+  const defaults=()=>["uart40_tx","uart40_rx"].map((name,i)=>({
+    name, code:library[name], fifo:i?"":"a6", stim:"0=f", breaks:[]
+  }));
+  let drafts=defaults(), selected=0, lanes=[], trace=[], cycle=0, zoom=1;
+  let valid=false, animation=null, resumed=false, limit=0;
+  const ids=["single","runBoth","push","pop","image","upload","exportVcd"];
+  const faults=["","bad opcode","watchdog","timeout","pin mismatch","empty loop","RX overflow","pulse width"];
+  function status(text,bad=false) {
+    ui("buildStatus").textContent=text;
+    ui("buildStatus").classList.toggle("bad",bad);
+  }
+  function pause() {
+    cancelAnimationFrame(animation);
+    animation=null;
+    ui("pauseBoth").disabled=true;
+    for (const id of ids) ui(id).disabled=!valid;
+  }
+  function project() {
+    return JSON.stringify({version:1,drafts,patch:ui("patch").value,
+      mhz:frequency(),budget:ui("budget").valueAsNumber},null,2);
+  }
+  function restore(obj) {
+    if (obj?.version!==1 || !Array.isArray(obj.drafts) || obj.drafts.length!==2 ||
+        !obj.drafts.every(d=>d && typeof d.name==="string" && typeof d.code==="string" &&
+          typeof d.stim==="string" && typeof d.fifo==="string" && Array.isArray(d.breaks) &&
+          d.breaks.every(i=>Number.isInteger(i) && i>=0 && i<32)) ||
+        !["uart","none","local"].includes(obj.patch) || !(obj.mhz>=1 && obj.mhz<=40) ||
+        !(Number.isInteger(obj.budget) && obj.budget>=1 && obj.budget<=65536))
+      throw Error("Invalid studio project");
+    drafts=obj.drafts;
+    ui("patch").value=obj.patch;
+    ui("frequency").value=obj.mhz;
+    ui("budget").value=obj.budget;
+  }
+  function save() {
+    try { localStorage.setItem(draftKey,project()); }
+    catch { ui("persistence").textContent="Browser storage unavailable. Save your source before closing."; }
+  }
+  try {
+    const stored=JSON.parse(localStorage.getItem(draftKey));
+    if (stored) restore(stored);
+  } catch { /* Source export also works without browser storage. */ }
+
+  function listing() {
+    const parent=ui("listing");
+    parent.replaceChildren();
+    if (!valid) return;
+    const lane=lanes[selected], points=drafts[selected].breaks;
+    lane.image.rows.forEach(({raw,line},i)=>{
+      const button=document.createElement("button");
+      button.textContent=(points.includes(i)?"● ":"  ")+String(i).padStart(2,"0")+
+        " "+hex(lane.image.words[i],4)+"  "+raw;
+      button.title="Source line "+line+" · "+raw;
+      button.classList.toggle("stop",points.includes(i));
+      button.classList.toggle("current",lane.pc===i);
+      button.onclick=()=>{
+        if (points.includes(i)) points.splice(points.indexOf(i),1);
+        else points.push(i);
+        resumed=false;
+        save(); listing();
+      };
+      parent.append(button);
+    });
+    ui("usage").textContent=lane.image.rows.length+" / 32 words";
+    const row=parent.children[lane.pc];
+    if (row && (row.offsetTop-parent.offsetTop<parent.scrollTop ||
+        row.offsetTop-parent.offsetTop>parent.scrollTop+parent.clientHeight-30))
+      parent.scrollTop=row.offsetTop-parent.offsetTop-80;
+  }
+  function select(i) {
+    selected=i;
+    const d=drafts[i];
+    ui("laneA").setAttribute("aria-pressed",String(!i));
+    ui("laneB").setAttribute("aria-pressed",String(!!i));
+    ui("editor").value=d.code;
+    ui("library").value=d.name;
+    ui("fifo").value=d.fifo;
+    ui("stim").value=d.stim;
+    ui("popped").textContent="";
+    listing();
+    if (valid) render();
+  }
+  function edit() {
+    valid=false; pause();
+    const d=drafts[selected];
+    Object.assign(d,{code:ui("editor").value,stim:ui("stim").value,fifo:ui("fifo").value});
+    if (library[d.name]!==d.code) d.name=ui("library").value="";
+    save();
+    status("Edited · build to run");
+    for (const id of ["timeline","registers","inspect","usage","listing","clockCount"]) ui(id).replaceChildren();
+    ui("scrub").disabled=true;
+  }
+
+  function parseLane(d) {
+    const lane=new Rivet.Lane(Rivet.assemble(d.code));
+    const bytes=d.fifo.trim().split(/\s+/).filter(Boolean);
+    if (bytes.length>4 || bytes.some(b=>!/^[0-9a-f]{1,2}$/i.test(b)))
+      throw Error("Use up to four hex bytes separated by spaces");
+    lane.tx=bytes.map(b=>parseInt(b,16));
+    lane.events=new Map();
+    for (const item of d.stim.trim().split(/\s+/)) {
+      const m=/^(\d+)=([0-9a-f])$/i.exec(item);
+      if (!m) throw Error("Use input pairs like 0=f 12=0");
+      lane.events.set(+m[1],parseInt(m[2],16));
+    }
+    if (!lane.events.has(0)) throw Error("Set the initial input at clock 0");
+    lane.external=lane.events.get(0);
+    lane.pipe=[lane.external,lane.external];
+    return lane;
+  }
+  function build() {
+    edit();
+    let which=0;
+    try {
+      lanes=drafts.map((d,i)=>{ which=i; return parseLane(d); });
+      cycle=0; trace=[]; zoom=1; resumed=false;
+      valid=true;
+      ui("scrub").disabled=false;
+      ui("popped").textContent="";
+      status("Built · ready");
+      pause(); render();
+      return true;
+    } catch (error) {
+      select(which);
+      status("AB"[which]+" · "+error.message,true);
+      return false;
+    }
+  }
+  function tick(command,byte) {
+    const patch=ui("patch").value;
+    const pins=lanes.map((s,i)=>{
+      if (s.events.has(cycle)) s.external=s.events.get(cycle);
+      const delayed=s.pipe.shift();
+      if (patch==="local") return delayed;
+      if (patch==="uart" && i===1) return s.external&14 | delayed&1;
+      return s.external;
+    });
+    const row=lanes.map((s,i)=>{
+      const pc=s.pc;
+      s.step(pins[i],selected===i?command:undefined,byte);
+      return {pc,pins:pins[i],drive:s.drive,oe:s.oe,x:s.x,y:s.y,saved:s.saved};
+    });
+    lanes.forEach((s,i)=>{
+      const driver=patch==="uart" && i===1 ? lanes[0] : s;
+      s.pipe.push(driver.drive&driver.oe | s.external & ~driver.oe);
+    });
+    trace.push(row);
+    cycle++;
+  }
+  function frame() {
+    const stop=Math.min(cycle+512,limit);
+    while (cycle<stop) {
+      const id=lanes.findIndex((s,i)=>!s.delay && drafts[i].breaks.includes(s.pc));
+      if (id!==-1 && !resumed) {
+        status("Break · "+"AB"[id]+" PC "+lanes[id].pc);
+        resumed=true; pause(); render(); return;
+      }
+      resumed=false;
+      tick();
+      if (lanes.some(s=>s.fault)) break;
+    }
+    if (cycle>=limit || lanes.some(s=>s.fault)) {
+      pause(); status("Stopped"); render();
+    } else {
+      ui("clockCount").textContent=cycle+" clocks";
+      animation=requestAnimationFrame(frame);
+    }
+  }
+  function run() {
+    const amount=ui("budget").valueAsNumber;
+    if (!Number.isInteger(amount) || amount<1 || amount>65536)
+      return status("Run 1…65,536 clocks",true);
+    if (cycle+amount>262144) return status("Trace full · rebuild to reset",true);
+    limit=cycle+amount;
+    for (const id of ids) ui(id).disabled=true;
+    ui("pauseBoth").disabled=false;
+    status("Running"); frame();
+  }
+  function step(cmd,byte) {
+    if (cycle>=262144) return status("Trace full · rebuild to reset",true);
+    resumed=false; tick(cmd,byte); status("Stepped"); render();
+  }
+  const queue=q=>q.map(n=>hex(n&255,2)).join(" ")||"—";
+  function render() {
+    ui("clockCount").textContent=cycle.toLocaleString()+" clocks";
+    ui("registers").textContent=lanes.map((s,i)=>{
+      if (s.fault) status("AB"[i]+" · "+faults[s.fault],true);
+      return "AB"[i]+"  PC "+String(s.pc).padStart(2,"0")+"   hold "+s.delay+"   N "+s.count+
+        "\nX "+hex(s.x,2)+"   Y "+hex(s.y,2)+"   saved "+hex(s.saved,2)+
+        "\nTX "+queue(s.tx)+"\nRX "+queue(s.rx)+"\nOE "+hex(s.oe)+"   out "+hex(s.drive)+"   age "+s.age;
+    }).join("\n\n");
+    listing();
+    ui("scrub").max=Math.max(0,cycle-1);
+    ui("scrub").value=ui("scrub").max;
+    ui("exportVcd").disabled=!cycle;
+    plot();
+  }
+  let left=0, span=0;
+  function plot() {
+    if (!valid) return;
+    const t=+ui("scrub").value;
+    span=Math.max(1,Math.ceil(cycle/zoom));
+    left=Math.max(0,Math.min(cycle-span,t-Math.floor(span/2)));
+    const x=i=>+(70+(i-left)*555/span).toFixed(2);
+    const text=(a,b,s)=>'<text x="'+a+'" y="'+b+'" fill="#aec3d0" font-family="monospace" font-size="13">'+s+'</text>';
+    let svg="";
+    for (let i=0;i<=5;i++) {
+      const pos=70+111*i;
+      svg+='<path stroke="#22323b" d="M'+pos+' 0v239"/>'+text(pos-20,257,Math.round(left+span*i/5));
+    }
+    const signals=[["A in",0,"pins",0],["A0",0,"drive",0],["A1",0,"drive",1],
+      ["A2",0,"drive",2],["A3",0,"drive",3],["B in",1,"pins",0],
+      ["B0",1,"drive",0],["B1",1,"drive",1],["B2",1,"drive",2],["B3",1,"drive",3]];
+    signals.forEach(([name,lane,key,bit],j)=>{
+      const base=21+23*j;
+      svg+=text(9,base,name);
+      let path="",last;
+      for (let i=left;i<left+span && i<cycle;i++) {
+        const s=trace[i][lane];
+        const v=key==="drive" && !(s.oe>>bit&1) ? 0.5 : s[key]>>bit&1;
+        if (v!==last) path+=(path?"H"+x(i)+"V":"M"+x(i)+" ")+(base-14*v);
+        last=v;
+      }
+      if (path) svg+='<path fill="none" stroke="'+(lane?"#9ecafa":"#82ebbd")+'" stroke-width="1.6" d="'+path+"H625"+'"/>';
+    });
+    if (cycle) svg+='<path stroke="#ffc577" d="M'+x(t+0.5)+' 0v238"/>';
+    ui("timeline").innerHTML=svg;
+    ui("inspect").textContent=cycle ?
+      "t="+t+" · "+(t/frequency()).toFixed(3)+" µs · "+trace[t].map((s,i)=>
+        "AB"[i]+" PC "+s.pc+" in "+hex(s.pins)+" out "+hex(s.drive)+"/"+hex(s.oe)).join(" · ") :
+      "Run the UART demo. Look for a6 in B’s RX queue.";
+  }
+  function frequency() { return Math.max(1,Math.min(40,+ui("frequency").value||40)); }
+  function exportTrace() {
+    const lines=["$timescale 1ps $end","$scope module lanes $end"];
+    const buses=["pc","pins","drive","oe","x","y","saved"];
+    for (const l of "AB") for (const [i,name] of buses.entries())
+      lines.push("$var wire "+[5,4,4,4,8,8,8][i]+" "+l+i+" "+l+"_"+name+" $end");
+    lines.push("$upscope $end","$enddefinitions $end");
+    trace.forEach((row,t)=>{
+      const changes=[];
+      row.forEach((s,i)=>buses.forEach((key,j)=>{
+        if (!t || s[key]!==trace[t-1][i][key])
+          changes.push("b"+s[key].toString(2)+" "+"AB"[i]+j);
+      }));
+      if (changes.length) lines.push("#"+Math.round(t*1e6/frequency()),...changes);
+    });
+    download("lanes.vcd",lines.join("\n")+"\n");
+  }
+  function download(name,data) {
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([data]));
+    a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  ui("library").add(new Option("Custom source",""));
+  for (const name of Object.keys(library)) ui("library").add(new Option(name,name));
+  ui("library").onchange=()=>{
+    const name=ui("library").value;
+    if (!name) return;
+    ui("editor").value=library[name];
+    drafts[selected].name=name;
+    drafts[selected].breaks=[];
+    edit();
+  };
+  ui("openProject").onclick=()=>ui("projectInput").click();
+  ui("saveProject").onclick=()=>download("studio.json",project());
+  ui("projectInput").onchange=async e=>{
+    const file=e.target.files[0];
+    if (!file) return;
+    e.target.value="";
+    if (file.size>524288) return status("Project exceeds 512 KiB",true);
+    try {
+      restore(JSON.parse(await file.text()));
+      select(0); build();
+    } catch { status("Invalid studio project",true); }
+  };
+  ui("openCode").onclick=()=>ui("pickCode").click();
+  ui("pickCode").onchange=async e=>{
+    const file=e.target.files[0];
+    if (!file) return;
+    if (file.size>65536) return status("Source exceeds 64 KiB",true);
+    ui("editor").value=await file.text();
+    e.target.value=""; edit();
+  };
+  for (const id of ["editor","stim","fifo","patch"]) ui(id).oninput=edit;
+  ui("laneA").onclick=()=>select(0);
+  ui("laneB").onclick=()=>select(1);
+  ui("buildBoth").onclick=build;
+  ui("editor").onkeydown=e=>{
+    if (e.key==="Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); build(); }
+  };
+  ui("restoreDemo").onclick=()=>{
+    drafts=defaults(); ui("patch").value="uart"; ui("budget").value=3600;
+    ui("frequency").value=40; select(0); build();
+  };
+  ui("runBoth").onclick=run;
+  ui("pauseBoth").onclick=()=>{ pause(); status("Paused"); render(); };
+  ui("single").onclick=()=>step();
+  ui("push").onclick=()=>{
+    const b=ui("enqueue").value;
+    if (!/^[0-9a-f]{1,2}$/i.test(b)) return status("Enter a hex byte",true);
+    if (lanes[selected].tx.length===4) return status("TX full",true);
+    step(5,parseInt(b,16));
+  };
+  ui("pop").onclick=()=>{
+    const result=lanes[selected].rx[0];
+    if (result===undefined) return status("RX empty",true);
+    ui("popped").textContent="Read "+hex(result&255,2);
+    step(6);
+  };
+  ui("scrub").oninput=plot;
+  ui("frequency").oninput=()=>{ save(); plot(); };
+  ui("budget").onchange=save;
+  ui("timeline").onpointerdown=e=>{
+    const box=ui("timeline").getBoundingClientRect();
+    ui("scrub").value=left+Math.floor(((e.clientX-box.left)/box.width*640-70)*span/555);
+    plot();
+  };
+  ui("zoomIn").onclick=()=>{ zoom=Math.min(Math.max(1,cycle/8),zoom*2); plot(); };
+  ui("zoomOut").onclick=()=>{ zoom=Math.max(1,zoom/2); plot(); };
+  ui("fit").onclick=()=>{ zoom=1; plot(); };
+  ui("saveCode").onclick=()=>download("lane"+"AB"[selected]+".rv",drafts[selected].code);
+  ui("image").onclick=()=>download("lane"+"AB"[selected]+".bin",lanes[selected].image.bytes);
+  ui("upload").onclick=()=>{
+    const {words,od}=lanes[selected].image, base=selected<<7;
+    const frames=[packet(base+1),...words.map(w=>packet(base+2,w)),packet(base+3,od),packet(base)];
+    download("lane"+"AB"[selected]+".hex",frames.join("\n")+"\n");
+  };
+  ui("exportVcd").onclick=exportTrace;
+  select(0);
+  if (build() && drafts.every((d,i)=>d.code===defaults()[i].code && d.fifo===defaults()[i].fifo && !d.breaks.length) && ui("patch").value==="uart") {
+    for (let t=0;t<3600;t++) tick();
+    status("Simulated"); render();
+  }
 }
 </script></body></html>
