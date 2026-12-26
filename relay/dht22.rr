@@ -1,0 +1,49 @@
+# Monitor an externally started exchange on P0 at 4 MHz.
+# Sample 48 us after each data rise. The 0 symbol is already low.
+sync: wait 0 1
+      wait 0 0
+      wait 0 1
+      wait 0 0
+      wait 0 1
+      wait 0 0
+      li r6 5
+      li r7 0
+octet: li r5 8
+bitin: wait 0 1
+       delay 190
+       msb r0 0
+       wait 0 0
+       djnz r5 bitin
+       mov r1 r6
+       xori r1 5
+       jnz r1 second
+       mov r2 r0
+second: mov r1 r6
+       xori r1 4
+       jnz r1 third
+       mov r3 r0
+third: mov r1 r6
+       xori r1 3
+       jnz r1 fourth
+       mov r4 r0
+fourth: mov r1 r6
+       xori r1 2
+       jnz r1 last
+       mov r1 r0
+       add r7 r0
+       li r5 8
+tail:  wait 0 1
+       delay 190
+       msb r0 0
+       wait 0 0
+       djnz r5 tail
+       xor r7 r0
+       jnz r7 sync
+       send r2 b
+       send r3 b
+       send r4 b
+       send r1 b
+       jump sync
+last:  add r7 r0
+       djnz r6 octet
+       jump sync

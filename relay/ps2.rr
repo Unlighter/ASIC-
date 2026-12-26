@@ -1,0 +1,27 @@
+# Device to host. P0 clock, P1 data. Check start, odd parity and stop.
+sync: wait 0 1
+      wait 0 0
+      read r0 probe
+      bit r0 1 sync
+      li r1 8
+      li r2 0
+data: wait 0 1
+      wait 0 0
+      lsb r3 1
+      mov r4 r3
+      andi r4 128
+      xor r2 r4
+      djnz r1 data
+      wait 0 1
+      wait 0 0
+      lsb r5 1
+      andi r5 128
+      xor r2 r5
+      wait 0 1
+      wait 0 0
+      read r0 probe
+      andi r0 2
+      jz r0 sync
+      jz r2 sync
+      send r3 b
+      jump sync

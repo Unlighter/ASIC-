@@ -1,0 +1,49 @@
+# Q0 TCK, Q1 TMS, Q2 TDI=0. P0 TDO.
+# Five reset clocks then Idle, Select-DR, Capture-DR and Shift-DR.
+set 2 7
+li r4 5
+reset: set 3 7
+       set 2 7
+       djnz r4 reset
+set 0 7
+set 1 7
+set 2 7
+set 3 7
+set 0 7
+set 1 7
+set 0 7
+set 1 7
+set 0 7
+li r4 8
+a: lsb r0 0
+   set 1 7
+   set 0 7
+   djnz r4 a
+li r4 8
+b: lsb r1 0
+   set 1 7
+   set 0 7
+   djnz r4 b
+li r4 8
+c: lsb r2 0
+   set 1 7
+   set 0 7
+   djnz r4 c
+li r4 7
+d: lsb r3 0
+   set 1 7
+   set 0 7
+   djnz r4 d
+set 2 7
+lsb r3 0
+set 3 7
+set 2 7
+set 3 7
+set 0 7
+set 1 7
+set 0 7
+send r0 b
+send r1 b
+send r2 b
+send r3 b
+halt

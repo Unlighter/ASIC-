@@ -1,0 +1,26 @@
+# Validate a nine-byte scratchpad using the reflected Dallas polynomial.
+# The external bus transaction is separate. Return raw temperature.
+start: li r0 0
+       li r1 9
+byte:  recv r2 a
+       mov r3 r1
+       xori r3 9
+       jnz r3 second
+       mov r5 r2
+second: mov r3 r1
+       xori r3 8
+       jnz r3 crc
+       mov r6 r2
+crc:   xor r0 r2
+       li r4 8
+step:  mov r3 r0
+       shr r0
+       bit r3 0 apply
+       jump done
+apply: xori r0 140
+done:  djnz r4 step
+       djnz r1 byte
+       jnz r0 start
+       send r5 b
+       send r6 b
+       jump start

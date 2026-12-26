@@ -1,0 +1,37 @@
+# Stereo I2S, 16-bit slots. P0 BCLK, P1 WS, P2 SD.
+# The WS transition precedes the new MSB by one clock.
+sync: wait 1 1
+      wait 1 0
+      wait 0 1
+      wait 0 0
+      li r4 8
+left: wait 0 1
+      msb r0 2
+      wait 0 0
+      djnz r4 left
+      li r4 8
+lo:   wait 0 1
+      msb r1 2
+      wait 0 0
+      djnz r4 lo
+      read r5 probe
+      andi r5 2
+      jz r5 sync
+      li r4 8
+right: wait 0 1
+      msb r2 2
+      wait 0 0
+      djnz r4 right
+      li r4 8
+low:  wait 0 1
+      msb r3 2
+      wait 0 0
+      djnz r4 low
+      read r5 probe
+      andi r5 2
+      jnz r5 sync
+      send r0 b
+      send r1 b
+      send r2 b
+      send r3 b
+      jump sync

@@ -1,0 +1,44 @@
+# LIN 2.x enhanced checksum for aligned PID plus two data bytes.
+# Diagnostic IDs 60 and 61 require the classic checksum instead.
+start: recv r0 a
+       recv r1 a
+       recv r2 a
+       recv r3 a
+       mov r4 r0
+       andi r4 63
+       li r5 60
+       lt r4 r5
+       jz r4 start
+       mov r4 r0
+       andi r4 0x57
+       mov r5 r0
+       andi r5 0xba
+       li r6 8
+parity: bit r4 0 flip
+       jump p1
+flip:  xori r7 1
+p1:    bit r5 0 flip1
+       jump next
+flip1: xori r7 2
+next:  shr r4
+       shr r5
+       djnz r6 parity
+       mov r4 r7
+       li r7 0
+       xori r4 2
+       jnz r4 start
+       mov r4 r0
+       add r4 r1
+       mov r5 r4
+       lt r5 r1
+       add r4 r5
+       add r4 r2
+       mov r5 r4
+       lt r5 r2
+       add r4 r5
+       not r4
+       xor r4 r3
+       jnz r4 start
+       send r1 b
+       send r2 b
+       jump start

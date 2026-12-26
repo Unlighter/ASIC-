@@ -1,0 +1,28 @@
+# MCP3008 single-ended CH0 at 4 MHz. Q0 clock, Q1 DIN, Q2 CS_n.
+# Start, single-ended flag, three address bits. Skip one turnaround
+# and a null bit then collect ten data bits on P0.
+set 4 7
+delay 20
+set 2 7
+set 3 7
+set 2 7
+set 3 7
+set 0 7
+li r3 5
+header: set 1 7
+        set 0 7
+        djnz r3 header
+li r3 2
+hi: set 1 7
+    msb r0 0
+    set 0 7
+    djnz r3 hi
+li r3 8
+lo: set 1 7
+    msb r1 0
+    set 0 7
+    djnz r3 lo
+set 4 7
+send r0 b
+send r1 b
+idle: jump idle

@@ -1,0 +1,51 @@
+# Asynchronous PPP frame check. RFC 1662 flag, escape and FCS-16.
+# No ACCM filtering. Return the first two bytes only after a good FCS.
+sync: recv r0 a
+      xori r0 126
+      jnz r0 sync
+reset: li r1 255
+      li r2 255
+      li r5 0
+next: recv r0 a
+      mov r3 r0
+      xori r3 126
+      jz r3 finish
+      xori r3 3
+      jnz r3 store
+      recv r0 a
+      mov r3 r0
+      xori r3 126
+      jz r3 reset
+      xori r0 32
+store: jnz r5 second
+      mov r6 r0
+second: mov r3 r5
+      xori r3 1
+      jnz r3 crc
+      mov r7 r0
+crc:  addi r5 1
+      jz r5 sync
+      xor r1 r0
+      li r4 8
+loop: mov r3 r1
+      shr r1
+      bit r2 0 carry
+      jump shift
+carry: xori r1 128
+shift: shr r2
+      bit r3 0 tap
+      jump more
+tap:  xori r1 8
+      xori r2 132
+more: djnz r4 loop
+      jump next
+finish: li r0 4
+      lt r5 r0
+      jnz r5 reset
+      xori r1 0xb8
+      xori r2 0xf0
+      or r1 r2
+      jnz r1 reset
+      send r6 b
+      send r7 b
+      jump reset

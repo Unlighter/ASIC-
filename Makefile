@@ -51,12 +51,12 @@ gates:
 	mkdir -p build/changed
 	python3 formal/extract.py > build/Gates.lean
 	cat formal/Links.lean formal/Relay.lean >> build/Gates.lean
-	lean -DwarningAsError=true build/Gates.lean
+	lean -s 65536 -DwarningAsError=true build/Gates.lean
 	cp src/{usb,lane,relay,project,witness}.v build/changed/
 	sed 's/edb88320/edb88321/' src/ethernet.v > build/changed/ethernet.v
 	python3 formal/extract.py build/changed > build/Broken.lean
 	cat formal/Links.lean formal/Relay.lean >> build/Broken.lean
-	! lean build/Broken.lean > build/counterexample.log
+	! lean -s 65536 build/Broken.lean > build/counterexample.log
 	grep -i 'counterexample' build/counterexample.log
 
 formal:
@@ -123,6 +123,8 @@ router:
 protocols: router
 	PYTHONPATH=tools python3 test/protocols.py
 	vvp build/router +vectors=build/packets.txt
+	PYTHONPATH=tools python3 test/receivers.py
+	vvp build/router +vectors=build/receivers.txt
 	PYTHONPATH=tools python3 test/lines.py
 	vvp build/router +vectors=build/lines.txt
 

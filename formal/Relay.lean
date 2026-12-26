@@ -1,5 +1,6 @@
 namespace Gates
 set_option maxHeartbeats 24000000
+set_option maxRecDepth 8192
 
 -- All sixteen functions, including arbitrary values for synthesis don't-cares.
 def action (f : BitVec 4) (x y : BitVec 8) : BitVec 8 :=

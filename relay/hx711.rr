@@ -1,0 +1,26 @@
+# HX711 ready low on P0. Q0 is PD_SCK. At 4 MHz with two clocks
+# per instruction, high is one microsecond. 25 pulses select A, gain 128.
+start: wait 0 0
+       li r3 8
+hi:    set 1 1
+       msb r0 0
+       set 0 1
+       djnz r3 hi
+       li r3 8
+mid:   set 1 1
+       msb r1 0
+       set 0 1
+       djnz r3 mid
+       li r3 8
+lo:    set 1 1
+       msb r2 0
+       set 0 1
+       djnz r3 lo
+       set 1 1
+       delay 3
+       set 0 1
+       send r0 b
+       send r1 b
+       send r2 b
+       wait 0 1
+       jump start

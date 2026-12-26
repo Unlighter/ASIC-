@@ -1,0 +1,22 @@
+# Absolute encoder, 16 binary bits. Q0 clock starts high, P0 data.
+set 1 1
+delay 200
+set 0 1
+li r2 8
+hi: set 1 1
+    delay 16
+    msb r0 0
+    set 0 1
+    delay 16
+    djnz r2 hi
+li r2 8
+lo: set 1 1
+    delay 16
+    msb r1 0
+    set 0 1
+    delay 16
+    djnz r2 lo
+set 1 1
+send r0 b
+send r1 b
+hold: jump hold

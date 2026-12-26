@@ -1,0 +1,44 @@
+# Passive sample of SWD read data phase. The peer holds P2 high at
+# before the first rising SWCLK (P0) after ACK, P1 carries SWDIO.
+sync: wait 2 0
+      wait 2 1
+      li r4 8
+b0:   wait 0 1
+      lsb r0 1
+      wait 0 0
+      djnz r4 b0
+      li r4 8
+b1:   wait 0 1
+      lsb r1 1
+      wait 0 0
+      djnz r4 b1
+      li r4 8
+b2:   wait 0 1
+      lsb r2 1
+      wait 0 0
+      djnz r4 b2
+      li r4 8
+b3:   wait 0 1
+      lsb r3 1
+      wait 0 0
+      djnz r4 b3
+      wait 0 1
+      read r5 probe
+      andi r5 2
+      shr r5
+      mov r6 r0
+      xor r6 r1
+      xor r6 r2
+      xor r6 r3
+      li r4 8
+parity: bit r6 0 flip
+      jump next
+flip: xori r5 1
+next: shr r6
+      djnz r4 parity
+      jnz r5 sync
+      send r0 b
+      send r1 b
+      send r2 b
+      send r3 b
+      jump sync

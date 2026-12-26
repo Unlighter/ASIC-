@@ -94,5 +94,37 @@ feed("slip",[219,10,5,192,2,192],[2],1)
 feed("midi",[144,60,248,81,62,0,128,64,117,145,20,20],[60,81,62,0,64,0])
 feed("cobs",[1,0,2,41,3,42,43,0],[41,0,42,43],2)
 feed("cobs",[255]+[17]*254+[1,0],[17]*254,1)
+for n in (0,1,2,7,23,60):
+    data = list(rng.randbytes(26))
+    p = [66,77,0,28,*data]
+    checked("pms5003",p+list(sum(p).to_bytes(2,"big")),p[12:14])
+    # CRC-8/MAXIM residue for the DS18B20 scratchpad.
+    def dallas(block):
+        r = 0
+        for v in block:
+            r ^= v
+            for _ in range(8):
+                r = (r>>1)^(140 if r&1 else 0)
+        return r
+    assert dallas(b"123456789")==0xa1
+    checked("ds18b20",data[:8]+[dallas(data[:8])],data[:2])
+    if n<60:
+        pid = n | ((n&0x17).bit_count()%2)<<6 | (1-(n&0x3a).bit_count()%2)<<7
+        p = [pid,*data[:2]]
+        c = sum(p)
+        while c>255:
+            c -= 255
+        checked("lin",p+[255-c],data[:2])
+        feed("lin",[pid^128,*data[:2],255-c],[])
+    payload = [255,3,126,125,*data[:n]]
+    r = 65535
+    for v in payload:
+        r ^= v
+        for _ in range(8):
+            r = (r>>1)^(0x8408 if r&1 else 0)
+    def hdlc(fcs):
+        body = payload + list(fcs.to_bytes(2,"little"))
+        return [126]+[v for x in body for v in ([125,x^32] if x in (125,126) else [x])]+[126]
+    feed("hdlc",hdlc(r^65534)+hdlc(r^65535),payload[:2])
 file.close()
 print(trials,"stream cases across",len(seen),"programs")

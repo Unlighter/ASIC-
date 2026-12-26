@@ -1,0 +1,15 @@
+# Bidirectional lane bridge. Check A then B in every round.
+# A blocked TX pauses both directions.
+top: read r0 flags
+     andi r0 4
+     jz r0 second
+     recv r1 a
+     send r1 b
+     addi r3 1
+second: read r0 flags
+     andi r0 8
+     jz r0 top
+     recv r2 b
+     send r2 a
+     addi r4 1
+     jump top
