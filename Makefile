@@ -62,6 +62,8 @@ gates:
 formal:
 	mkdir -p build
 	python3 formal/ports.py
+	python3 formal/queue.py
+	sby -f -d build/queues formal/queues.sby
 	sby -f -d build/usb formal/ports.sby usb
 	sby -f -d build/ethernet formal/ports.sby ethernet
 	sby -f -d build/formal formal/lane.sby
@@ -133,5 +135,7 @@ protocols: router
 refinement:
 	mkdir -p build
 	python3 formal/step.py
+	PYTHONPATH=tools python3 formal/bridge.py
+	python3 formal/fabric.py
 	python3 formal/logic.py
 	grep 'Equivalence successfully proven' build/logic.log

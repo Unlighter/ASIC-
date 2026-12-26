@@ -1,0 +1,16 @@
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+read -formal queue.v
+prep -top rivet_lane
+flatten
+techmap
+opt_clean
+setundef -anyseq
+
+[files]
+build/queue.v
