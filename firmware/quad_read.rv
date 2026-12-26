@@ -1,0 +1,8 @@
+# Four parallel inputs, high nibble first. Sample 8 and 24 clocks
+# after TX admission. Trigger with any byte. No separate clock input.
+gate duplex zzzz
+sleep 7
+sample
+sleep 15
+sample
+publish

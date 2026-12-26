@@ -1,0 +1,9 @@
+# Feed bytes in bus order, including the address and R/W bit.
+# Pop each prefix PEC. Reload to start an independent packet.
+gate duplex zzzz
+recall 0
+count 8
+bit: fold 0x07
+loop bit
+save
+publish

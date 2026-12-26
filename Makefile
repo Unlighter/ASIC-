@@ -31,7 +31,7 @@ timing: vectors
 	build/timing build/uart_tx.bin=2172 build/uart40_tx.bin=3472 build/spi{0,1,2,3}.bin=210 \
 	  build/ws2812.bin=250 build/manchester.bin=402 build/jtag_shift.bin=226 \
 	  build/edge_capture.bin=130 build/usb_ls_ack.bin=306 build/swd_shift.bin=210 \
-	  build/onewire_write.bin=14002 build/gray.bin=63
+	  build/onewire_write.bin=14002 build/gray.bin=63 build/smbus_pec.bin=20 build/dmx_slot.bin=1762 build/dmx_start.bin=6241
 	! build/timing build/uart_tx.bin=2171
 	! build/timing build/uart_rx.bin=2172
 

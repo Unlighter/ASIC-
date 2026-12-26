@@ -1,0 +1,33 @@
+# Grayscale via P0 pad readback, brightness 31. P1 clocks 32 bits.
+# Send a start and end frame separately when driving a chain.
+gate duplex zz00
+count 8
+copy: out 0 msb 4
+in 0 msb 1
+loop copy
+load 0xff
+count 8
+header: out 0 msb 19
+set 1 1 18
+set 1 0 2
+loop header
+set 1 0 1
+reply 0
+count 8
+blue: out 0 msb 19
+set 1 1 18
+set 1 0 2
+loop blue
+reply 0
+count 8
+green: out 0 msb 19
+set 1 1 18
+set 1 0 2
+loop green
+reply 0
+count 8
+red: out 0 msb 19
+set 1 1 18
+set 1 0 2
+loop red
+publish

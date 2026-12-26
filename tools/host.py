@@ -35,7 +35,7 @@ class Port:
         return (rx[0] << 8) | rx[1]
 
     def command(self, lane, op, data=0, expect=None):
-        if lane not in (0, 1) or not 0 <= op <= 11:
+        if lane not in (0, 1) or not 0 <= op <= 12:
             raise ValueError("bad address")
         self.exchange((lane << 7) | op, data)
         answer = self.exchange(0)
@@ -130,3 +130,58 @@ class Witness:
         if not 1 <= split <= 64 or not 1 <= mask <= 15:
             raise ValueError("split or mask outside encoding")
         self._request(4, (mask << 12) | (128 if repeat else 0) | split, 0x5a24)
+
+
+class Link:
+    """Hardware codecs. Supply a constant clock before enabling a mode."""
+
+    def __init__(self, port):
+        self.port = port
+
+    def _command(self, reg, value=0):
+        self.port.exchange(0x30 + reg, value)
+        result = self.port.exchange(0)
+        if reg <= 7 and result != 0x5a30 + reg:
+            raise OSError("link command rejected", reg, result)
+        return result
+
+    def release(self):
+        self._command(0)
+
+    def usb(self, vendor, product):
+        if not 0 <= vendor <= 65535 or not 0 <= product <= 65535:
+            raise ValueError("invalid USB identifier")
+        self._command(1, vendor)
+        self._command(2, product)
+        self._command(0, 1)
+
+    def ethernet(self, reply, kind=0x88b5, offset=14, value=0, mask=0):
+        """Replace the idle Witness store. Supply DA through padding, no FCS."""
+        if not 60 <= len(reply) <= 128 or len(reply) % 2:
+            raise ValueError("reply must be 60..128 bytes and even")
+        if not 0 <= offset <= 1512 or any(not 0 <= n <= 65535 for n in (kind, value, mask)):
+            raise ValueError("invalid Ethernet predicate")
+        words = [(a << 8) | b for a, b in zip(reply[::2], reply[1::2])]
+        w = Witness(self.port)
+        if w.status()["phase"]:
+            raise ValueError("stop Witness before replacing its store")
+        for reg, arg in enumerate((kind, offset, value, mask), 3):
+            self._command(reg, arg)
+        w.clear()
+        w.append(words)
+        self._command(0, 2)
+
+    def transmit(self):
+        self._command(7)
+
+    def status(self):
+        mode = self._command(10) & 3
+        state = self._command(8)
+        if mode == 1:
+            return dict(mode="usb", address=state & 127, driving=bool(state & 128),
+                        configured=bool(state & 256), stage=state >> 9 & 7, rejected=state >> 12)
+        if mode == 2:
+            return dict(mode="ethernet", hits=state >> 8, result=state >> 4 & 15,
+                        carrier=bool(state & 8), queued=bool(state & 4),
+                        sending=bool(state & 2), gap=bool(state & 1), field=self._command(9))
+        return dict(mode="off")

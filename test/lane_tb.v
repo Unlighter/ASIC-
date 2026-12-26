@@ -10,9 +10,9 @@ module lane_tb;
     rivet_lane lane(clk,reset,request,cmd,data,pins,reply,drive,oe,running,ready,failed);
     reg [7:0] bus;
     integer fd, rows = 0, scanned;
-    reg [79:0] expected;
-    wire [79:0] actual = {lane.epoch, lane.pc, lane.fault, drive, oe,
-                         lane.nt,lane.nr, running, lane.duration, lane.x, lane.y,
+    reg [87:0] expected;
+    wire [87:0] actual = {lane.epoch, lane.pc, lane.fault, drive, oe,
+                         lane.nt,lane.nr, running, lane.duration, lane.x, lane.y, lane.saved,
                          lane.nr == 0 ? 16'd0 : lane.rx[lane.rr]};
     initial begin
         fd = $fopen("build/cycles.txt","r");

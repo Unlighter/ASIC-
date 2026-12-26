@@ -1,0 +1,18 @@
+# SPI mode 0. While selected return the last write, then store MOSI.
+# A command with bit 7 set only reads. P2 floats between transfers.
+gate rx zzzz
+recall 0
+reply 0
+poll: if 3 1 poll
+count 8
+bit: out 2 msb 1
+wait 1 1 256
+check 3 0
+in 0 msb 1
+wait 1 0 256
+loop bit
+drive zzzz 1
+wait 3 1 256
+ybit 7 1 read
+save
+read: publish

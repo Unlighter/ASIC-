@@ -1,0 +1,9 @@
+# One DMX512 data slot. 40 MHz, 250 kbaud, 8N2, external RS-485.
+gate tx zzz1
+count 8
+set 0 0 160
+bit: out 0 lsb 159
+loop bit
+set 0 1 160
+sleep 160
+end

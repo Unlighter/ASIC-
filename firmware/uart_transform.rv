@@ -1,0 +1,24 @@
+# 115200 baud at 40 MHz. RX on P0, TX on P1. Leave a frame gap.
+# Response = ((request & 0x7f) + 1) XOR 0xa5. Log the sum.
+gate rx zz1z
+if 0 1 idle
+sleep 172
+if 0 1 idle
+count 8
+sleep 345
+rx: in 0 lsb 346
+loop rx
+check 0 1
+and 0x7f
+add 1
+reply 0xa5
+sleep 173
+count 8
+set 1 0 256
+sleep 91
+tx: out 1 lsb 346
+loop tx
+set 1 1 256
+sleep 91
+publish
+idle: end

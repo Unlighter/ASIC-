@@ -13,6 +13,7 @@ usb: read -formal usb_check.v
 usb: prep -top rivet_usb
 ethernet: read -formal ethernet_check.v
 ethernet: prep -top rivet_ethernet
+setundef -anyseq
 
 [files]
 build/usb_check.v

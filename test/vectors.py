@@ -26,11 +26,11 @@ def tick(pins=15, cmd=None, data=0, reset=False):
     for n, width in [(core.epoch, 8), (core.pc, 5), (core.fault, 4),
                      (core.drive, 4), (core.oe, 4), (len(core.tx), 3),
                      (len(core.rx), 3), (core.running, 1), (core.duration, 16),
-                     (core.x, 8), (core.y, 8), (core.rx[0] if core.rx else 0, 16)]:
+                     (core.x, 8), (core.y, 8), (core.saved, 8), (core.rx[0] if core.rx else 0, 16)]:
         assert 0 <= n < 1 << width
         value = (value << width) | n
     bus = 0 if cmd is None else 128 + cmd
-    print(f"{int(reset)} {bus:x} {data:x} {pins:x} {value:020x}", file=stream)
+    print(f"{int(reset)} {bus:x} {data:x} {pins:x} {value:022x}", file=stream)
     return core.drive
 
 
@@ -279,6 +279,67 @@ def native_uart():
                 assert (core.fault, list(core.rx)) == ((0, [256+value]) if stop else (4, []))
 
 
+def processors():
+    # A read must leave the preceding SPI write intact. Never use TX.
+    install(fw["spi_register"])
+    previous = 0
+    for command in (0x12, 0x80, 0xbe, 0x73, 0x80):
+        seen = []
+        for t in range(360):
+            if 12 <= t < 332:
+                i, phase = divmod(t-12, 40)
+                tick(bits(command, True)[i] + 2*(phase >= 20))
+                if phase == 20:
+                    assert core.oe == 4
+                    seen.append(core.drive >> 2)
+            else:
+                tick(8)
+        assert seen == bits(previous, True)
+        assert not core.oe and list(core.rx) == [256+command]
+        if command < 128:
+            previous = command
+        assert core.saved == previous
+        tick(8, 6)
+
+    install(fw["smbus_pec"])
+    check = 0
+    for byte in b"123456789" + bytes(range(256)):
+        tick(cmd=5, data=byte)
+        for _ in range(21):
+            tick()
+        check ^= byte
+        for _ in range(8):
+            check = (check << 1) ^ (0x107 if check >= 128 else 0)
+        assert core.saved == check and list(core.rx) == [256 + check]
+        tick(cmd=6)
+
+    for b in (0, 0x3f, 0x86, 0xff):
+        wire = [0] + bits(b) + [1]
+        rows = run("uart_transform", None, lambda t: wire[min(9, t//347)], 7200)
+        y = (b & 127) + 1
+        assert [r[2] >> 1 for r in rows[-3471:-1:347]] == [0] + bits(y ^ 165) + [1]
+        assert list(core.rx) == [256 + y]
+        for name, offset in (("dmx_slot", 2), ("dmx_start", 4481)):
+            rows = run(name, b, lambda t: 0, 6500)
+            if name == "dmx_start":
+                assert [r[2] for r in rows[1:offset]] == [0]*4000 + [1]*480
+            assert [r[2] for r in rows[offset:-1]] == [
+                d for d in wire+[1] for _ in range(160)]
+        rows = run("apa102_pixel", b, lambda t: core.drive)
+        assert [r[2] & 1 for r, prev in zip(rows[1:], rows)
+                if r[2] & 2 and not prev[2] & 2] == [1]*8 + bits(b, True)*3
+        run("quad_read", b, lambda t: {8: b >> 4, 24: b & 15}.get(t, 0))
+        assert list(core.rx) == [256+b]
+        rows = run("lin_pid", b, lambda t: 0, 14000)
+        ident = b & 63
+        p0 = (ident & 0x17).bit_count() % 2
+        p1 = 1 - (ident & 0x3a).bit_count() % 2
+        result = ident + 64*p0 + 128*p1
+        assert list(core.rx) == [256+result]
+        assert [r[2] for r in rows[-13021:-1:1302]] == [0]+bits(result)+[1]
+
+
+processors()
 target()
 native_uart()
 serial()

@@ -1,0 +1,26 @@
+# LIN protected identifier at 19.2 kbaud / 25 MHz, after sync.
+# Form even P0 and complemented P1 in the same XOR network as the ID.
+gate duplex zzz1
+xor 0x80
+bit 0 0 b1
+xor 0x41
+b1: bit 1 0 b2
+xor 0xc2
+b2: bit 2 0 b3
+xor 0x44
+b3: bit 3 0 b4
+xor 0x88
+b4: bit 4 0 b5
+xor 0xd0
+b5: bit 5 0 emit
+xor 0xa0
+emit: reply 0
+count 8
+set 0 0 1
+sleep 1301
+data: out 0 lsb 1
+sleep 1300
+loop data
+set 0 1 1
+sleep 1301
+publish
