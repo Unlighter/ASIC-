@@ -24,6 +24,7 @@ vectors: windows
 	iverilog -g2012 -s lane_tb -o build/lane test/lane_tb.v src/lane.v
 	vvp build/lane
 	node test/lab.js
+	node test/machine.js
 
 .PHONY: timing
 timing: vectors

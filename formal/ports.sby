@@ -13,6 +13,9 @@ usb: read -formal usb_check.v
 usb: prep -top rivet_usb
 ethernet: read -formal ethernet_check.v
 ethernet: prep -top rivet_ethernet
+flatten
+techmap
+opt_clean
 setundef -anyseq
 
 [files]
