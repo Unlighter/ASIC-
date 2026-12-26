@@ -7,7 +7,7 @@ class Engine:
         self.tx, self.rx = deque(), deque()
         self.image = self.pending = None
         self.staging = None
-        self.epoch = 0
+        self.epoch = self.saved = 0
         self.reset_frame()
         self.drive = self.oe = self.fault = self.duration = 0
 
@@ -41,6 +41,7 @@ class Engine:
         can_push, can_pop = len(self.tx) < 4, bool(self.rx)
         if self.pending and (not self.running or self.pc == 0):
             self.reset_frame()
+            self.saved = 0
             self.epoch = (self.epoch + 1) % 256
             self.image, self.pending = self.pending, None
             self.fault = self.drive = self.oe = self.duration = 0
@@ -113,6 +114,8 @@ class Engine:
             self.count -= 1
             if self.count:
                 following = dest
+        elif opcode == 9 and word & 256:
+            self.saved = self.y
         elif opcode == 9 and sample == flag or opcode == 10:
             following = dest
         elif opcode in (11, 15):
@@ -127,9 +130,23 @@ class Engine:
                 self.pin(pin, flag)
                 self.delay = word & 255
             else:
-                self.x = word & 255
-        elif opcode == 13 and ((self.x >> ((word >> 5) & 7)) & 1) == flag:
-            following = dest
+                k = word % 256
+                match (word >> 9) & 7:
+                    case 0: self.x = k
+                    case 1: self.y ^= k
+                    case 2: self.y = (self.y + k) % 256
+                    case 3: self.y &= k
+                    case 4: self.x = self.y ^ k
+                    case 5:
+                        mix = (self.x ^ self.y) >= 128
+                        self.x = self.x * 2 % 256
+                        self.y = self.y * 2 % 256 ^ (k if mix else 0)
+                    case 6: self.y = self.y * 16 % 256 + pins
+                    case 7: self.y = self.saved ^ k
+        elif opcode == 13:
+            value = self.y if word & 256 else self.x
+            if ((value >> ((word >> 5) & 7)) & 1) == flag:
+                following = dest
         elif opcode == 14:
             if sample == flag:
                 if self.age >= dest:

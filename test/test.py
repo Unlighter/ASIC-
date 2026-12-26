@@ -14,12 +14,12 @@ def encode(op, arg):
     return (int.from_bytes(header, "big") << 8) | check
 
 
-async def start(dut):
+async def start(dut, period_ps=25000):
     dut.ena.value = 1
     dut.rst_n.value = 0
     dut.ui_in.value = 4
     dut.uio_in.value = 255
-    cocotb.start_soon(Clock(dut.clk, 25, unit="ns").start())
+    cocotb.start_soon(Clock(dut.clk, period_ps, unit="ps").start())
     await ClockCycles(dut.clk, 12)
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 12)
@@ -339,3 +339,189 @@ async def i2c_fixture(dut):
     assert await control(dut, 0x2a) == 1
     assert await control(dut, 6) == 0x100
     assert await control(dut, 0x86) == 0x136
+
+
+def crc_field(bits, width, polynomial):
+    mask = (1 << width) - 1
+    reg = mask
+    for bit in bits:
+        reg = (reg >> 1) ^ (polynomial if (reg ^ bit) & 1 else 0)
+    return reg ^ mask
+
+
+def serial_octets(data):
+    return [byte >> i & 1 for byte in data for i in range(8)]
+
+
+def token(pid, addr, ep=0):
+    field = addr + 128*ep
+    check = crc_field(serial_octets(field.to_bytes(2, "little"))[:11], 5, 20)
+    return bytes([pid]) + (field + check*2048).to_bytes(2, "little")
+
+
+def data_packet(data=b"", odd=True):
+    check = crc_field(serial_octets(data), 16, 0xa001)
+    return bytes([0x4b if odd else 0xc3]) + data + check.to_bytes(2, "little")
+
+
+def nrzi(packet, stuff=True):
+    out, state, ones = [], 1, 0
+    for bit in serial_octets(b"\x80" + packet):
+        if bit:
+            ones += 1
+        else:
+            state ^= 3
+            ones = 0
+        out.extend([state]*16)
+        if ones == 6 and stuff:
+            state ^= 3
+            ones = 0
+            out.extend([state]*16)
+    return out + [0]*32 + [1]*16
+
+
+@cocotb.test()
+async def usb_enumeration(dut):
+    """Host transcript with no SPI traffic after selecting low speed."""
+    import struct
+    await start(dut, 41666)
+    await send(dut, 0x31, 0xff7e)
+    await send(dut, 0x30, 1)
+    await FallingEdge(dut.clk)
+    ack = b"\xd2"
+    address = 0
+
+    async def put(symbol, count):
+        dut.ui_in.value = 4 + 8*symbol
+        await ClockCycles(dut.clk, count)
+        await FallingEdge(dut.clk)
+
+    async def host(packet, reply=None, stuff=True, jitter=False):
+        wire = nrzi(packet, stuff)
+        for i in range(0, len(wire), 16):
+            width = 16 + ((i//16 % 3)-1 if jitter else 0)
+            await put(wire[i], width)
+        for wait in range(120):
+            if int(dut.uo_out.value) & 8:
+                break
+            await FallingEdge(dut.clk)
+        if reply is None:
+            assert wait == 119, (packet, wait)
+            return
+        assert 2*16 <= wait + 16 <= 7*16, (packet, reply, wait)
+        for i, symbol in enumerate(nrzi(reply)):
+            actual = int(dut.uo_out.value) >> 1 & 7
+            assert actual == symbol + 4, (packet, reply, i, actual, symbol)
+            await FallingEdge(dut.clk)
+        assert not int(dut.uo_out.value) & 8
+        await put(1, 40)
+
+    async def setup(request, value=0, size=0):
+        await host(token(0x2d, address))
+        body = struct.pack("<HHHH", request, value, 0, size)
+        await host(data_packet(body, False), ack)
+
+    async def read(request, value, size, data):
+        await setup(request, value, size)
+        for at in range(0, len(data), 8):
+            await host(token(0x69, address), data_packet(data[at:at+8], at % 16 == 0))
+            await host(ack)
+        await host(token(0xe1, address))
+        await host(data_packet(), ack)
+
+    await put(0, 96)
+    await put(1, 64)
+    device = bytes.fromhex("12011001000000087eff0100000100000001")
+    config = bytes.fromhex("090222000101008019 090400000103000000 092111010001221500 0705810308000a")
+    report = bytes.fromhex("0600ff0901a101150026ff007508950109028102c0")
+    await read(0x0680, 256, 8, device[:8])
+    await setup(0x0500, 63)
+    await host(token(0x69, 0), data_packet(), jitter=True)
+    await host(token(0x69, 63))
+    await host(token(0x69, 0), data_packet())
+    await host(ack)
+    address = 63
+    await host(token(0x69, 0))
+    await read(0x0680, 256, 64, device)
+    await read(0x0680, 512, 9, config[:9])
+    await read(0x0680, 512, 255, config)
+    await setup(0x0900, 1)
+    await host(token(0x69, address), data_packet())
+    assert not int(dut.uo_out.value) & 16
+    await host(ack)
+    assert int(dut.uo_out.value) & 16
+    await read(0x0681, 0x2200, 255, report)
+    await read(0x0880, 0, 1, b"\x01")
+    poll = token(0x69, address, 1)
+    await host(poll[:-1] + bytes([poll[-1] ^ 8]))
+    await host(poll, stuff=False)
+    await host(poll, data_packet(b"\xff", False))
+    dut.uio_in.value = 0x36
+    await host(poll, data_packet(b"\xff", False))
+    await host(ack)
+    await host(poll, data_packet(b"\x36"))
+    await host(ack)
+    await host(token(0x2d, address))
+    await host(data_packet(bytes(8), False)[:-1] + b"\0")
+    await setup(0x55c0, 1, 2)
+    await host(token(0x69, address), b"\x1e")
+    await put(0, 96)
+    await put(1, 64)
+    assert not int(dut.uo_out.value) & 16
+    await host(poll)
+    address = 0
+    await read(0x0680, 256, 8, device[:8])
+
+
+def ethernet_wire(body):
+    from zlib import crc32
+    frame = b"\x55"*7 + b"\xd5" + body + crc32(body).to_bytes(4, "little")
+    return [level for b in serial_octets(frame) for level in (1-b, 1-b, b, b)]
+
+
+@cocotb.test()
+async def manchester_filter(dut):
+    await start(dut)
+    assert await control(dut, 0x30, 2) == 0xe030
+    request = bytes.fromhex("ffffffffffff 020000000001 88b5 a51f") + bytes(44)
+    reply = request[6:12] + bytes.fromhex("020000000002 88b5") + bytes(range(46))
+    wire = ethernet_wire(request)
+    for i in range(0, len(reply), 2):
+        await send(dut, 0x21, int.from_bytes(reply[i:i+2], "big"))
+    await send(dut, 0x35, 0xa510)
+    await send(dut, 0x36, 0xfff0)
+    assert await control(dut, 0x30, 2) == 0x5a30
+    assert await control(dut, 0x20) == 0xe030
+
+    async def peer(samples, reason):
+        await FallingEdge(dut.clk)
+        for bit in samples:
+            dut.ui_in.value = 20 + 8*bit
+            await FallingEdge(dut.clk)
+            assert not int(dut.uo_out.value) & 4
+        dut.ui_in.value = 4
+        for delay in range(420):
+            await FallingEdge(dut.clk)
+            if int(dut.uo_out.value) & 4:
+                break
+        if reason == 1:
+            assert 384 <= delay < 395, delay
+            for i, bit in enumerate(ethernet_wire(reply)):
+                assert int(dut.uo_out.value) >> 1 & 3 == 2 + bit, i
+                await FallingEdge(dut.clk)
+            assert not int(dut.uo_out.value) & 4
+        else:
+            assert delay == 419
+        status = await control(dut, 0x38)
+        assert status >> 4 & 15 == reason, (status, reason)
+
+    await peer(wire[:106] + wire[104:106] + wire[108:], 2)
+    await peer(wire[:-4], 3)
+    await peer(wire[:-4] + [1-i for i in wire[-4:]], 4)
+    await peer(ethernet_wire(request[:14] + b"\x00" + request[15:]), 5)
+    await peer(wire, 1)
+    # Alternating preamble has no boundary edges. Shorten one cell
+    # and lengthen another, leaving the packet duration unchanged.
+    await peer(wire[:21] + wire[22:45] + wire[44:], 1)
+    assert await control(dut, 0x39) == 0xa51f
+    assert await control(dut, 0x38) >> 8 == 2

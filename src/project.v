@@ -53,9 +53,72 @@ module tt_um_unlighter_rivet (
         probe_meta <= reset ? 0 : ui_in[7:3];
         probe <= reset ? 0 : probe_meta;
     end
+    // The third port can lend the idle run store to the Ethernet
+    // transmitter. Freeze its length and all writes for the whole lease.
+    wire link_req = packet[31:28] == 4'h3;
+    wire [15:0] value = packet[23:8];
+    wire [3:0] cmd = packet[27:24];
+    reg [1:0] mode;
+    reg [15:0] vid, product, kind, filter, mask;
+    reg [10:0] position;
+    reg [7:0] size;
+    wire usb = mode == 1;
+    wire eth = mode == 2;
+    wire [5:0] address;
+    wire [3:0] usb_pads, eth_pads;
+    wire [15:0] usb_status, eth_status, field;
+    wire available = witness_reply[14:12] == 0 && witness_reply[11:9] != 1 &&
+                     witness_reply[6:0] >= 30;
+    wire select_ok = value == 0 || (mode == 0 && (value == 1 ||
+                     (value == 2 && available)));
+    wire issue = accept && link_req;
+    reg [15:0] answer;
+    always @* begin
+        answer = 16'he030;
+        case (cmd)
+            0: if (select_ok) answer = 16'h5a30;
+            1,2,3,4,5,6: if (mode == 0) answer = {12'h5a3,cmd};
+            7: if (eth && !eth_status[1] && !eth_status[2]) answer = 16'h5a37;
+            8: answer = usb ? usb_status : eth ? eth_status : 16'd0;
+            9: if (eth) answer = field;
+            10: answer = {6'd0,size,mode};
+            default: answer = 16'he001;
+        endcase
+    end
+    always @(posedge clk) begin
+        if (reset) begin
+            mode <= 0;
+            vid <= 16'hffff;
+            product <= 16'h0001;
+            kind <= 16'h88b5;
+            filter <= 0;
+            mask <= 0;
+            position <= 14;
+            size <= 0;
+        end else if (issue && cmd == 0 && select_ok) begin
+            mode <= value[1:0];
+            size <= value == 2 ? {witness_reply[6:0],1'b0} : 0;
+        end else if (issue && mode == 0) begin
+            case (cmd)
+                1: vid <= value;
+                2: product <= value;
+                3: kind <= value;
+                4: position <= value[10:0];
+                5: filter <= value;
+                6: mask <= value;
+                default: mode <= mode;
+            endcase
+        end
+    end
+    rivet_usb device_port(clk,reset || !usb,probe[1:0],sync[7:0],
+                          vid,product,usb_pads,usb_status);
+    rivet_ethernet mac(clk,reset || !eth,probe[0],probe[1],
+                       issue && cmd == 7 && eth,kind,filter,mask,position,
+                       size,witness_reply,address,eth_pads,eth_status,field);
     rivet_witness observer (
-        .clk(clk), .reset(reset), .request(accept && witness_req),
-        .cmd(packet[27:24]), .data(packet[23:8]), .trigger(probe[4]),
+        .clk(clk), .reset(reset), .request(accept && witness_req && !eth),
+        .cmd(eth ? 4'd5 : link_req ? 4'd6 : cmd),
+        .data(eth ? {10'b0,address} : value), .trigger(probe[4]),
         .sample(probe[3:0]), .reply(witness_reply), .owns(owns), .wave(wave)
     );
     wire feedback = crc[7] ^ mosi;
@@ -73,7 +136,9 @@ module tt_um_unlighter_rivet (
             crc <= 0;
             if (finish) begin
                 bad_frame <= !accept;
-                response <= accept ? (witness_req ? witness_reply : selected ? b_reply : a_reply) : 16'he0ff;
+                response <= !accept ? 16'he0ff : link_req ? answer :
+                            witness_req ? (eth ? 16'he030 : witness_reply) :
+                            selected ? b_reply : a_reply;
             end
         end else begin
             if (last_cs) shifter <= response;
@@ -99,6 +164,7 @@ module tt_um_unlighter_rivet (
         .running(busy[1]), .ready(ready[1]), .failed(failed[1])
     );
     assign uio_oe = oe & {8{rst_n && !reset}};
-    assign uo_out = {bad_frame,failed,owns ? wave : {ready,busy},shifter[15]};
+    wire [3:0] port = usb ? usb_pads : eth ? eth_pads : owns ? wave : {ready,busy};
+    assign uo_out = {bad_frame,failed,port & {4{rst_n && !reset}},shifter[15]};
     wire _unused = &{1'b0,packet[7:0]};
 endmodule

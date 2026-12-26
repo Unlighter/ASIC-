@@ -20,7 +20,7 @@ module rivet_lane (
     reg [15:0] rx [0:3];
     reg [1:0] tw, tr, rw, rr;
     reg [2:0] nt, nr;
-    reg [7:0] x, y, count;
+    reg [7:0] x, y, count, saved;
     reg [11:0] delay;
     reg [15:0] fuel;
     reg [8:0] age;
@@ -54,6 +54,10 @@ module rivet_lane (
     wire serial_bit = ins[9] ? x[0] : x[7];
     wire [3:0] serial_value = serial_bit ? mask : 4'b0;
 
+    wire [7:0] result_x, result_y;
+    rivet_bytes alu(ins[11:9],ins[7:0],x,y,saved,pins,result_x,result_y);
+    wire [7:0] condition = ins[8] ? y : x;
+
     // Read results describe state just before the request edge.
     always @* begin
         reply = 16'he001;
@@ -69,6 +73,7 @@ module rivet_lane (
             8: reply = duration;
             9: reply = {epoch, 3'b0, pc};
             10: reply = {7'b0,age};
+            12: reply = {saved,y};
             11: reply = {8'b0,enable,drive};
             default: reply = 16'he001;
         endcase
@@ -167,6 +172,7 @@ module rivet_lane (
             x <= 0;
             y <= 0;
             reserved <= 0;
+            saved <= 0;
         end else if (running) begin
             if (error != 0) begin
                 running <= 0;
@@ -221,14 +227,18 @@ module rivet_lane (
                             count <= count - 1'b1;
                             if (count != 1) pc <= ins[4:0];
                         end
-                        9: if (match) pc <= ins[4:0];
+                        9: if (ins[8]) saved <= y;
+                           else if (match) pc <= ins[4:0];
                         10: pc <= ins[4:0];
                         12: if (ins[8]) begin
                             drive[pin] <= ins[9] && !od[pin];
                             enable[pin] <= !(ins[9] && od[pin]);
                             delay <= {4'b0,ins[7:0]};
-                        end else x <= ins[7:0];
-                        13: if (x[ins[7:5]] == ins[9]) pc <= ins[4:0];
+                        end else begin
+                            x <= result_x;
+                            y <= result_y;
+                        end
+                        13: if (condition[ins[7:5]] == ins[9]) pc <= ins[4:0];
                         default: begin end
                     endcase
                     if (done) begin
@@ -260,4 +270,23 @@ module rivet_lane (
         end
     end
 `endif
+endmodule
+
+// A fold consumes one MSB of X. Eight folds append a byte to the
+// accumulator, with the polynomial selected by the program.
+module rivet_bytes (
+    input wire [2:0] fn,
+    input wire [7:0] imm, x, y, saved,
+    input wire [3:0] pins,
+    output wire [7:0] nx, ny
+);
+    assign nx = fn == 0 ? imm :
+                fn == 4 ? y ^ imm :
+                fn == 5 ? {x[6:0],1'b0} : x;
+    assign ny = fn == 1 ? y ^ imm :
+                fn == 2 ? y + imm :
+                fn == 3 ? y & imm :
+                fn == 5 ? {y[6:0],1'b0} ^ ((x[7] ^ y[7]) ? imm : 8'b0) :
+                fn == 6 ? {y[3:0],pins} :
+                fn == 7 ? saved ^ imm : y;
 endmodule

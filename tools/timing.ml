@@ -26,8 +26,11 @@ let check bytes input =
     | 10 -> step target x count (cycles + 1)
     | 11 | 15 -> cycles + 1
     | 12 when w land 256 <> 0 -> advance (cost 255)
-    | 12 -> step next (w land 255) count (cycles + 1)
-    | 13 ->
+    | 9 when w land 256 <> 0 -> advance 1
+    | 12 when w land 3584 = 2560 -> step next ((2 * x) land 255) count (cycles + 1)
+    | 12 when w land 3584 <> 0 && w land 3584 <> 2048 -> advance 1
+    | 12 when w land 3584 = 0 -> step next (w land 255) count (cycles + 1)
+    | 13 when w land 256 = 0 ->
       let index = (w lsr 5) land 7 in
       let take = (x lsr index) land 1 = (w lsr 9) land 1 in
       step (if take then target else next) x count (cycles + 1)

@@ -64,12 +64,17 @@ def instruction(name, args, labels):
             return 0x9000 | pin(p) | level(v) | address(dest)
         case "publish", []:
             return 0xb000
-        case "load", [n]:
-            return 0xc000 | number(n, 255)
+        case ("load" | "xor" | "add" | "and" | "reply" | "fold" | "recall"), [n]:
+            fn = ("load", "xor", "add", "and", "reply", "fold", "sample", "recall")
+            return 0xc000 | (fn.index(name) << 9) | number(n, 255)
+        case "sample", []:
+            return 0xcc00
+        case "save", []:
+            return 0x9100
         case "set", [p, v, t]:
             return 0xc100 | pin(p) | level(v) | hold(t, 256)
-        case "bit", [i, v, dest]:
-            return 0xd000 | (number(i, 7) << 5) | level(v) | address(dest)
+        case ("bit" | "ybit"), [i, v, dest]:
+            return (0xd100 if name == "ybit" else 0xd000) | (number(i, 7) << 5) | level(v) | address(dest)
         case "width", [p, v, low, high]:
             lo = number(low, 15)
             return 0xe000 | pin(p) | level(v) | (lo << 5) | number(high, 31, lo)
@@ -107,7 +112,7 @@ def assemble(source):
             if op == "publish" and not words[0] & 512:
                 raise ValueError("publish without an RX reservation")
             word = instruction(op, args, labels)
-            if op in ("if", "bit", "loop", "jump") and word & 31 >= len(rows):
+            if op in ("if", "bit", "ybit", "loop", "jump") and word & 31 >= len(rows):
                 raise ValueError("branch past end")
             words.append(word)
         except (KeyError, ValueError) as exc:
