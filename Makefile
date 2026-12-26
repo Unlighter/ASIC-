@@ -139,3 +139,9 @@ refinement:
 	python3 formal/fabric.py
 	python3 formal/logic.py
 	grep 'Equivalence successfully proven' build/logic.log
+
+.PHONY: equivalence
+equivalence:
+	mkdir -p build
+	yosys -ql build/nofsm.log formal/synthesis.ys
+	tail -12 build/nofsm.log

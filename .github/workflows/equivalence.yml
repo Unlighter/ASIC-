@@ -1,0 +1,28 @@
+name: Synthesis equivalence
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'formal/synthesis.ys'
+      - '.github/workflows/equivalence.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Fetch pinned OSS CAD Suite
+        run: |
+          curl --retry 4 --retry-all-errors -fLsS -o suite.tgz https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-24/oss-cad-suite-linux-x64-20261224.tgz
+          echo "e03ee55dc14c2a23e9b7d215fbf03199ae9698ed29b80eef66c91125a3f38ad5  suite.tgz" | sha256sum -c -
+          tar -xzf suite.tgz
+          echo "$PWD/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: make equivalence
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: equivalence
+          path: build/nofsm.log

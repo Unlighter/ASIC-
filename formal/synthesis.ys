@@ -1,0 +1,22 @@
+# Compare the entire functional hierarchy, including all three memories.
+# Lower RAMs once, then vary the optimization and technology mapping.
+read_verilog src/*.v
+hierarchy -check -top tt_um_unlighter_rivet
+proc
+memory_map
+flatten
+opt_clean
+check -assert
+design -save rtl
+synth -nofsm -top tt_um_unlighter_rivet -flatten
+check -assert
+design -stash mapped
+design -copy-from rtl -as gold tt_um_unlighter_rivet
+design -copy-from mapped -as gate tt_um_unlighter_rivet
+equiv_make gold gate comparison
+hierarchy -top comparison
+async2sync
+opt_clean
+equiv_simple -seq 1
+equiv_induct -seq 1
+equiv_status -assert
