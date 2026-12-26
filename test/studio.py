@@ -62,9 +62,16 @@ def exercise(browser, width, path):
     page.fill("#routeData", "01 02 03 04 05 01")
     page.click("#routeRun")
     assert page.inner_text("#wireOut") == "03 09"
-    page.select_option("#routeList","modbus_rtu")
-    page.click("#routeRun")
-    assert page.inner_text("#routeOut") == "00 00"
+    for image, expected in (("modbus_rtu", "00 ff"), ("i2c_register", "ac"),
+                            ("can_monitor", "00"), ("sht3x", "b1"), ("reverse_path", "—")):
+        page.select_option("#routeList", image)
+        page.click("#routeRun")
+        assert page.inner_text("#routeOut") == expected, image
+        assert page.locator("#routeWave path").count() == 9
+    assert page.inner_text("#routeAOut") == "b1"
+    with page.expect_download() as save:
+        page.click("#routeDump")
+    assert " P4 $end" in save.value.path().read_text()
     with page.expect_download() as save:
         page.click("#routeImage")
     assert len(save.value.path().read_bytes()) == 128

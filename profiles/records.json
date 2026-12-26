@@ -1,0 +1,12 @@
+{
+  "sht3x": {"length":2,"field":0,"check":"crc8","seed":255,"polynomial":49},
+  "j1850": {"length":5,"field":3,"check":"crc8","seed":255,"polynomial":29,"xorout":255},
+  "sds011": {"prefix":[170,192],"length":6,"field":0,"check":"sum","suffix":[171]},
+  "mhz19": {"prefix":[255],"length":7,"field":2,"check":"neg_sum"},
+  "smbus_read": {"length":5,"field":4,"check":"crc8","polynomial":7},
+  "ubus_delta": {"prefix":[208,13],"length":255,"field":201,"check":"crc8","polynomial":7,
+                 "match":{"mask":192,"value":128},"output":[["andi",63],"delta"]},
+  "temperature_sum": {"length":4,"field":1,"check":"xor","output":["accumulate"]},
+  "reverse_path": {"length":3,"field":2,"check":"sum","match":{"mask":1,"value":1},
+                   "output":[["xori",165],["addi",1]],"source":"b","sink":"a"}
+}

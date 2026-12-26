@@ -1,6 +1,7 @@
 """Protocol peers drive the Python model, then Icarus checks every cycle."""
 from collections import deque
 from pathlib import Path
+import json
 from random import Random
 from relay import assemble, image
 from router_model import Router
@@ -12,11 +13,18 @@ class Fixture:
         self.words = assemble(source)
         self.words += [0]*(64-len(self.words))
         self.queues = [deque(a),deque(b)]
+        self.initial = [list(q) for q in self.queues]
+        self.levels = []
+        self.elapsed = 0
         self.tx = [[],[]]
         self.cpu = Router()
         self.tick(reset=True)
 
     def tick(self, probe=0, pins=0, flags=0, host=False, full=False, reset=False, word=None):
+        if not reset:
+            if not self.levels or self.levels[-1][1] != probe:
+                self.levels.append([self.elapsed,probe])
+            self.elapsed += 1
         cpu = self.cpu
         if word is None:
             word = self.words[cpu.pc]
@@ -44,6 +52,17 @@ class Fixture:
                  cpu.regs[d]<<24 | status<<8 | cpu.regs[index])
         self.file.write(f"{stim:014x} {ports:09x}{cpu.snapshot():030x}\n")
         return cpu.pads
+
+
+    def demo(self):
+        return dict(input=self.initial, output=self.tx, probe=self.levels, ticks=self.elapsed)
+
+
+examples = {}
+
+
+def save_examples(name):
+    Path(f"build/{name}.json").write_text(json.dumps(examples))
 
 
 if __name__ == "__main__":

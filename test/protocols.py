@@ -3,7 +3,7 @@ from functools import reduce
 from operator import xor
 from pathlib import Path
 from random import Random
-from router_vectors import Fixture
+from router_vectors import Fixture, examples, save_examples
 
 rng = Random(247019)
 file = Path("build/packets.txt").open("w")
@@ -28,6 +28,8 @@ def feed(name, data, expected, count=None):
     else:
         raise AssertionError((name,"did not return to input"))
     assert f.tx == [[],list(expected)], (name,f.tx,expected)
+    if expected and (name not in examples or len(data)<len(examples[name]["input"][0])):
+        examples[name]=f.demo()
     if count is not None:
         assert f.cpu.pads == count%16, (name,f.cpu.pads,count)
 
@@ -128,3 +130,5 @@ for n in (0,1,2,7,23,60):
     feed("hdlc",hdlc(r^65534)+hdlc(r^65535),payload[:2])
 file.close()
 print(trials,"stream cases across",len(seen),"programs")
+
+save_examples("packets")

@@ -1,13 +1,14 @@
 """Digital pin peers for the router. P0..P4 are already synchronized."""
 from pathlib import Path
-from router_vectors import Fixture
+from router_vectors import Fixture, examples, save_examples
 
 stream = Path("build/receivers.txt").open("w")
 seen = set()
 
 
 def start(name, a=(), b=()):
-    global dut
+    global dut, current
+    current = name
     seen.add(name)
     dut = Fixture(stream,Path(f"relay/{name}.rr").read_text(),a,b)
 
@@ -18,6 +19,8 @@ def hold(value, n=20):
 
 
 def result(*values):
+    if values:
+        examples.setdefault(current,dut.demo())
     assert dut.tx[1] == list(values), (dut.tx,values,dut.cpu.pc)
 
 
@@ -124,6 +127,109 @@ start("duplex",range(16),[255,0,3])
 for c in range(900):
     flags = 3 + sum(bool(q)<<(2+i) for i,q in enumerate(dut.queues))
     dut.tick(flags=flags,host=c%7==0,full=30<=c<90)
+examples["duplex"] = dut.demo()
 assert dut.tx == [[255,0,3],list(range(16))]
+def can(identifier, value, control=1, corrupt=False):
+    # Polynomial division over the 27 input bits, then stuff through CRC.
+    raw = identifier<<15 | control<<8 | value
+    rem = raw<<15
+    while rem.bit_length()>15:
+        rem ^= 0xc599 << (rem.bit_length()-16)
+    data = f"{raw:027b}{rem^corrupt:015b}"
+    result = []
+    for bit in map(int,data):
+        result.append(bit)
+        if result[-5:] == [bit]*5:
+            result.append(1-bit)
+    return result
+
+
+for identifier, value in [(0,0),(0x7ff,255),(0x523,0x51),(0x261,0x1e)]:
+    frame = can(identifier,value)
+    for variant,good in [(frame,True),(can(identifier,value,corrupt=True),False),
+                         (can(identifier,value,control=2),False),
+                         ([1]+frame[1:],False)]:
+        start("can_monitor")
+        hold(0)
+        hold(4,40)
+        for bit in variant:
+            hold(5|bit<<1,80)
+            hold(4,80)
+        hold(0,200)
+        result(*([value] if good else []))
+
+start("can_monitor")
+hold(0)
+hold(4,40)
+for bit in [0]*6+can(0,0)[6:]:
+    hold(5|bit<<1,80)
+    hold(4,80)
+hold(0,200)
+result()
+
+def register_read(nack):
+    """Resolve the actual wire levels. Do not inspect the processor PC."""
+    start("i2c_register", [0xa0,0x37])
+    old = 0
+    sync = [0,0]
+    groups = []
+    level = 1
+    stretch = 0
+    low_at = None
+    positions = []
+    for t in range(22000):
+        q = dut.tick(probe=sync.pop(0)) & 3
+        clock = int(bool(q&2))
+        if clock and stretch:
+            stretch -= 1
+            clock = 0
+        data = q&level
+        bus = data | clock<<1
+        if bus==2 and old==3:
+            groups.append([])
+        if groups and old==2 and bus==3:
+            sync.append(bus)
+            break
+        if groups and clock and not old&2:
+            groups[-1].append(data)
+            if low_at is not None:
+                positions.append(t-low_at)
+        if groups and not clock and old&2:
+            low_at = t
+            n = len(groups[-1])
+            level = 1
+            if len(groups)==1 and n==3:
+                stretch = 420
+            if n in (8,17) and len(groups)==1:
+                level = int(nack==(n-8)//9)
+            if len(groups)==2:
+                if n==8:
+                    level = int(nack==2)
+                if 9<=n<17:
+                    level = (0xac>>(16-n))&1
+        sync.append(bus)
+        old = bus
+    else:
+        raise AssertionError(("missing STOP",nack,groups))
+    hold(3,300)
+    # Discard the SCL rise immediately preceding repeated START or STOP.
+    segments = ["".join(map(str,g[:-1])) for g in groups]
+    expected = ["101000000001101110","101000010101011001"]
+    if nack==0:
+        expected=["101000001"]
+    elif nack==1:
+        expected=["101000000001101111"]
+    elif nack==2:
+        expected=[expected[0],"101000011"]
+    assert segments==expected,(nack,segments)
+    assert min(positions)>=188 and max(positions)>400
+    result(*([0xac] if nack<0 else []))
+
+
+for reject in range(-1,3):
+    register_read(reject)
+
 print(len(seen),"receiver and arbitration programs")
 stream.close()
+
+save_examples("receivers")

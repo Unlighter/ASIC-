@@ -1,0 +1,66 @@
+# Classical CAN, standard ID, DLC 1. P0 strobe, P1 data, P2 window.
+# Strobe the stuffed region including the CRC sequence. No ACK drive.
+sync: wait 2 0
+      wait 2 1
+      li r2 1
+      li r3 0
+      li r4 0
+      li r6 41
+      wait 0 1
+      read r1 probe
+      andi r1 2
+      jnz r1 sync
+next: wait 0 0
+      wait 0 1
+      read r0 probe
+sampled: andi r0 2
+      shr r0
+      xor r1 r0
+      mov r5 r2
+      xori r5 5
+      jnz r5 normal
+      jz r1 sync
+      li r2 1
+      mov r1 r0
+      jump next
+normal: jz r1 same
+      li r2 0
+same: addi r2 1
+      mov r1 r0
+      li r5 15
+      lt r5 r6
+      jz r5 crc
+      shl r7
+      or r7 r0
+      mov r5 r6
+      xori r5 24
+      jnz r5 crc
+      andi r7 127
+      xori r7 1
+      jnz r7 sync
+crc:  bit r3 6 top
+      jump shift
+top:  xori r0 1
+shift: shl r3
+      andi r3 127
+      bit r4 7 carry
+      jump low
+carry: addi r3 1
+low:  shl r4
+      jz r0 more
+      xori r3 69
+      xori r4 153
+more: djnz r6 next
+      or r3 r4
+      jnz r3 sync
+      xori r2 5
+      jnz r2 pass
+      wait 0 0
+      wait 0 1
+      read r0 probe
+      andi r0 2
+      shr r0
+      xor r1 r0
+      jz r1 sync
+pass: send r7 b
+      jump sync

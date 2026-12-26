@@ -4,9 +4,7 @@
   const hex=v=>v.toString(16).padStart(2,"0");
   const stream=a=>a.map(hex).join(" ")||"—";
   const list=el("routeList"),editor=el("routeCode");
-  const seed={bridge:"31 12 23 03 81 83 70 42 32", midi:"90 3c f8 51 3e 00 80 40 75",
-    slip:"c0 2a db dc db dd c0",cobs:"02 29 03 2a 2b 00",modbus_rtu:"01 03 00 00 00 01 84 0a",
-    dshot300:"28 28",ws2812_pixel:"fe 01 80",max7219:"09 fe"};
+  const seed="31 12 23 03 81 83 70 42 32";
   for(const key of Object.keys(routers)) list.add(new Option(key,key));
   const names=["Q0","Q1","Q2","Q3","UART","CS_n","SCK","MOSI"];
   let run;
@@ -23,10 +21,11 @@
   function build(){
     run=null;
     const image=Relay.assemble(editor.value);
-    const bytes=el("routeData").value.trim().split(/\s+/).filter(Boolean).map(s=>{
+    const parseBytes=id=>el(id).value.trim().split(/\s+/).filter(Boolean).map(s=>{
       if(!/^[a-f0-9]{1,2}$/i.test(s))throw Error("Expected hex bytes");
       return parseInt(s,16);
     });
+    const bytes=parseBytes("routeData"),other=parseBytes("routeB");
     let last=-1;
     const probe=el("routeProbe").value.trim().split(/\s+/).map(item=>{
       const match=item.match(/^(\d+)=([0-9a-f]{1,2})$/i);
@@ -37,10 +36,12 @@
     const hz=wire?40000000:+el("routeHz").value;
     if(!Number.isInteger(hz)||hz<1||hz>40000000)throw Error("Use 1–40,000,000 Hz");
     el("routeHz").disabled=wire;
-    run={hz,cpu:new Relay.Core(),image,wire,bytes,probe,level:0,t:0,out:[],spi:[],bit:0,acc:0,
+    if(wire)el("routeHz").value="40000000";
+    el("routeExtra").hidden=wire;
+    run={hz,cpu:new Relay.Core(),image,wire,bytes,other,toA:[],probe,level:0,t:0,out:[],spi:[],bit:0,acc:0,
       trace:[],frame:-1,zoom:false,lanes:["uart40_rx","spi0"].map(key=>new Rivet.Lane(Rivet.assemble(library[key])))};
     el("routeStatus").textContent="Built "+image.rows.length+" / 64 words";
-    el("routeExplain").textContent=wire?"Each group of three UART bytes has 300 extra idle clocks. The example accepts a pair when its XOR equals byte three. It sends the sum and counts rejections in R4.":"A receives the input bytes. P0–P4 follow the probe schedule. B receives no external data. Pin-driven programs may wait for an edge.";
+    el("routeExplain").textContent=wire?"Each group of three UART bytes has 300 extra idle clocks. The example accepts a pair when its XOR equals byte three. It sends the sum and counts rejections in R4.":"P0–P4 follow the recorded probe schedule. Inputs replay as entered, even if an edit changes the output timing. Build to reset.";
     render();
   }
   function step(){
@@ -58,10 +59,10 @@
         response=req.send?(lane.tx.length<4?0x5a05:0xe005):(lane.rx[0]??0xe006);
       }
     } else {
-      flags=s.bytes.length?7:3;
-      if(req)response=req.send?0x5a05:(req.lane?0xe006:(s.bytes.shift()??0xe006));
+      flags=3|(s.bytes.length?4:0)|(s.other.length?8:0);
+      if(req)response=req.send?0x5a05:((req.lane?s.other:s.bytes).shift()??0xe006);
     }
-    if(req?.send && req.lane && response===0x5a05)s.out.push(req.value);
+    if(req?.send && response===0x5a05)(req.lane?s.out:s.toA).push(req.value);
     c.step(s.image.words[c.pc],s.level,s.wire?254|rx:255,flags,response);
     if(s.wire){
       const prev=b.drive;
@@ -72,7 +73,7 @@
         if(++s.bit===8){s.spi.push(s.acc);s.acc=s.bit=0}
       }
     }
-    s.trace.push(c.pads|(s.wire?rx<<4|(b.drive&8)<<2|(b.drive&2)<<5|(b.drive&1)<<7:0));
+    s.trace.push(c.pads|(s.wire?rx<<4|(b.drive&8)<<2|(b.drive&2)<<5|(b.drive&1)<<7:s.level<<4));
     s.t++;
   }
   function advance(count){
@@ -88,15 +89,17 @@
       (s.image.rows[c.pc]?.line||"halt")+"\n\n"+Array.from(c.registers,(x,i)=>"R"+i+"  "+hex(x)+(i%2?"\n":"    ")).join("")+
       "\nQ   "+c.pads.toString(2).padStart(4,"0")+(s.wire?"\n\n"+lanes.map((l,i)=>(i?"B":"A")+"   RX "+l.rx.length+"  TX "+l.tx.length+"  F"+l.fault).join("\n"):"");
     el("routeOut").textContent=stream(s.out);
+    el("sentToA").hidden=!s.toA.length;
+    el("routeAOut").textContent=stream(s.toA);
     el("wireOut").textContent=s.wire?stream(s.spi):"Queue mode";
     const start=s.zoom?Math.max(0,s.frame-36):0,end=s.zoom?Math.min(s.t,s.frame+226):s.t;
     el("routeZoom").disabled=s.frame<0;
     el("routeMetrics").textContent=s.t.toLocaleString("en")+" clocks · view "+start+"–"+end;
     const x=i=>+(94+706*(i-start)/Math.max(1,end-start)).toFixed(2);
     let svg="";
-    for(let n=0;n<(s.wire?8:4);n++){
+    for(let n=0;n<(s.wire?8:9);n++){
       const y=34+n*35;
-      svg+='<text x="12" y="'+(y-3)+'" fill="#cedae4" font-family="monospace" font-size="16">'+names[n]+'</text>';
+      svg+='<text x="12" y="'+(y-3)+'" fill="#cedae4" font-family="monospace" font-size="16">' +(s.wire||n<4?names[n]:"P"+(n-4))+'</text>' ;
       let path="",old=-1,last=-1;
       for(let i=start;i<end;i++){
         const level=s.trace[i]>>n&1;
@@ -108,23 +111,27 @@
       }
       if(path)svg+='<path d="'+path+'H800" stroke="'+(n<4?"#82ebbd":"#ffc577")+'" stroke-width="2" fill="none"/>';
     }
+    el("routeWave").setAttribute("viewBox","0 0 820 "+(s.wire?295:330));
     el("routeWave").innerHTML=svg;
   }
   function choose(){
     editor.value=routers[list.value];
-    el("routeData").value=seed[list.value]??"a5 5a 34 12";
+    const sample=routeCases[list.value];
+    el("routeData").value=list.value==="bridge"?seed:sample.input[0].map(hex).join(" ");
+    el("routeB").value=sample.input[1].map(hex).join(" ");
     el("routeMode").value=list.value==="bridge"?"wire":"queue";
-    el("routeBudget").value=list.value==="bridge"?33000:220000;
+    el("routeBudget").value=list.value==="bridge"?33000:sample.ticks;
     const match=editor.value.match(/at (\d+) Hz/);
     const defaults={hx711:4000000,adc:4000000,dht22:4000000};
     el("routeHz").value=match?+match[1]:defaults[list.value]||40000000;
-    el("routeProbe").value="0=00";build();
+    el("routeProbe").value=sample.probe.map(([i,v])=>i+"="+hex(v)).join(" ");
+    build();
   }
   function demo(){list.value="bridge";choose();advance(33000)}
   list.onchange=guard(choose);
-  for(const field of [editor,el("routeData"),el("routeProbe"),el("routeMode"),el("routeHz")]){
+  for(const field of [editor,el("routeData"),el("routeB"),el("routeProbe"),el("routeMode"),el("routeHz")]){
     field.oninput=()=>{
-      el("routeHz").disabled=el("routeMode").value==="wire";
+      el("routeExtra").hidden=el("routeHz").disabled=el("routeMode").value==="wire";
       run=null;el("routeStatus").textContent="Edited · Run rebuilds from reset"};
   }
   el("wireDemo").onclick=guard(demo);
@@ -139,12 +146,13 @@
     if(!run?.t)throw Error("Run the program to capture a trace");
     const ps=t=>Math.round(t*1e12/run.hz);
     const rows=["$timescale 1ps $end","$scope module relay $end"];
-    names.forEach((name,i)=>rows.push("$var wire 1 "+i+" "+name+" $end"));
+    const channels=run.wire?names:[...names.slice(0,4),"P0","P1","P2","P3","P4"];
+    channels.forEach((name,i)=>rows.push("$var wire 1 "+i+" "+name+" $end"));
     rows.push("$upscope $end","$enddefinitions $end");
     run.trace.forEach((v,t)=>{
-      const change=t?v^run.trace[t-1]:255;
+      const change=t?v^run.trace[t-1]:511;
       if(change)rows.push("#"+ps(t));
-      for(let n=0;n<8;n++)if(change>>n&1)rows.push(String(v>>n&1)+n);
+      for(let n=0;n<channels.length;n++)if(change>>n&1)rows.push(String(v>>n&1)+n);
     });
     rows.push("#"+ps(run.t));save("relay-clocks.vcd",rows.join("\n")+"\n");
   });

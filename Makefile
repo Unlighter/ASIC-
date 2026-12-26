@@ -81,6 +81,7 @@ bench: protocols
 	cmp build/Rivet.html lab/Rivet.html
 	cmp build/examples.js lab/examples.js
 	cmp build/routers.js lab/routers.js
+	cmp build/cases.js lab/cases.js
 	node test/router.js
 	google-chrome --headless --disable-gpu --dump-dom "file://$(CURDIR)/build/Rivet.html" >build/rendered.html
 	grep -q "Reply at t=9" build/rendered.html
@@ -131,6 +132,10 @@ protocols: router
 	vvp build/router +vectors=build/receivers.txt
 	PYTHONPATH=tools python3 test/lines.py
 	vvp build/router +vectors=build/lines.txt
+	PYTHONPATH=tools python3 test/records.py
+	vvp build/router +vectors=build/records.txt
+	PYTHONPATH=tools python3 test/demos.py
+	vvp build/router +vectors=build/demos.txt
 
 refinement:
 	mkdir -p build

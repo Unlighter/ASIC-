@@ -1,0 +1,64 @@
+# Single-controller register read. External open-drain buffers on
+# Q0 SDA and Q1 SCL (1 releases). P0 and P1 sense resolved levels.
+set 3 3
+idle: recv r0 a
+      recv r1 a
+      li r4 3
+      andi r0 254
+      mov r2 r0
+      wait 1 1
+      wait 0 1
+start: set 2 3
+      delay 200
+      set 0 3
+write: li r3 8
+bitout: rol r2
+      out r2 1
+      delay 200
+      set 2 2
+      wait 1 1
+      delay 200
+      set 0 2
+      djnz r3 bitout
+      set 1 3
+      delay 200
+      set 3 3
+      wait 1 1
+      delay 200
+      read r5 probe
+      set 1 3
+      bit r5 0 stop
+      djnz r4 next
+      li r3 8
+readbit: delay 200
+      set 3 3
+      wait 1 1
+      delay 200
+      msb r6 0
+      set 1 3
+      djnz r3 readbit
+      delay 200
+      set 3 3
+      wait 1 1
+      delay 200
+      set 1 3
+stop: set 0 3
+      delay 200
+      set 2 3
+      wait 1 1
+      delay 200
+      set 3 3
+      delay 210
+      bit r5 0 idle
+      send r6 b
+      jump idle
+next: mov r2 r1
+      bit r4 0 restart
+      jump write
+restart: mov r2 r0
+      addi r2 1
+      delay 200
+      set 3 3
+      wait 1 1
+      delay 200
+      jump start

@@ -198,12 +198,14 @@
   <label for="routeMode">Lane peers</label>
   <select id="routeMode"><option value="wire">UART A → SPI B · 40 MHz</option><option value="queue">Byte queues · synchronized probe</option></select>
   <label for="routeData">A input · hex bytes</label><input id="routeData" spellcheck="false">
+  <div id="routeExtra" hidden><label for="routeB">B input · hex bytes</label><input id="routeB" spellcheck="false"></div>
   <label for="routeProbe">Probe schedule · clock=hex level</label><input id="routeProbe" value="0=00" spellcheck="false">
   <div class="pair"><div><label for="routeHz">Clock · Hz</label><input id="routeHz" value="40000000" type="number"></div><div><label for="routeBudget">Clocks per run</label><input type="number" id="routeBudget" value="33000" min="1" max="500000"></div></div>
 </section>
 <section>
   <h2>Processor state</h2>
   <pre id="routeRegs"></pre>
+  <div id="sentToA" hidden><h2>Sent to A</h2><div class="routeResult" id="routeAOut"></div></div>
   <h2>Sent to B</h2>
   <div class="routeResult" id="routeOut"></div>
   <h2>SPI bytes on the pins</h2>
@@ -211,10 +213,10 @@
   <p id="routeExplain"></p>
 </section>
 </div>
-<footer>Relay models digital inputs at the synchronized boundary. UART mode runs the two lane programs with real queue limits. Queue mode supplies a byte stream directly to A and accepts B writes immediately. VCD times round to picoseconds. Each build allows 500,000 simulated clocks.</footer>
+<footer>Relay models digital inputs at the synchronized boundary. UART mode runs the two lane programs with real queue limits. Queue mode supplies two independent byte streams and accepts writes immediately. VCD times round to picoseconds. Each build allows 500,000 simulated clocks.</footer>
 </main>
 <script src="scope.js"></script><script src="presets.js"></script><script src="witness.js"></script>
 <script src="bench.js"></script>
 <script src="machine.js"></script><script src="examples.js"></script>
 <script src="studio.js"></script><script src="captures.js"></script><script src="pins.js"></script><script src="router.js"></script><script src="routers.js"></script>
-<script src="routebench.js"></script></body></html>
+<script src="cases.js"></script><script src="routebench.js"></script></body></html>

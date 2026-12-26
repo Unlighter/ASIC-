@@ -3,7 +3,7 @@ from pathlib import Path
 from frames import pack
 from relay import image
 from wavecode import library, compile_frame
-from router_vectors import Fixture
+from router_vectors import Fixture, examples, save_examples
 import json
 
 programs = library()
@@ -22,6 +22,7 @@ def wire(name, values, n, idle, duration, leader=0):
     trace = bytes(cpu.tick() for _ in range(duration))
     assert cpu.tick()==idle and not cpu.queues[0],name
     assert len(data)==(n+7)//8
+    examples[name] = cpu.demo()
     checked.add(name)
     return trace
 
@@ -95,3 +96,5 @@ for invalid in (1, 2, 9):
     raise AssertionError("impossible symbol duration accepted")
 stream.close()
 print(len(checked),"verified line profiles")
+
+save_examples("lines")
