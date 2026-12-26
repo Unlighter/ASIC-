@@ -57,4 +57,5 @@ jobs:
       - run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: sudo apt-get update && sudo apt-get install -y yosys
       - run: make proof

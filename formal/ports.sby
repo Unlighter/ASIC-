@@ -1,0 +1,19 @@
+[tasks]
+usb
+ethernet
+
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+usb: read -formal usb_check.v
+usb: prep -top rivet_usb
+ethernet: read -formal ethernet_check.v
+ethernet: prep -top rivet_ethernet
+
+[files]
+build/usb_check.v
+build/ethernet_check.v

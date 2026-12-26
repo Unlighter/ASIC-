@@ -35,7 +35,7 @@ timing: vectors
 	! build/timing build/uart_tx.bin=2171
 	! build/timing build/uart_rx.bin=2172
 
-proof:
+proof: gates
 	mkdir -p build
 	cat formal/Contracts.lean > build/Check.lean
 	PYTHONPATH=tools python3 formal/bind.py >> build/Check.lean
@@ -45,7 +45,24 @@ proof:
 	! lean build/Mutant.lean > build/rejected.log
 	grep 'error:' build/rejected.log
 
+.PHONY: gates
+gates:
+	mkdir -p build/changed
+	python3 formal/extract.py > build/Gates.lean
+	cat formal/Links.lean >> build/Gates.lean
+	lean -DwarningAsError=true build/Gates.lean
+	cp src/{usb,lane}.v build/changed/
+	sed 's/edb88320/edb88321/' src/ethernet.v > build/changed/ethernet.v
+	python3 formal/extract.py build/changed > build/Broken.lean
+	cat formal/Links.lean >> build/Broken.lean
+	! lean build/Broken.lean > build/counterexample.log
+	grep -i 'counterexample' build/counterexample.log
+
 formal:
+	mkdir -p build
+	python3 formal/ports.py
+	sby -f -d build/usb formal/ports.sby usb
+	sby -f -d build/ethernet formal/ports.sby ethernet
 	sby -f -d build/formal formal/lane.sby
 	sby -f -d build/witness formal/witness.sby
 
