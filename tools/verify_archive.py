@@ -5,11 +5,30 @@ from zipfile import ZipFile
 from xml.etree import ElementTree
 import json
 import math
+import re
 
 
 def verify(data, digest, name):
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"hash mismatch for {name}")
+
+
+expected_tests = {
+    "load_exchange_and_isolation", "live_exchange", "loopback_and_crc",
+    "witness_round_trip", "witness_limits", "i2c_fixture",
+    "usb_enumeration", "manchester_filter",
+}
+
+
+def check_log(name, run):
+    """Cross-check the compact replay record against the archived CI lines."""
+    lines = Path(f"evidence/logs/{name}.txt").read_text().splitlines()
+    passed = re.findall(r"\*\* test\.(\w+)\s+PASS\s", "\n".join(lines))
+    if (lines[0] != run["url"] or passed != run["passed"] or
+            len(passed) != len(expected_tests) or set(passed) != expected_tests or
+            not any("TESTS=8 PASS=8 FAIL=0 SKIP=0" in line for line in lines)):
+        raise ValueError(f"incomplete {name} replay")
+    return lines
 
 
 expected, filename = Path("evidence/SHA256SUMS").read_text().split()
@@ -59,12 +78,27 @@ with ZipFile(filename) as archive:
         raise ValueError("replay input identity differs from physical release")
     verify(read_one("tt_um_unlighter_rivet.v"), replay["netlist_sha256"], "replay netlist")
     verify(read_one("tt_um_unlighter_rivet.nom.spef"), replay["spef_sha256"], "replay SPEF")
-    expected_tests = set(record["gate"]) | {"i2c_fixture"}
-    if set(replay["functional"]["passed"]) != expected_tests:
-        raise ValueError("incomplete functional replay")
+    if set(record["gate"]) != expected_tests or len(record["precheck"]) != 10:
+        raise ValueError("incomplete physical verification")
+    lines = check_log("functional", replay["functional"])
+    for suffix in (".gds", ".v", ".nom.spef"):
+        name = "tt_um_unlighter_rivet" + suffix
+        if f'{record["deliverables"][name]}  build/artifact/tt_submission/{name}' not in lines:
+            raise ValueError(f"functional replay used a different {name}")
     for corner in ("fast", "typ", "slow"):
         sim = replay["timed"][corner]
-        if (set(sim["passed"]) != expected_tests or sim["miso_transitions"] < 100 or
+        lines = check_log(corner, sim)
+        required = {
+            f'{replay["netlist_sha256"]} asic.v',
+            f'{replay["spef_sha256"]} asic.spef',
+            f'PDK {replay["pdk"]}',
+            f'{sim["sinks"]} delayed input pins, {sim["outputs"]} output nets, '
+            f'{sim["arcs"]} annotated cell arcs',
+            f'Measured MISO {sim["miso_transitions"]} transitions at '
+            f'{sim["min_ns"]:.3f}..{sim["max_ns"]:.3f} ns',
+        }
+        if (not required.issubset(lines) or sim["miso_transitions"] < 100 or
+                sim["sinks"] < 10000 or sim["outputs"] != 24 or sim["arcs"] < 10000 or
                 not 0.1 < sim["min_ns"] <= sim["max_ns"] < 12.5):
             raise ValueError(f"incomplete timed replay at {corner}")
     stats = json.loads(read_one("metrics.json"))

@@ -188,7 +188,8 @@ PDK data remain under their own licenses.
 
 ## Reproduction links
 
-[Digital, Lean, formal and FPGA run](https://github.com/Unlighter/ASIC-/actions/runs/51914906050)
+[Digital, Lean, formal and FPGA run](https://github.com/Unlighter/ASIC-/actions/runs/51923943096),
+[extended checks](https://github.com/Unlighter/ASIC-/actions/runs/51916078245)
 and [independent UART reference](https://github.com/Unlighter/ASIC-/actions/runs/51744854245).
 The FPGA run used 3,793 TRELLIS_COMB and 1,013 TRELLIS_FF cells, with no DP16KD blocks.
 The routed internal clock estimate was 68.87 MHz against a 40 MHz

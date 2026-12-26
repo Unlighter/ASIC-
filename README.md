@@ -13,7 +13,7 @@ USB HID device or check and answer Manchester Ethernet frames.
 
 [Download the offline bench](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet.html) · [Experiment guide](docs/witness.md) · [Physical results](docs/physical.md)
 
-[Previous GDS and reports](evidence/Rivet-CMOS5L.zip) · [10 prechecks](https://github.com/Unlighter/ASIC-/actions/runs/51783283453) · [Six gate tests](https://github.com/Unlighter/ASIC-/actions/runs/51795040708) · [Three timed replays](https://github.com/Unlighter/ASIC-/actions/runs/51795412303)
+[GDS and reports](evidence/Rivet-CMOS5L.zip) · [10 prechecks](https://github.com/Unlighter/ASIC-/actions/runs/51913623466) · [Eight gate tests](https://github.com/Unlighter/ASIC-/actions/runs/51923943142) · [Three timed replays](https://github.com/Unlighter/ASIC-/actions/runs/51923943135)
 
 [Architecture and ISA](docs/architecture.md) · [Board guide and firmware](docs/bench.md) · [Verification](docs/verification.md) · [Datasheet](docs/info.md)
 
@@ -173,10 +173,12 @@ Tiny Tapeout IHP SG13CMOS5L, 8×4 tiles, 40 MHz system clock.
 The [physical workflow](.github/workflows/gds.yaml) runs hardening,
 precheck and gate simulation. Match the clock to the selected firmware.
 The original UART pair uses 25 MHz and the native pair uses 40 MHz.
-The link revision is [being hardened](https://github.com/Unlighter/ASIC-/actions/runs/51913623466).
-The packaged layout on this development branch describes the previous
-release until its replacement passes precheck, gate tests and timed
-replay. No silicon measurements are available.
+Use 24 MHz for the USB device and 40 MHz for Ethernet.
+The [routed design](https://github.com/Unlighter/ASIC-/actions/runs/51913623466)
+uses 46.80% of the core area. Worst setup and hold slack are +10.370 ns
+and +0.105 ns. All eight pin-level tests passed on the routed netlist
+and at each of three simulated delay corners. These are digital results.
+No silicon or board measurements are available.
 
 ![Selected 8×4 GDS placement by cell family](docs/placement.svg)
 
