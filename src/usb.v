@@ -45,8 +45,23 @@ module rivet_usb_rx (
         finish <= 0;
         valid <= 0;
         if (reset || muted) begin
+            // A partial first byte must never feed an unknown back into
+            // invalid through a factored enable in the gate netlist.
             active <= 0;
             last <= 1;
+            phase <= 0;
+            polarity <= 1;
+            invalid <= 0;
+            shift <= 0;
+            ones <= 0;
+            n <= 0;
+            zeros <= 0;
+            bytes <= 0;
+            length <= 0;
+            payload <= 0;
+            pid <= 0;
+            crc <= 16'hffff;
+            crc5 <= 31;
         end else if (!active) begin
             if (last == 1 && bus == 2) begin
                 active <= 1;
@@ -126,6 +141,11 @@ module rivet_usb_tx (
     always @(posedge clk) begin
         if (reset) begin
             state <= IDLE;
+            timer <= 0;
+            n <= 0;
+            ones <= 0;
+            crc <= 16'hffff;
+            index <= 0;
             se0 <= 0;
             j <= 1;
         end else if (state == IDLE) begin
@@ -280,6 +300,16 @@ module rivet_usb (
         if (clear) begin
             expect_pid <= 0;
             stage <= WAIT;
+            tx_pid <= 0;
+            tx_length <= 0;
+            action <= 0;
+            source <= NONE;
+            toggle <= 0;
+            pending_value <= 0;
+            held_report <= 0;
+            control_report <= 0;
+            offset <= 0;
+            remaining <= 0;
             address <= 0;
             configured <= 0;
             rejected <= 0;

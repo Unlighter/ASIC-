@@ -44,8 +44,11 @@ module rivet_ethernet (
     wire [7:0] preamble = number == 7 ? 8'hd5 : 8'h55;
     wire data = number < 8 ? preamble[bit_no] :
                 index < size ? body[bit_no] : !outgoing[0];
+    // The encoder and FCS consume the same bit for all four samples.
+    reg held;
+    wire symbol = sub == 0 ? data : held;
     rivet_fcs rx(crc,line,checked);
-    rivet_fcs tx(outgoing,data,advanced);
+    rivet_fcs tx(outgoing,symbol,advanced);
     wire complete = locked && phase == 1 && n == 0 && count >= 72 && count <= 1526;
     wire accepted = complete && !malformed && crc == 32'hdebb20e3;
     wire hit = accepted && match_type && ((mask == 0) ||
@@ -54,14 +57,22 @@ module rivet_ethernet (
     assign status = {hits,reason,previous,queued,sending,|gap};
     reg tx_en, tx_line;
     always @(posedge clk) begin
+        if (reset) held <= 0;
+        else if (sub == 0 && sending) held <= data;
         tx_en <= !reset && sending;
-        tx_line <= !reset && sending && (data == sub[1]);
+        tx_line <= !reset && sending && (symbol == sub[1]);
     end
     assign pads = {reason == 1,queued,tx_en,tx_line};
 
     always @(posedge clk) begin
         if (reset) begin
             previous <= 0;
+            last <= 0;
+            shift <= 0;
+            sub <= 0;
+            bit_no <= 0;
+            number <= 0;
+            outgoing <= ~32'b0;
             queued <= 0;
             sending <= 0;
             hits <= 0;

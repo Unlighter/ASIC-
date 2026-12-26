@@ -100,4 +100,4 @@ base = "reset low finish valid pid expect_pid stage action pending_value "
 cone("usb", "rivet_usb", "addressD", base + "address", "address", True)
 cone("usb", "rivet_usb", "configuredD", base + "configured", "configured", True)
 cone("usb", "rivet_usb", "toggleD", base.replace("pending_value ", "") + "toggle1", "toggle1", True)
-cone("ethernet", "rivet_ethernet", "lineD", "reset sending data sub", "tx_line", True)
+cone("ethernet", "rivet_ethernet", "lineD", "reset sending symbol sub", "tx_line", True)
