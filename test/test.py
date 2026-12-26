@@ -610,3 +610,67 @@ async def manchester_filter(dut):
         await send(dut, 0x36, 0xff00)
         await send(dut, 0x30, 2)
         await peer(wire, 5)
+
+
+@cocotb.test()
+async def autonomous_bridge(dut):
+    """Three concurrent programs, with the host silent during all nine bytes."""
+    await start(dut)
+    assert await control(dut, 0x30, 3) == 0xe030
+    await image(dut, [0x0200,0x920a,0x20ab,0x920a,0x7008,0x2158,
+                      0x6359,0x8006,0x4200,0xb000,0xf000])
+    await image(dut, [0x03b8,0x7008,0xcd07,0x5007,0xc700,
+                      0x680a,0xc502,0x8003,0xcf07,0xb000], 1)
+    # This literal image is also a golden vector for the assembler.
+    program = [0xc000,0xc200,0xc400,0x5403,0x5423,0x940b,
+               0x5021,0xd100,0x2601,0x760f,0x8100,0x2801,0x8100]
+    assert await control(dut, 0x20) == 0x5a20
+    for i, word in enumerate(program + [0]*(64-len(program))):
+        await send(dut, 0x21, word)
+        if i == 62:
+            assert await control(dut, 0x30, 3) == 0xe030
+    assert await control(dut, 0x30, 3) == 0x5a30
+    assert await control(dut, 0x20) == 0xe030
+    assert await control(dut, 0x30, 2) == 0xe030
+    assert await control(dut, 0x38) == 0x6c00
+
+    frames = []
+
+    async def decode():
+        active, sck = False, 0
+        while True:
+            await FallingEdge(dut.clk)
+            data = int(dut.uio_out.value) >> 4
+            assert int(dut.uio_oe.value) == 0xb0
+            if data & 8:
+                if active:
+                    assert len(bits) == 8
+                    frames.append(sum(v << (7-i) for i, v in enumerate(bits)))
+                active = False
+            else:
+                if not active:
+                    bits = []
+                if not sck and data & 2:
+                    bits.append(data & 1)
+                active = True
+            sck = data & 2
+
+    decoder = cocotb.start_soon(decode())
+    for number, row in enumerate(((0x31,0x12,0x23), (0x03,0x81,0x83), (0x70,0x42,0x32))):
+        for byte in row:
+            for bit in [0] + [(byte >> i) & 1 for i in range(8)] + [1]:
+                await FallingEdge(dut.clk)
+                dut.uio_in.value = 0xfe | bit
+                await ClockCycles(dut.clk, 347)
+        await ClockCycles(dut.clk, 300)
+        assert frames == ([0x43] if number < 2 else [0x43,0xb2])
+        assert int(dut.uo_out.value) >> 1 == len(frames)
+    decoder.cancel()
+    assert await control(dut, 0x39, 3) == 2
+    assert await control(dut, 0x39, 4) == 1
+    assert await control(dut, 0x06) == 0xe006
+    assert await control(dut, 0x86) == 0x01ff
+    assert await control(dut, 0x86) == 0x01ff
+    assert await control(dut, 0x86) == 0xe006
+    assert await control(dut, 0x30) == 0x5a30
+    assert await control(dut, 0x25) == program[0]

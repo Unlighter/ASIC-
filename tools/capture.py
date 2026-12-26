@@ -5,11 +5,11 @@ import json
 import re
 
 tests = list(parse("build/observe.xml").iter("testcase"))
-assert len(tests) == 8 and not any(list(t) for t in tests)
+assert len(tests) == 9 and not any(list(t) for t in tests)
 parts = re.split(r"(?:reset\n)+", Path("build/pins.txt").read_text())
 # The UART test performs an additional reset for its final negative control.
 runs = [[int(word, 16) for word in part.split()] for part in parts if part.strip()]
-assert len(runs) == 9
+assert len(runs) == 10
 captures = []
 
 
@@ -91,6 +91,23 @@ first = highs(runs[5], 39)[-1][0]
 window(4, first-10, 90, "Witness · overflow",
        "The input alternates for 65 samples. Only 64 rows are available. The test reads the overflow fault through SPI afterwards.",
        {"Gate": 39, "D0": 35, "D1": 36, "D2": 37, "D3": 38}, 10, 75)
+# Use B1 (SCK) rather than the controller's idle chip select as the
+# anchor. The host clock must stay quiet across the accepted packets.
+bridge = runs[9]
+edges = highs(bridge, 13)
+assert len(edges) == 16
+first = edges[0][0]
+last = edges[8][0]
+start = highs(bridge, 24)[0][1] - 4
+assert not any(v & (1 << 33) for v in bridge[start:last+250])
+signals = {"UART A0": 24, "SPI CS": 15, "SCK": 13, "MOSI": 12,
+           "Count 0": 17, "Count 1": 18, "Host SCK": 33}
+window(8, start, last-start+250, "Relay · silent host",
+       "Three UART records arrive. Only the first and third pass their checksum. B emits two SPI frames without a host clock.",
+       signals, first-start, last-start)
+window(8, first-60, 300, "Relay · first SPI byte",
+       "The router adds 31 and 12 hex. Sample MOSI on each rising edge of SCK to read 43 hex, MSB first.",
+       signals, 60, edges[7][0]-first+60)
 assert {t["source"] for t in captures} == {t.attrib["name"] for t in tests}
 out = json.dumps(captures, separators=(",", ":"), ensure_ascii=False)
 Path("build/captures.js").write_text("const captures = " + out + ";\n")

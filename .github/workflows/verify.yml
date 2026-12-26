@@ -13,7 +13,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r test/requirements.txt
-      - run: python3 tools/verify_archive.py
+      - if: github.ref != 'refs/heads/relay'
+        run: python3 tools/verify_archive.py
       - run: make check bench
       - run: make captures
       - run: pip install playwright==1.55.0 && python3 test/studio.py

@@ -56,7 +56,7 @@ def exercise(browser, width, path):
     page.click("#showPins")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     assert "2,200" in page.inner_text("#caption")
-    for index in range(12):
+    for index in range(14):
         page.select_option("#captureList", str(index))
         page.click("#pinPlus")
         page.click("#nextEdge")

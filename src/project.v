@@ -53,7 +53,7 @@ module tt_um_unlighter_rivet (
         probe_meta <= reset ? 0 : ui_in[7:3];
         probe <= reset ? 0 : probe_meta;
     end
-    // The third port can lend the idle run store to the Ethernet
+    // The third port can lend the idle run store to the router or Ethernet
     // transmitter. Freeze its length and all writes for the whole lease.
     wire link_req = packet[31:28] == 4'h3;
     wire [15:0] value = packet[23:8];
@@ -64,13 +64,24 @@ module tt_um_unlighter_rivet (
     reg [7:0] size;
     wire usb = mode == 1;
     wire eth = mode == 2;
-    wire [5:0] address;
+    wire relay = mode == 3;
+    wire leased = eth || relay;
+    wire [5:0] address, relay_pc;
+    wire [3:0] relay_pads;
+    wire [15:0] relay_status;
+    wire [7:0] relay_debug, payload;
+    wire transfer, dest, send_byte;
+    // The host takes priority even on release. No transfer can sneak
+    // through on the edge that ends a lease or stops either lane.
+    wire [6:0] lane_cmd = transfer ? (send_byte ? 7'd5 : 7'd6) : packet[30:24];
+    wire [15:0] lane_data = transfer ? {8'b0,payload} : value;
     wire [3:0] usb_pads, eth_pads;
     wire [15:0] usb_status, eth_status, field;
     wire available = witness_reply[14:12] == 0 && witness_reply[11:9] != 1 &&
                      witness_reply[6:0] >= 30;
     wire select_ok = value == 0 || (mode == 0 && (value == 1 ||
-                     (value == 2 && available)));
+                     (value == 2 && available) ||
+                     (value == 3 && available && witness_reply[6:0] == 64)));
     wire issue = accept && link_req;
     reg [15:0] answer;
     always @* begin
@@ -79,8 +90,9 @@ module tt_um_unlighter_rivet (
             0: if (select_ok) answer = 16'h5a30;
             1,2,3,4,5,6: if (mode == 0) answer = {12'h5a3,cmd};
             7: if (eth && !eth_status[1] && !eth_status[2]) answer = 16'h5a37;
-            8: answer = usb ? usb_status : eth ? eth_status : 16'd0;
+            8: answer = relay ? relay_status : usb ? usb_status : eth ? eth_status : 16'd0;
             9: if (eth) answer = field;
+               else if (relay) answer = {8'b0,relay_debug};
             10: answer = {6'd0,size,mode};
             default: answer = 16'he001;
         endcase
@@ -115,10 +127,18 @@ module tt_um_unlighter_rivet (
     rivet_ethernet mac(clk,reset || !eth,probe[0],probe[1],
                        issue && cmd == 7 && eth,kind,filter,mask,position,
                        size,witness_reply,address,eth_pads,eth_status,field);
+    rivet_relay router (
+        .clk(clk), .reset(reset || !relay), .host(accept), .word(witness_reply),
+        .probe(probe), .pins(sync[7:0]), .busy(busy), .ready(ready), .failed(failed),
+        .response(dest ? b_reply : a_reply), .inspect(value[2:0]),
+        .pc(relay_pc), .pads(relay_pads), .status(relay_status),
+        .debug_byte(relay_debug), .transfer(transfer), .lane(dest),
+        .send_byte(send_byte), .payload(payload)
+    );
     rivet_witness observer (
-        .clk(clk), .reset(reset), .request(accept && witness_req && !eth),
-        .cmd(eth ? 4'd5 : link_req ? 4'd6 : cmd),
-        .data(eth ? {10'b0,address} : value), .trigger(probe[4]),
+        .clk(clk), .reset(reset), .request(accept && witness_req && !leased),
+        .cmd(leased ? 4'd5 : link_req ? 4'd6 : cmd),
+        .data(relay ? {10'b0,relay_pc} : eth ? {10'b0,address} : value), .trigger(probe[4]),
         .sample(probe[3:0]), .reply(witness_reply), .owns(owns), .wave(wave)
     );
     wire feedback = crc[7] ^ mosi;
@@ -137,7 +157,7 @@ module tt_um_unlighter_rivet (
             if (finish) begin
                 bad_frame <= !accept;
                 response <= !accept ? 16'he0ff : link_req ? answer :
-                            witness_req ? (eth ? 16'he030 : witness_reply) :
+                            witness_req ? (leased ? 16'he030 : witness_reply) :
                             selected ? b_reply : a_reply;
             end
         end else begin
@@ -152,19 +172,19 @@ module tt_um_unlighter_rivet (
     end
 
     rivet_lane a (
-        .clk(clk), .reset(reset), .request(accept && !selected),
-        .command(packet[30:24]), .data(packet[23:8]), .pins(sync[3:0]),
+        .clk(clk), .reset(reset), .request((accept && !selected) || (transfer && !dest)),
+        .command(lane_cmd), .data(lane_data), .pins(sync[3:0]),
         .reply(a_reply), .drive(uio_out[3:0]), .enable(oe[3:0]),
         .running(busy[0]), .ready(ready[0]), .failed(failed[0])
     );
     rivet_lane b (
-        .clk(clk), .reset(reset), .request(accept && selected),
-        .command(packet[30:24]), .data(packet[23:8]), .pins(sync[7:4]),
+        .clk(clk), .reset(reset), .request((accept && selected) || (transfer && dest)),
+        .command(lane_cmd), .data(lane_data), .pins(sync[7:4]),
         .reply(b_reply), .drive(uio_out[7:4]), .enable(oe[7:4]),
         .running(busy[1]), .ready(ready[1]), .failed(failed[1])
     );
     assign uio_oe = oe & {8{rst_n && !reset}};
-    wire [3:0] port = usb ? usb_pads : eth ? eth_pads : owns ? wave : {ready,busy};
+    wire [3:0] port = relay ? relay_pads : usb ? usb_pads : eth ? eth_pads : owns ? wave : {ready,busy};
     assign uo_out = {bad_frame,failed,port & {4{rst_n && !reset}},shifter[15]};
     wire _unused = &{1'b0,packet[7:0]};
 endmodule

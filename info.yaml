@@ -1,7 +1,7 @@
 project:
   title: "Rivet"
   author: "Unlighter"
-  description: "Programmable transaction engines, waveform matching, low-speed USB HID and Manchester Ethernet"
+  description: "Two programmable lanes, a programmable packet router, waveform matching, USB HID and Ethernet"
   language: "Verilog"
   clock_hz: 40000000
   tiles: "8x4"
@@ -11,6 +11,7 @@ project:
     - "lane.v"
     - "usb.v"
     - "ethernet.v"
+    - "relay.v"
     - "project.v"
 
 pinout:

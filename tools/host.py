@@ -184,4 +184,24 @@ class Link:
             return dict(mode="ethernet", hits=state >> 8, result=state >> 4 & 15,
                         carrier=bool(state & 8), queued=bool(state & 4),
                         sending=bool(state & 2), gap=bool(state & 1), field=self._command(9))
+        if mode == 3:
+            return dict(mode="relay", halted=bool(state & 32768), pc=state & 63,
+                        executing=bool(state & 16384), blocked=bool(state & 8192),
+                        delaying=bool(state & 4096), opcode=state >> 8 & 15)
         return dict(mode="off")
+
+    def relay(self, image):
+        """Load a 128-byte router image when the third port is free."""
+        if len(image) != 128:
+            raise ValueError("expected 64 big-endian words")
+        w = Witness(self.port)
+        if self._command(10) & 3 or w.status()["phase"]:
+            raise ValueError("port in use")
+        w.clear()
+        w.append([(a << 8) | b for a, b in zip(image[::2], image[1::2])])
+        self._command(0, 3)
+
+    def register(self, index):
+        if not 0 <= index < 8 or self._command(10) & 3 != 3:
+            raise ValueError("invalid or inactive router register")
+        return self._command(9, index)

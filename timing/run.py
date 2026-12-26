@@ -69,7 +69,7 @@ run.check_returncode()
 if re.search(r"SDF (ERROR|WARNING)|Unable to match|Unable to find|syntax error", log, re.I):
     raise ValueError("incomplete delay annotation")
 cases = list(parse("results.xml").iter("testcase"))
-if len(cases) != 8 or any(c.find(tag) is not None for c in cases for tag in ("failure","skipped","error")):
-    raise ValueError("expected eight successful tests")
+if len(cases) != 9 or any(c.find(tag) is not None for c in cases for tag in ("failure","skipped","error")):
+    raise ValueError("expected nine successful tests")
 if "Measured MISO" not in log:
     raise ValueError("no output timing measurement")
