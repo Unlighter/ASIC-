@@ -16,6 +16,7 @@ jobs:
       - if: github.ref == 'refs/heads/main'
         run: python3 tools/verify_archive.py
       - run: make check bench
+      - run: make captures
       - run: pip install playwright==1.55.0 && python3 test/studio.py
       - uses: actions/upload-artifact@v7
         if: always()

@@ -40,6 +40,16 @@ regressions. Sixteen Lean properties use gates extracted by Yosys from
 the submitted RTL. The build also changes an Ethernet CRC tap and
 requires Lean to find a counterexample.
 
+### Follow a lost USB acknowledgment
+
+Choose **Pin traces** and select **USB · lost interrupt ACK**. The host
+changes the report pins between polls. The waveform shows the device
+repeating the original packet. Drag the cursors to measure the interval
+or download the trace as VCD. These are samples from a passing RTL
+simulation. All 12 windows can be regenerated with `make captures`.
+
+![Two identical USB interrupt responses with a changing report input](docs/retry.png)
+
 ## A 55 µs experiment
 
 Switch to **Witness** and select **I²C · RTL capture**. Both ends of the
@@ -142,6 +152,7 @@ python3 -m venv .venv
 pip install -r test/requirements.txt
 make check
 make windows    # browser predictions against Verilog
+make captures   # check all 12 stored pin traces against Icarus
 make mutate     # 14 negative controls
 make campaign   # extended peers and 367 single-site operator changes
 make generic    # run pin tests on a Yosys netlist

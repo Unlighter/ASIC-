@@ -64,3 +64,15 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 @media(max-width:760px){.workspace{display:block}.workspace section{margin-bottom:12px}.desk h1{font-size:32px}.workspace section{padding:14px}}
 @media(max-width:440px){header{height:auto;padding:12px 4vw;gap:10px}nav{width:100%;display:flex;gap:5px}nav button{flex:1;padding:8px 1px}}
 .projects{margin-top:10px}
+.atlasGrid{grid-template-columns:minmax(300px,1fr) 3fr}
+.atlasGrid .legend{margin:0 0 18px;overflow-wrap:anywhere}
+.atlasGrid .toolbar{margin-top:14px}
+#probeTable{display:grid;grid-template-columns:2fr 1fr 1fr;font:14px/2 monospace}
+#probeTable span{border-bottom:1px solid var(--edge)}
+#probeTable span:nth-child(3n+2){color:var(--mint)}
+#probeTable span:nth-child(3n){color:var(--amber)}
+#pinScope{width:100%;background:#060e14;cursor:crosshair}
+#pinB{accent-color:var(--amber)}
+#delta{margin:18px 0 9px}
+@media(max-width:1050px){.atlasGrid{display:flex;flex-direction:column}.atlasGrid section{width:100%}}
+@media(max-width:570px){header{height:auto;gap:8px;padding:12px 4vw}nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}nav button{font-size:13px;padding:8px 2px}}

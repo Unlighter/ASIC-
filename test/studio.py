@@ -53,6 +53,20 @@ def exercise(browser, width, path):
     page.click("#showTeach")
     page.click("#early")
     assert "fault 7" in page.inner_text("#verdict")
+    page.click("#showPins")
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    assert "2,200" in page.inner_text("#caption")
+    for index in range(12):
+        page.select_option("#captureList", str(index))
+        page.click("#pinPlus")
+        page.click("#nextEdge")
+        page.click("#pinReset")
+        if index == 1:
+            assert "200 ns" in page.inner_text("#delta")
+            with page.expect_download() as download:
+                page.click("#pinVcd")
+            vcd = download.value.path().read_text()
+            assert "#1300000" in vcd and "Reply" in vcd
     assert not errors, errors
     page.close()
     print(path, width, "passed")

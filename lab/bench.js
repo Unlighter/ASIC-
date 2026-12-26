@@ -2,7 +2,7 @@
 {
   const el = id=>document.getElementById(id);
   let result, mhz;
-  const tabs = {showTrace:"trace", showTeach:"teach", showStudio:"studio"};
+  const tabs = {showTrace:"trace", showTeach:"teach", showStudio:"studio", showPins:"atlas"};
   for (const button of Object.keys(tabs)) {
     el(button).onclick=()=>{
       for (const [id,page] of Object.entries(tabs)) {

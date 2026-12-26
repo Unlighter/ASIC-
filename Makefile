@@ -105,3 +105,8 @@ campaign:
 
 generic:
 	bash test/netlist.sh
+
+.PHONY: captures
+captures:
+	bash test/capture.sh
+	cmp build/captures.js lab/captures.js

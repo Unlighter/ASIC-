@@ -82,3 +82,23 @@ or Chromium installation. Run it after `make vectors` and
 or Chromium, and FFmpeg with libx264. Run `python3 tools/bundle.py`
 followed by `python3 tools/tour.py`. The script checks the displayed
 results before capturing eight six-second views of the simulator.
+
+## Inspect pin traces
+
+**Pin traces** holds 12 measured windows from all eight RTL tests.
+Choose **Ethernet · frame turnaround** to measure carrier fall to TX
+enable, or **I²C · reply timing** to measure an eight-clock marker.
+Select A or B with its slider. Click the plot to place it, choose a
+signal for edge navigation and use the previous and next buttons.
+Zoom centers on the active cursor. The delta and logic values always
+refer to the original samples. **Save VCD** downloads the entire window.
+
+Run `make captures` to reproduce the data. A temporary monitor reads
+only the top-level input pins at the rising edge, then reads the
+registered output pins 1 ns later to allow zero-delay RTL to settle.
+Both sets of values share a sample index. The window extractor checks
+packet lengths, the equality of the two USB retransmissions, the I²C
+gate and reply durations, and the bounds on the Ethernet turnaround.
+It encodes each channel as an initial value and every transition.
+The VCD labels time relative to the start of the selected window.
+No delays from the physical replay are folded into the display.

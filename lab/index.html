@@ -7,7 +7,8 @@
 <header><strong><svg width="37" height="24" viewBox="0 0 37 24" aria-hidden="true"><path stroke="currentColor" stroke-width="4" fill="none" d="M1 18h8V5h8v13h8V5h11"/></svg> Rivet</strong>
 <nav aria-label="Experiments"><button id="showTrace" aria-pressed="true">Witness</button>
 <button id="showTeach" aria-pressed="false">Pulse teacher</button>
-<button id="showStudio" aria-pressed="false">Lane IDE</button></nav></header>
+<button id="showStudio" aria-pressed="false">Lane IDE</button>
+<button id="showPins" aria-pressed="false">Pin traces</button></nav></header>
 <main id="trace">
 <section class="intro"><h1>One clock decides.</h1>
 <p>Load a four-bit request and a reply. Change a single sample to see exactly when the hardware withholds the reply.</p></section>
@@ -79,6 +80,34 @@
 </section></div>
 <footer>Widths are counts from detection. The entry loop can miss the first two clocks of a physical high. This offline model covers the emitted pulse program only.</footer>
 </main>
+<main id="atlas" hidden>
+<div class="desk">
+  <div><h1>Pin traces</h1><p>Inspect a recorded RTL simulation. Drag either cursor to measure a timing interval.</p></div>
+  <button id="pinVcd">Save VCD</button>
+</div>
+<div class="grid atlasGrid">
+<section>
+  <h2>Capture library</h2>
+  <label for="captureList">Experiment</label><select id="captureList"></select>
+  <p id="caption"></p>
+  <label for="edgeSignal">Snap to a signal edge</label><select id="edgeSignal"></select>
+  <div class="toolbar"><button id="prevEdge">← Prev</button><button id="nextEdge">Next →</button></div>
+  <h2 id="delta"></h2>
+  <div id="probeTable"></div>
+</section>
+<section>
+  <div class="legend"><b id="pinSource"></b><span id="period"></span></div>
+  <svg id="pinScope" viewBox="0 0 1000 440" aria-label="Simulation samples and two timing cursors" role="img"></svg>
+  <label for="pinA">Cursor A</label><input type="range" id="pinA" min="0">
+  <label for="pinB">Cursor B</label><input type="range" id="pinB" min="0">
+  <div class="toolbar">
+    <button id="pinPlus">Zoom in</button><button id="pinMinus">Zoom out</button>
+    <button id="pinFit">Fit</button><button id="pinReset">Reset markers</button>
+  </div>
+</section>
+</div>
+<footer>Each column pairs the stimulus at a rising edge with the registered result of that edge. Times use the testbench clock. These digital traces exclude pad delay and interconnect delay. Regenerate with make captures.</footer>
+</main>
 <main id="studio" hidden>
 <div class="desk">
   <div><h1>Lane studio</h1><p>Assemble both lanes, then step one clock at a time.</p></div>
@@ -148,4 +177,4 @@
 <script src="scope.js"></script><script src="presets.js"></script><script src="witness.js"></script>
 <script src="bench.js"></script>
 <script src="machine.js"></script><script src="examples.js"></script>
-<script src="studio.js"></script></body></html>
+<script src="studio.js"></script><script src="captures.js"></script><script src="pins.js"></script></body></html>
