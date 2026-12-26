@@ -1,0 +1,152 @@
+"use strict";
+{
+  const el=id=>document.getElementById(id);
+  const hex=v=>v.toString(16).padStart(2,"0");
+  const stream=a=>a.map(hex).join(" ")||"—";
+  const list=el("routeList"),editor=el("routeCode");
+  const seed={bridge:"31 12 23 03 81 83 70 42 32", midi:"90 3c f8 51 3e 00 80 40 75",
+    slip:"c0 2a db dc db dd c0",cobs:"02 29 03 2a 2b 00",modbus_rtu:"01 03 00 00 00 01 84 0a",
+    dshot300:"28 28",ws2812_pixel:"fe 01 80",max7219:"09 fe"};
+  for(const key of Object.keys(routers)) list.add(new Option(key,key));
+  const names=["Q0","Q1","Q2","Q3","UART","CS_n","SCK","MOSI"];
+  let run;
+  function guard(f){
+    return ()=>{
+      try{f()}catch(error){el("routeStatus").textContent=error.message}
+    };
+  }
+  function save(name,data){
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  function build(){
+    run=null;
+    const image=Relay.assemble(editor.value);
+    const bytes=el("routeData").value.trim().split(/\s+/).filter(Boolean).map(s=>{
+      if(!/^[a-f0-9]{1,2}$/i.test(s))throw Error("Expected hex bytes");
+      return parseInt(s,16);
+    });
+    let last=-1;
+    const probe=el("routeProbe").value.trim().split(/\s+/).map(item=>{
+      const match=item.match(/^(\d+)=([0-9a-f]{1,2})$/i);
+      if(!match||+match[1]<=last||parseInt(match[2],16)>31)throw Error("Use increasing clock=level pairs, levels 00–1f");
+      last=+match[1];return [last,parseInt(match[2],16)];
+    });
+    const wire=el("routeMode").value==="wire";
+    const hz=wire?40000000:+el("routeHz").value;
+    if(!Number.isInteger(hz)||hz<1||hz>40000000)throw Error("Use 1–40,000,000 Hz");
+    el("routeHz").disabled=wire;
+    run={hz,cpu:new Relay.Core(),image,wire,bytes,probe,level:0,t:0,out:[],spi:[],bit:0,acc:0,
+      trace:[],frame:-1,zoom:false,lanes:["uart40_rx","spi0"].map(key=>new Rivet.Lane(Rivet.assemble(library[key])))};
+    el("routeStatus").textContent="Built "+image.rows.length+" / 64 words";
+    el("routeExplain").textContent=wire?"Each group of three UART bytes has 300 extra idle clocks. The example accepts a pair when its XOR equals byte three. It sends the sum and counts rejections in R4.":"A receives the input bytes. P0–P4 follow the probe schedule. B receives no external data. Pin-driven programs may wait for an edge.";
+    render();
+  }
+  function step(){
+    const s=run,c=s.cpu;
+    if(s.probe.length && s.probe[0][0]===s.t)s.level=s.probe.shift()[1];
+    const pos=s.t-40, group=Math.floor(pos/10710), offset=pos%10710;
+    const byte=s.bytes[3*group+Math.floor(offset/3470)], bit=Math.floor(offset/347)%10;
+    const rx=pos<0||offset>=10410||byte===undefined||bit===9?1:bit===0?0:byte>>(bit-1)&1;
+    const req=c.request(),[a,b]=s.lanes;
+    let response=0,flags=0;
+    if(s.wire) {
+      flags=+a.running|b.running<<1|!!a.rx.length<<2|!!b.rx.length<<3|!!a.fault<<4|!!b.fault<<5;
+      if(req){
+        const lane=s.lanes[req.lane];
+        response=req.send?(lane.tx.length<4?0x5a05:0xe005):(lane.rx[0]??0xe006);
+      }
+    } else {
+      flags=s.bytes.length?7:3;
+      if(req)response=req.send?0x5a05:(req.lane?0xe006:(s.bytes.shift()??0xe006));
+    }
+    if(req?.send && req.lane && response===0x5a05)s.out.push(req.value);
+    c.step(s.image.words[c.pc],s.level,s.wire?254|rx:255,flags,response);
+    if(s.wire){
+      const prev=b.drive;
+      s.lanes.forEach((lane,i)=>lane.step(i?15:14|rx,req?.lane===i?(req.send?5:6):undefined,req?.value));
+      if(!(b.drive&8) && b.drive&2 && !(prev&2)){
+        if(s.frame<0)s.frame=s.t;
+        s.acc=s.acc<<1|(b.drive&1);
+        if(++s.bit===8){s.spi.push(s.acc);s.acc=s.bit=0}
+      }
+    }
+    s.trace.push(c.pads|(s.wire?rx<<4|(b.drive&8)<<2|(b.drive&2)<<5|(b.drive&1)<<7:0));
+    s.t++;
+  }
+  function advance(count){
+    if(!run)build();
+    if(!Number.isInteger(count)||count<=0||run.t+count>500000)throw Error("Use 1–500,000 clocks or reset");
+    for(let i=0;i<count;i++)step();
+    render();
+  }
+  function render(){
+    const s=run,c=s.cpu, q=c.request(), lanes=s.lanes;
+    const wait=q?(q.send?"Send ":"Receive ")+(q.lane?"B":"A"):c.execute?"Execute":"Fetch";
+    el("routeRegs").textContent="PC  "+hex(c.pc)+"   "+(c.halted?"Halted":c.delay?"Delay "+c.delay:wait)+"\n"+
+      (s.image.rows[c.pc]?.line||"halt")+"\n\n"+Array.from(c.registers,(x,i)=>"R"+i+"  "+hex(x)+(i%2?"\n":"    ")).join("")+
+      "\nQ   "+c.pads.toString(2).padStart(4,"0")+(s.wire?"\n\n"+lanes.map((l,i)=>(i?"B":"A")+"   RX "+l.rx.length+"  TX "+l.tx.length+"  F"+l.fault).join("\n"):"");
+    el("routeOut").textContent=stream(s.out);
+    el("wireOut").textContent=s.wire?stream(s.spi):"Queue mode";
+    const start=s.zoom?Math.max(0,s.frame-36):0,end=s.zoom?Math.min(s.t,s.frame+226):s.t;
+    el("routeZoom").disabled=s.frame<0;
+    el("routeMetrics").textContent=s.t.toLocaleString("en")+" clocks · view "+start+"–"+end;
+    const x=i=>+(94+706*(i-start)/Math.max(1,end-start)).toFixed(2);
+    let svg="";
+    for(let n=0;n<(s.wire?8:4);n++){
+      const y=34+n*35;
+      svg+='<text x="12" y="'+(y-3)+'" fill="#cedae4" font-family="monospace" font-size="16">'+names[n]+'</text>';
+      let path="",old=-1,last=-1;
+      for(let i=start;i<end;i++){
+        const level=s.trace[i]>>n&1;
+        if(level===old)continue;
+        const pixel=x(i);
+        if(Math.floor(pixel)===last) continue;
+        last=Math.floor(pixel);old=level;
+        path+=(path?"H"+pixel+"V":"M94 ")+(y-level*18);
+      }
+      if(path)svg+='<path d="'+path+'H800" stroke="'+(n<4?"#82ebbd":"#ffc577")+'" stroke-width="2" fill="none"/>';
+    }
+    el("routeWave").innerHTML=svg;
+  }
+  function choose(){
+    editor.value=routers[list.value];
+    el("routeData").value=seed[list.value]??"a5 5a 34 12";
+    el("routeMode").value=list.value==="bridge"?"wire":"queue";
+    el("routeBudget").value=list.value==="bridge"?33000:220000;
+    const match=editor.value.match(/at (\d+) Hz/);
+    const defaults={hx711:4000000,adc:4000000,dht22:4000000};
+    el("routeHz").value=match?+match[1]:defaults[list.value]||40000000;
+    el("routeProbe").value="0=00";build();
+  }
+  function demo(){list.value="bridge";choose();advance(33000)}
+  list.onchange=guard(choose);
+  for(const field of [editor,el("routeData"),el("routeProbe"),el("routeMode"),el("routeHz")]){
+    field.oninput=()=>{
+      el("routeHz").disabled=el("routeMode").value==="wire";
+      run=null;el("routeStatus").textContent="Edited · Run rebuilds from reset"};
+  }
+  el("wireDemo").onclick=guard(demo);
+  el("routeBuild").onclick=guard(build);
+  el("routeRun").onclick=guard(()=>advance(+el("routeBudget").value));
+  el("routeStep").onclick=guard(()=>advance(1));
+  el("routeFit").onclick=guard(()=>{if(run){run.zoom=false;render()}});
+  el("routeZoom").onclick=guard(()=>{if(run){run.zoom=true;render()}});
+  el("routeSource").onclick=()=>save(list.value+".rr",editor.value);
+  el("routeImage").onclick=guard(()=>save(list.value+".relay",Relay.assemble(editor.value).bytes));
+  el("routeDump").onclick=guard(()=>{
+    if(!run?.t)throw Error("Run the program to capture a trace");
+    const ps=t=>Math.round(t*1e12/run.hz);
+    const rows=["$timescale 1ps $end","$scope module relay $end"];
+    names.forEach((name,i)=>rows.push("$var wire 1 "+i+" "+name+" $end"));
+    rows.push("$upscope $end","$enddefinitions $end");
+    run.trace.forEach((v,t)=>{
+      const change=t?v^run.trace[t-1]:255;
+      if(change)rows.push("#"+ps(t));
+      for(let n=0;n<8;n++)if(change>>n&1)rows.push(String(v>>n&1)+n);
+    });
+    rows.push("#"+ps(run.t));save("relay-clocks.vcd",rows.join("\n")+"\n");
+  });
+  demo();
+}

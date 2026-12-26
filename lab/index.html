@@ -8,6 +8,7 @@
 <nav aria-label="Experiments"><button id="showTrace" aria-pressed="true">Witness</button>
 <button id="showTeach" aria-pressed="false">Pulse teacher</button>
 <button id="showStudio" aria-pressed="false">Lane IDE</button>
+<button id="showRelay" aria-pressed="false">Relay</button>
 <button id="showPins" aria-pressed="false">Pin traces</button></nav></header>
 <main id="trace">
 <section class="intro"><h1>One clock decides.</h1>
@@ -174,7 +175,46 @@
 </div>
 <footer id="persistence">A in and B in plot pin 0. A flat midline means high impedance. The simulator starts just after bank exchange. It models lane instructions, queues and digital pins. Hardware USB, Ethernet and SPI sampling are outside the simulator.</footer>
 </main>
+<main id="route" hidden>
+<div class="desk">
+  <div><h1>Route a packet.</h1><p>Receive on A, decide in Relay, transmit on B. Edit the filter and run again.</p></div>
+  <div class="toolbar"><button id="wireDemo">UART → SPI demo</button><button id="routeBuild">Build &amp; reset</button>
+    <button id="routeStep">+1 clock</button><button id="routeRun" class="primary">Run</button></div>
+</div>
+<div class="grid routeGrid">
+<section>
+  <h2>Program · 64 words</h2>
+  <select id="routeList" aria-label="Relay program"></select>
+  <label for="routeCode">Relay assembly</label>
+  <textarea id="routeCode" rows="17" spellcheck="false"></textarea>
+  <div id="routeStatus" role="status"></div>
+  <div class="toolbar"><button id="routeSource">Save .rr</button><button id="routeImage">Save image</button></div>
+</section>
+<section>
+  <h2 id="scopeTitle">Logic analyzer</h2>
+  <svg id="routeWave" viewBox="0 0 820 295" role="img" aria-label="Router output and lane waveform"></svg>
+  <div class="toolbar"><button id="routeZoom">First SPI frame</button><button id="routeFit">Fit</button><button id="routeDump">Save VCD</button></div>
+  <div id="routeMetrics"></div>
+  <label for="routeMode">Lane peers</label>
+  <select id="routeMode"><option value="wire">UART A → SPI B · 40 MHz</option><option value="queue">Byte queues · synchronized probe</option></select>
+  <label for="routeData">A input · hex bytes</label><input id="routeData" spellcheck="false">
+  <label for="routeProbe">Probe schedule · clock=hex level</label><input id="routeProbe" value="0=00" spellcheck="false">
+  <div class="pair"><div><label for="routeHz">Clock · Hz</label><input id="routeHz" value="40000000" type="number"></div><div><label for="routeBudget">Clocks per run</label><input type="number" id="routeBudget" value="33000" min="1" max="500000"></div></div>
+</section>
+<section>
+  <h2>Processor state</h2>
+  <pre id="routeRegs"></pre>
+  <h2>Sent to B</h2>
+  <div class="routeResult" id="routeOut"></div>
+  <h2>SPI bytes on the pins</h2>
+  <div class="routeResult" id="wireOut"></div>
+  <p id="routeExplain"></p>
+</section>
+</div>
+<footer>Relay models digital inputs at the synchronized boundary. UART mode runs the two lane programs with real queue limits. Queue mode supplies a byte stream directly to A and accepts B writes immediately. VCD times round to picoseconds. Each build allows 500,000 simulated clocks.</footer>
+</main>
 <script src="scope.js"></script><script src="presets.js"></script><script src="witness.js"></script>
 <script src="bench.js"></script>
 <script src="machine.js"></script><script src="examples.js"></script>
-<script src="studio.js"></script><script src="captures.js"></script><script src="pins.js"></script></body></html>
+<script src="studio.js"></script><script src="captures.js"></script><script src="pins.js"></script><script src="router.js"></script><script src="routers.js"></script>
+<script src="routebench.js"></script></body></html>

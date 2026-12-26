@@ -73,11 +73,13 @@ fpga:
 	yosys -ql build/ecp5.log -p 'read_verilog src/*.v fpga/bridge.v; synth_ecp5 -top bridge -json build/fpga.json'
 	nextpnr-ecp5 --25k --package CABGA381 --freq 40 --seed 17 --json build/fpga.json --report build/route.json --log build/route.log
 
-bench:
+bench: protocols
 	mkdir -p build
 	python3 tools/bundle.py
 	cmp build/Rivet.html lab/Rivet.html
 	cmp build/examples.js lab/examples.js
+	cmp build/routers.js lab/routers.js
+	node test/router.js
 	google-chrome --headless --disable-gpu --dump-dom "file://$(CURDIR)/build/Rivet.html" >build/rendered.html
 	grep -q "Reply at t=9" build/rendered.html
 	grep -q 'Reply · 640 ns' build/rendered.html

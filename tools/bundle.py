@@ -1,6 +1,7 @@
 """Make a self-contained bench with no build-time dependencies."""
 from pathlib import Path
 import json
+from wavecode import library as line_programs
 
 lab = Path("lab")
 page = (lab / "index.html").read_text()
@@ -9,8 +10,14 @@ page = page.replace('<link rel="stylesheet" href="scope.css">',
 library = {p.stem: p.read_text() for p in sorted(Path("firmware").glob("*.rv"))}
 examples = "const library = " + json.dumps(library, indent=2).replace("<", "\\u003c") + ";\n"
 Path("build/examples.js").write_text(examples)
+sources = {p.stem: p.read_text() for p in sorted(Path("relay").glob("*.rr"))}
+waves = line_programs()
+if sources.keys() & waves.keys():
+    raise ValueError("ambiguous Relay image name")
+routers = "const routers = " + json.dumps({**sources, **waves}, indent=2).replace("<", "\\u003c") + ";\n"
+Path("build/routers.js").write_text(routers)
 for script in ["presets.js", "witness.js", "bench.js", "scope.js",
-               "machine.js", "examples.js", "studio.js", "captures.js", "pins.js"]:
+               "machine.js", "examples.js", "studio.js", "captures.js", "pins.js", "router.js", "routers.js", "routebench.js"]:
     page = page.replace(f'<script src="{script}"></script>',
-                        "<script>" + (examples if script == "examples.js" else (lab / script).read_text()) + "</script>")
+                        "<script>" + (examples if script == "examples.js" else routers if script == "routers.js" else (lab / script).read_text()) + "</script>")
 Path("build/Rivet.html").write_text(page)

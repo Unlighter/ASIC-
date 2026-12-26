@@ -1,5 +1,5 @@
-# A receives three bytes per record. Ignore a corrupt record and count
-# failures separately. Send good sums to B and show the count on Q3..0.
+# A gives X, Y, X xor Y.
+# Send valid sums to B.
 record: recv r0 a
         recv r1 a
         recv r2 a

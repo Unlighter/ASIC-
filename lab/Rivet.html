@@ -80,12 +80,22 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 #delta{margin:18px 0 9px}
 @media(max-width:1050px){.atlasGrid{display:flex;flex-direction:column}.atlasGrid section{width:100%}}
 @media(max-width:570px){header{height:auto;gap:8px;padding:12px 4vw}nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}nav button{font-size:13px;padding:8px 2px}}
+.routeGrid{grid-template-columns:1.15fr 1.8fr 1fr}
+#routeWave{width:100%;display:block;background:#060e14;margin-bottom:12px}
+#routeCode{font:14px/1.5 monospace;white-space:pre;overflow:auto;resize:vertical}
+#routeRegs{font:14px/1.55 monospace;min-height:0}
+#routeStatus,#routeMetrics,.routeResult{font:14px/1.6 monospace;color:var(--amber);margin:14px 0;overflow-wrap:anywhere}
+.routeResult{max-height:100px;overflow:auto}
+#routeMetrics{color:var(--mint)}
+@media(max-width:1100px){.routeGrid{grid-template-columns:1fr 1.5fr}.routeGrid section:last-child{grid-column:1/-1}}
+@media(max-width:760px){.routeGrid{display:block}.routeGrid section{margin-bottom:12px}header{height:auto;gap:12px;padding:14px 4vw}nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}}
 </style>
 </head><body>
 <header><strong><svg width="37" height="24" viewBox="0 0 37 24" aria-hidden="true"><path stroke="currentColor" stroke-width="4" fill="none" d="M1 18h8V5h8v13h8V5h11"/></svg> Rivet</strong>
 <nav aria-label="Experiments"><button id="showTrace" aria-pressed="true">Witness</button>
 <button id="showTeach" aria-pressed="false">Pulse teacher</button>
 <button id="showStudio" aria-pressed="false">Lane IDE</button>
+<button id="showRelay" aria-pressed="false">Relay</button>
 <button id="showPins" aria-pressed="false">Pin traces</button></nav></header>
 <main id="trace">
 <section class="intro"><h1>One clock decides.</h1>
@@ -251,6 +261,44 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 </section>
 </div>
 <footer id="persistence">A in and B in plot pin 0. A flat midline means high impedance. The simulator starts just after bank exchange. It models lane instructions, queues and digital pins. Hardware USB, Ethernet and SPI sampling are outside the simulator.</footer>
+</main>
+<main id="route" hidden>
+<div class="desk">
+  <div><h1>Route a packet.</h1><p>Receive on A, decide in Relay, transmit on B. Edit the filter and run again.</p></div>
+  <div class="toolbar"><button id="wireDemo">UART → SPI demo</button><button id="routeBuild">Build &amp; reset</button>
+    <button id="routeStep">+1 clock</button><button id="routeRun" class="primary">Run</button></div>
+</div>
+<div class="grid routeGrid">
+<section>
+  <h2>Program · 64 words</h2>
+  <select id="routeList" aria-label="Relay program"></select>
+  <label for="routeCode">Relay assembly</label>
+  <textarea id="routeCode" rows="17" spellcheck="false"></textarea>
+  <div id="routeStatus" role="status"></div>
+  <div class="toolbar"><button id="routeSource">Save .rr</button><button id="routeImage">Save image</button></div>
+</section>
+<section>
+  <h2 id="scopeTitle">Logic analyzer</h2>
+  <svg id="routeWave" viewBox="0 0 820 295" role="img" aria-label="Router output and lane waveform"></svg>
+  <div class="toolbar"><button id="routeZoom">First SPI frame</button><button id="routeFit">Fit</button><button id="routeDump">Save VCD</button></div>
+  <div id="routeMetrics"></div>
+  <label for="routeMode">Lane peers</label>
+  <select id="routeMode"><option value="wire">UART A → SPI B · 40 MHz</option><option value="queue">Byte queues · synchronized probe</option></select>
+  <label for="routeData">A input · hex bytes</label><input id="routeData" spellcheck="false">
+  <label for="routeProbe">Probe schedule · clock=hex level</label><input id="routeProbe" value="0=00" spellcheck="false">
+  <div class="pair"><div><label for="routeHz">Clock · Hz</label><input id="routeHz" value="40000000" type="number"></div><div><label for="routeBudget">Clocks per run</label><input type="number" id="routeBudget" value="33000" min="1" max="500000"></div></div>
+</section>
+<section>
+  <h2>Processor state</h2>
+  <pre id="routeRegs"></pre>
+  <h2>Sent to B</h2>
+  <div class="routeResult" id="routeOut"></div>
+  <h2>SPI bytes on the pins</h2>
+  <div class="routeResult" id="wireOut"></div>
+  <p id="routeExplain"></p>
+</section>
+</div>
+<footer>Relay models digital inputs at the synchronized boundary. UART mode runs the two lane programs with real queue limits. Queue mode supplies a byte stream directly to A and accepts B writes immediately. VCD times round to picoseconds. Each build allows 500,000 simulated clocks.</footer>
 </main>
 <script>"use strict";
 function compile(yes, no, slack) {
@@ -464,7 +512,7 @@ if (typeof module!=="undefined") module.exports={expand,parse,dump,evaluate,fram
 {
   const el = id=>document.getElementById(id);
   let result, mhz;
-  const tabs = {showTrace:"trace", showTeach:"teach", showStudio:"studio", showPins:"atlas"};
+  const tabs = {showTrace:"trace", showTeach:"teach", showStudio:"studio", showPins:"atlas", showRelay:"route"};
   for (const button of Object.keys(tabs)) {
     el(button).onclick=()=>{
       for (const [id,page] of Object.entries(tabs)) {
@@ -1314,5 +1362,327 @@ if (typeof module!=="undefined") module.exports=Rivet;
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   };
   reset();
+}
+</script><script>"use strict";
+const Relay = (() => {
+  const functions = "mov add sub xor and or shl shr swap lt eq rol ror fold reverse not".split(" ");
+  function assemble(source) {
+    const labels=new Map(), rows=[], words=[];
+    source.toLowerCase().split("\n").forEach((raw,i)=>{
+      let line=raw.split("#")[0].trim();
+      if(line.includes(":")){
+        const label=line.slice(0,line.indexOf(":"));
+        if(!/^[a-z_][a-z0-9_]*$/.test(label)||labels.has(label))
+          throw Error("Line "+(i+1)+" · invalid or duplicate label");
+        labels.set(label,rows.length);
+        line=line.slice(label.length+1).trim();
+      }
+      if(line) rows.push({line,n:i+1});
+    });
+    if(!rows.length||rows.length>64) throw Error("Expected 1–64 instructions");
+    for(const {line,n} of rows){
+      const [op,...args]=line.split(/\s+/), [a,b,c]=args;
+      const fail=msg=>{throw Error("Line "+n+" · "+msg)};
+      const check=k=>{if(args.length!==k) fail("Expected "+k+" operands")};
+      const index=(s,options)=>{const j=options.split(" ").indexOf(s);if(j<0) fail("Invalid operand "+s);return j};
+      const r=s=>index(s,"r0 r1 r2 r3 r4 r5 r6 r7");
+      const d=()=>r(a)<<9;
+      const target=s=>{const i=labels.get(s);if(i===undefined||i>=64)fail("Unknown label "+s);return i};
+      const num=(s,max,min=0)=>{
+        if(!/^(?:0|[1-9][0-9]*|0x[0-9a-f]+|0b[01]+|0o[0-7]+)$/.test(s)||+s>max||+s<min)
+          fail("Expected "+min+"–"+max);
+        return +s;
+      };
+      let w;
+      switch(op){
+        case "halt":check(0);w=0;break;
+        case "delay":check(1);w=num(a,4097,3)-2;break;
+        case "li":case "addi":case "xori":case "andi":
+          check(2);w=(1+index(op,"li addi xori andi"))<<12|d()|num(b,255);break;
+        case "read":check(2);w=0x6000|d()|index(b,"probe pins flags ticklo tickhi pads");break;
+        case "out":check(2);w=0x7000|d()|num(b,15);break;
+        case "set":check(2);w=0x7100|num(a,15)<<4|num(b,15);break;
+        case "jump":check(1);w=0x8100|target(a);break;
+        case "jz":case "jnz":case "djnz":
+          check(2);w=(8+index(op,"jz jnz djnz"))<<12|d()|target(b);break;
+        case "bit":check(3);w=0xb000|d()|num(b,7)<<6|target(c);break;
+        case "recv":case "send":
+          check(2);w=(op==="recv"?0xc000:0xd000)|d()|index(b,"a b")<<8;break;
+        case "wait":check(2);w=0xe000|num(a,4)<<9|num(b,1)<<8;break;
+        case "msb":case "lsb":
+          check(2);w=0xf000|d()|(op==="lsb"?256:0)|num(b,4);break;
+        default:{
+          const f=functions.indexOf(op);
+          if(f===-1)fail("Unknown instruction "+op);
+          const unary=[6,7,8,11,12,14,15].includes(f);
+          check(unary?1:2);
+          w=0x5000|d()|(unary?0:r(b)<<5)|f;
+        }
+      }
+      words.push(w);
+    }
+    while(words.length<64)words.push(0);
+    return {words,rows,bytes:Uint8Array.from(words.flatMap(w=>[w>>8,w&255]))};
+  }
+
+  class Core {
+    constructor(){
+      this.registers=new Uint8Array(8);
+      this.pc=this.pads=this.ir=this.delay=this.time=0;
+      this.execute=this.halted=false;
+    }
+    request(){
+      if(this.execute && (this.ir>>13)===6)
+        return {lane:this.ir>>8&1,send:(this.ir>>12)===13,value:this.registers[this.ir>>9&7]};
+    }
+    step(word,probe,pins,flags,response,host=false,reset=false){
+      if(reset)return Object.assign(this,new Core());
+      if(this.halted)return;
+      const t=this.time;
+      this.time=t+1&65535;
+      if(this.delay){this.delay--;return}
+      if(!this.execute){this.ir=word;this.execute=true;return}
+      const i=this.ir, op=i>>12, d=i>>9&7, k=i&255, dest=i&63;
+      const regs=this.registers, x=regs[d], y=regs[k>>5&7];
+      if(this.request() && (host||response&32768))return;
+      if(op===14 && (probe>>d&1)!==(i>>8&1))return;
+      this.execute=false;
+      this.pc=this.pc+1&63;
+      switch(op){
+        case 0:
+          this.delay=i;
+          if(!i){this.halted=true;this.pads=0}
+          break;
+        case 1:regs[d]=k;break;
+        case 2:regs[d]+=k;break;
+        case 3:regs[d]^=k;break;
+        case 4:regs[d]&=k;break;
+        case 5:{
+          let rev=0;
+          for(let j=0;j<8;j++)rev=rev<<1|(x>>j&1);
+          regs[d]=[y,x+y,x-y,x^y,x&y,x|y,x<<1,x>>1,x<<4|x>>4,
+            +(x<y),+(x===y),x<<1|x>>7,x>>1|x<<7,x<<1^(x&128?y:0),rev,~x][k&15];
+          break;
+        }
+        case 6:regs[d]=[probe,pins,flags,t,t>>8,this.pads,0,0][k&7];break;
+        case 7:this.pads=(this.pads&~k)|((i&256?k>>4:x)&k&15);break;
+        case 8:if(!x||i&256)this.pc=dest;break;
+        case 9:if(x)this.pc=dest;break;
+        case 10:regs[d]--;if(regs[d])this.pc=dest;break;
+        case 11:if(x>>(i>>6&7)&1)this.pc=dest;break;
+        case 12:regs[d]=response;break;
+        case 15:{
+          const bit=probe>>(i&7)&1;
+          regs[d]=i&256?bit<<7|x>>1:x<<1|bit;
+          break;
+        }
+      }
+    }
+  }
+  return {assemble,Core};
+})();
+if(typeof module!=="undefined") module.exports=Relay;
+</script><script>const routers = {
+  "adc": "# MCP3008 single-ended CH0 at 4 MHz. Q0 clock, Q1 DIN, Q2 CS_n.\n# Start, single-ended flag, three address bits. Skip one turnaround\n# and a null bit then collect ten data bits on P0.\nset 4 7\ndelay 20\nset 2 7\nset 3 7\nset 2 7\nset 3 7\nset 0 7\nli r3 5\nheader: set 1 7\n        set 0 7\n        djnz r3 header\nli r3 2\nhi: set 1 7\n    msb r0 0\n    set 0 7\n    djnz r3 hi\nli r3 8\nlo: set 1 7\n    msb r1 0\n    set 0 7\n    djnz r3 lo\nset 4 7\nsend r0 b\nsend r1 b\nidle: jump idle\n",
+  "ant": "# ANT serial framing. 0xA4, count, ID, data, XOR including sync.\nsync: recv r0 a\n      xori r0 164\n      jnz r0 sync\n      recv r1 a\n      recv r2 a\n      li r3 164\n      xor r3 r1\n      xor r3 r2\n      jz r1 check\nmore: recv r0 a\n      xor r3 r0\n      djnz r1 more\ncheck: recv r0 a\n      xor r0 r3\n      jnz r0 sync\n      send r2 b\n      jump sync\n",
+  "bridge": "# A gives X, Y, X xor Y.\n# Send valid sums to B.\nrecord: recv r0 a\n        recv r1 a\n        recv r2 a\n        xor r2 r0\n        xor r2 r1\n        jnz r2 reject\n        add r0 r1\n        send r0 b\n        addi r3 1\n        out r3 15\n        jump record\nreject: addi r4 1\n        jump record\n",
+  "cobs": "# Consistent Overhead Byte Stuffing stream decoder. Q counts delimiters.\nstart: recv r0 a\n       jz r0 start\nblock: mov r1 r0\n       addi r0 255\n       jz r0 link\ndata:  recv r2 a\n       jz r2 start\n       send r2 b\n       djnz r0 data\nlink:  recv r0 a\n       jz r0 done\n       xori r1 255\n       jz r1 block\n       li r2 0\n       send r2 b\n       jump block\ndone:  addi r3 1\n       out r3 15\n       jump start\n",
+  "crsf": "# Crossfire RC serial frames to address C8. The length includes CRC.\n# CRC-8/DVB-S2 covers the type and payload. Publish only verified types.\nsync: recv r0 a\n      xori r0 0xc8\n      jnz r0 sync\n      recv r1 a\n      mov r0 r1\n      li r2 2\n      lt r0 r2\n      jnz r0 sync\n      li r0 62\n      lt r0 r1\n      jnz r0 sync\n      li r3 0xd5\n      li r4 0\n      recv r5 a\n      mov r0 r5\nbyte: xor r4 r0\n      li r6 8\nstep: fold r4 r3\n      djnz r6 step\n      recv r0 a\n      addi r1 255\n      mov r7 r1\n      xori r7 1\n      jnz r7 byte\n      xor r4 r0\n      jnz r4 sync\n      send r5 b\n      jump sync\n",
+  "dht22": "# Monitor an externally started exchange on P0 at 4 MHz.\n# Sample 48 us after each data rise. The 0 symbol is already low.\nsync: wait 0 1\n      wait 0 0\n      wait 0 1\n      wait 0 0\n      wait 0 1\n      wait 0 0\n      li r6 5\n      li r7 0\noctet: li r5 8\nbitin: wait 0 1\n       delay 190\n       msb r0 0\n       wait 0 0\n       djnz r5 bitin\n       mov r1 r6\n       xori r1 5\n       jnz r1 second\n       mov r2 r0\nsecond: mov r1 r6\n       xori r1 4\n       jnz r1 third\n       mov r3 r0\nthird: mov r1 r6\n       xori r1 3\n       jnz r1 fourth\n       mov r4 r0\nfourth: mov r1 r6\n       xori r1 2\n       jnz r1 last\n       mov r1 r0\n       add r7 r0\n       li r5 8\ntail:  wait 0 1\n       delay 190\n       msb r0 0\n       wait 0 0\n       djnz r5 tail\n       xor r7 r0\n       jnz r7 sync\n       send r2 b\n       send r3 b\n       send r4 b\n       send r1 b\n       jump sync\nlast:  add r7 r0\n       djnz r6 octet\n       jump sync\n",
+  "ds18b20": "# Validate a nine-byte scratchpad using the reflected Dallas polynomial.\n# The external bus transaction is separate. Return raw temperature.\nstart: li r0 0\n       li r1 9\nbyte:  recv r2 a\n       mov r3 r1\n       xori r3 9\n       jnz r3 second\n       mov r5 r2\nsecond: mov r3 r1\n       xori r3 8\n       jnz r3 crc\n       mov r6 r2\ncrc:   xor r0 r2\n       li r4 8\nstep:  mov r3 r0\n       shr r0\n       bit r3 0 apply\n       jump done\napply: xori r0 140\ndone:  djnz r4 step\n       djnz r1 byte\n       jnz r0 start\n       send r5 b\n       send r6 b\n       jump start\n",
+  "duplex": "# Bidirectional lane bridge. Check A then B in every round.\n# A blocked TX pauses both directions.\ntop: read r0 flags\n     andi r0 4\n     jz r0 second\n     recv r1 a\n     send r1 b\n     addi r3 1\nsecond: read r0 flags\n     andi r0 8\n     jz r0 top\n     recv r2 b\n     send r2 a\n     addi r4 1\n     jump top\n",
+  "hdlc": "# Asynchronous PPP frame check. RFC 1662 flag, escape and FCS-16.\n# No ACCM filtering. Return the first two bytes only after a good FCS.\nsync: recv r0 a\n      xori r0 126\n      jnz r0 sync\nreset: li r1 255\n      li r2 255\n      li r5 0\nnext: recv r0 a\n      mov r3 r0\n      xori r3 126\n      jz r3 finish\n      xori r3 3\n      jnz r3 store\n      recv r0 a\n      mov r3 r0\n      xori r3 126\n      jz r3 reset\n      xori r0 32\nstore: jnz r5 second\n      mov r6 r0\nsecond: mov r3 r5\n      xori r3 1\n      jnz r3 crc\n      mov r7 r0\ncrc:  addi r5 1\n      jz r5 sync\n      xor r1 r0\n      li r4 8\nloop: mov r3 r1\n      shr r1\n      bit r2 0 carry\n      jump shift\ncarry: xori r1 128\nshift: shr r2\n      bit r3 0 tap\n      jump more\ntap:  xori r1 8\n      xori r2 132\nmore: djnz r4 loop\n      jump next\nfinish: li r0 4\n      lt r5 r0\n      jnz r5 reset\n      xori r1 0xb8\n      xori r2 0xf0\n      or r1 r2\n      jnz r1 reset\n      send r6 b\n      send r7 b\n      jump reset\n",
+  "hx711": "# HX711 ready low on P0. Q0 is PD_SCK. At 4 MHz with two clocks\n# per instruction, high is one microsecond. 25 pulses select A, gain 128.\nstart: wait 0 0\n       li r3 8\nhi:    set 1 1\n       msb r0 0\n       set 0 1\n       djnz r3 hi\n       li r3 8\nmid:   set 1 1\n       msb r1 0\n       set 0 1\n       djnz r3 mid\n       li r3 8\nlo:    set 1 1\n       msb r2 0\n       set 0 1\n       djnz r3 lo\n       set 1 1\n       delay 3\n       set 0 1\n       send r0 b\n       send r1 b\n       send r2 b\n       wait 0 1\n       jump start\n",
+  "i2s": "# Stereo I2S, 16-bit slots. P0 BCLK, P1 WS, P2 SD.\n# The WS transition precedes the new MSB by one clock.\nsync: wait 1 1\n      wait 1 0\n      wait 0 1\n      wait 0 0\n      li r4 8\nleft: wait 0 1\n      msb r0 2\n      wait 0 0\n      djnz r4 left\n      li r4 8\nlo:   wait 0 1\n      msb r1 2\n      wait 0 0\n      djnz r4 lo\n      read r5 probe\n      andi r5 2\n      jz r5 sync\n      li r4 8\nright: wait 0 1\n      msb r2 2\n      wait 0 0\n      djnz r4 right\n      li r4 8\nlow:  wait 0 1\n      msb r3 2\n      wait 0 0\n      djnz r4 low\n      read r5 probe\n      andi r5 2\n      jnz r5 sync\n      send r0 b\n      send r1 b\n      send r2 b\n      send r3 b\n      jump sync\n",
+  "jtag_id": "# Q0 TCK, Q1 TMS, Q2 TDI=0. P0 TDO.\n# Five reset clocks then Idle, Select-DR, Capture-DR and Shift-DR.\nset 2 7\nli r4 5\nreset: set 3 7\n       set 2 7\n       djnz r4 reset\nset 0 7\nset 1 7\nset 2 7\nset 3 7\nset 0 7\nset 1 7\nset 0 7\nset 1 7\nset 0 7\nli r4 8\na: lsb r0 0\n   set 1 7\n   set 0 7\n   djnz r4 a\nli r4 8\nb: lsb r1 0\n   set 1 7\n   set 0 7\n   djnz r4 b\nli r4 8\nc: lsb r2 0\n   set 1 7\n   set 0 7\n   djnz r4 c\nli r4 7\nd: lsb r3 0\n   set 1 7\n   set 0 7\n   djnz r4 d\nset 2 7\nlsb r3 0\nset 3 7\nset 2 7\nset 3 7\nset 0 7\nset 1 7\nset 0 7\nsend r0 b\nsend r1 b\nsend r2 b\nsend r3 b\nhalt\n",
+  "lin": "# LIN 2.x enhanced checksum for aligned PID plus two data bytes.\n# Diagnostic IDs 60 and 61 require the classic checksum instead.\nstart: recv r0 a\n       recv r1 a\n       recv r2 a\n       recv r3 a\n       mov r4 r0\n       andi r4 63\n       li r5 60\n       lt r4 r5\n       jz r4 start\n       mov r4 r0\n       andi r4 0x57\n       mov r5 r0\n       andi r5 0xba\n       li r6 8\nparity: bit r4 0 flip\n       jump p1\nflip:  xori r7 1\np1:    bit r5 0 flip1\n       jump next\nflip1: xori r7 2\nnext:  shr r4\n       shr r5\n       djnz r6 parity\n       mov r4 r7\n       li r7 0\n       xori r4 2\n       jnz r4 start\n       mov r4 r0\n       add r4 r1\n       mov r5 r4\n       lt r5 r1\n       add r4 r5\n       add r4 r2\n       mov r5 r4\n       lt r5 r2\n       add r4 r5\n       not r4\n       xor r4 r3\n       jnz r4 start\n       send r1 b\n       send r2 b\n       jump start\n",
+  "midi": "# Channel 1 Note On/Off, running status and interleaved realtime bytes.\n# Route note and velocity. Note Off becomes velocity zero.\nnext: recv r0 a\n      bit r0 7 status\n      jz r1 next\n      jnz r2 velocity\n      mov r3 r0\n      li r2 1\n      jump next\nvelocity: li r2 0\n      send r3 b\n      bit r1 4 emit\n      li r0 0\nemit: send r0 b\n      jump next\nstatus: mov r4 r0\n      andi r4 248\n      xori r4 248\n      jz r4 next\n      li r1 0\n      li r2 0\n      mov r4 r0\n      andi r4 239\n      xori r4 128\n      jnz r4 next\n      mov r1 r0\n      jump next\n",
+  "modbus_rtu": "# Monitor aligned eight-byte FC03 requests. Accept unit 1, quantity 1.\n# Return the starting register address on B only for a zero CRC residue.\nstart: li r0 255\n       li r1 255\n       li r2 8\nbyte:  recv r3 a\n       mov r4 r2\n       xori r4 8\n       jnz r4 function\n       mov r7 r3\n       xori r7 1\nfunction: mov r4 r2\n       xori r4 7\n       jnz r4 high\n       mov r4 r3\n       xori r4 3\n       or r7 r4\nhigh:  mov r4 r2\n       xori r4 6\n       jnz r4 low\n       mov r5 r3\nlow:   mov r4 r2\n       xori r4 5\n       jnz r4 qty\n       mov r6 r3\nqty:   mov r4 r2\n       xori r4 4\n       jnz r4 qtylow\n       or r7 r3\nqtylow: mov r4 r2\n       xori r4 3\n       jnz r4 update\n       mov r4 r3\n       xori r4 1\n       or r7 r4\nupdate: xor r0 r3\n       li r4 8\nbitloop: mov r3 r0\n       shr r0\n       bit r1 0 carry\n       jump shift\ncarry: xori r0 128\nshift: shr r1\n       bit r3 0 tap\n       jump next\ntap:   xori r0 1\n       xori r1 160\nnext:  djnz r4 bitloop\n       djnz r2 byte\n       or r7 r0\n       or r7 r1\n       jnz r7 start\n       send r5 b\n       send r6 b\n       jump start\n",
+  "msp": "# MultiWii Serial Protocol v1 request monitor. Size, command and\n# payload contribute to the XOR. An empty payload is legal.\nsync: recv r0 a\n      xori r0 36\n      jnz r0 sync\n      recv r0 a\n      xori r0 77\n      jnz r0 sync\n      recv r0 a\n      xori r0 60\n      jnz r0 sync\n      recv r1 a\n      recv r2 a\n      mov r3 r1\n      xor r3 r2\n      jz r1 check\ndata: recv r0 a\n      xor r3 r0\n      djnz r1 data\ncheck: recv r0 a\n      xor r0 r3\n      jnz r0 sync\n      send r2 b\n      jump sync\n",
+  "nmea": "# NMEA 0183 sentence validator. Return the computed XOR only for\n# uppercase ASCII *HH and CR LF. Restart on a fresh dollar in the body.\nseek: recv r0 a\n      xori r0 36\n      jnz r0 seek\nstart: li r1 0\n       li r2 76\nbody: recv r0 a\n      mov r3 r0\n      xori r3 36\n      jz r3 start\n      xori r3 14\n      jz r3 check\n      xor r1 r0\n      djnz r2 body\n      jump seek\ncheck: mov r4 r1\n      swap r4\n      li r5 2\nhex:  andi r4 15\n      li r6 9\n      lt r6 r4\n      jz r6 digit\n      addi r4 7\ndigit: addi r4 48\n      recv r0 a\n      xor r0 r4\n      jnz r0 seek\n      mov r4 r1\n      djnz r5 hex\n      recv r0 a\n      xori r0 13\n      jnz r0 seek\n      recv r0 a\n      xori r0 10\n      jnz r0 seek\n      send r1 b\n      jump seek\n",
+  "pms5003": "# Plantower 32-byte measurement. Publish atmospheric PM2.5 high/low.\nstart: recv r0 a\n       xori r0 66\n       jnz r0 start\n       recv r0 a\n       xori r0 77\n       jnz r0 start\n       recv r0 a\n       jnz r0 start\n       recv r0 a\n       xori r0 28\n       jnz r0 start\n       li r1 171\n       li r2 0\n       li r3 26\ndata:  recv r0 a\n       mov r4 r3\n       xori r4 18\n       jnz r4 low\n       mov r5 r0\nlow:   mov r4 r3\n       xori r4 17\n       jnz r4 sum\n       mov r6 r0\nsum:   add r1 r0\n       mov r4 r1\n       lt r4 r0\n       add r2 r4\n       djnz r3 data\n       recv r3 a\n       recv r4 a\n       xor r3 r2\n       xor r4 r1\n       or r3 r4\n       jnz r3 start\n       send r5 b\n       send r6 b\n       jump start\n",
+  "ps2": "# Device to host. P0 clock, P1 data. Check start, odd parity and stop.\nsync: wait 0 1\n      wait 0 0\n      read r0 probe\n      bit r0 1 sync\n      li r1 8\n      li r2 0\ndata: wait 0 1\n      wait 0 0\n      lsb r3 1\n      mov r4 r3\n      andi r4 128\n      xor r2 r4\n      djnz r1 data\n      wait 0 1\n      wait 0 0\n      lsb r5 1\n      andi r5 128\n      xor r2 r5\n      wait 0 1\n      wait 0 0\n      read r0 probe\n      andi r0 2\n      jz r0 sync\n      jz r2 sync\n      send r3 b\n      jump sync\n",
+  "sbus": "# Standard 25-byte SBUS from a byte peer. Channel 1 low eight bits\n# and upper three bits, suppressed on frame-lost or failsafe.\nsync: recv r0 a\n      xori r0 15\n      jnz r0 sync\n      recv r1 a\n      recv r2 a\n      andi r2 7\n      li r3 20\nskip: recv r0 a\n      djnz r3 skip\n      recv r4 a\n      andi r4 12\n      recv r0 a\n      or r0 r4\n      jnz r0 sync\n      send r1 b\n      send r2 b\n      jump sync\n",
+  "slip": "# Decode RFC 1055 into B, count complete nonempty packets on Q.\n# Streams immediately. Malformed escape discards the remaining tail.\nnext: recv r0 a\n      mov r1 r0\n      xori r1 192\n      jz r1 finish\n      xori r1 27\n      jnz r1 emit\n      recv r0 a\n      xori r0 220\n      jz r0 endbyte\n      xori r0 1\n      jnz r0 drop\n      li r0 219\n      jump emit\nendbyte: li r0 192\nemit: send r0 b\n      li r2 1\n      jump next\nfinish: jz r2 next\n      addi r3 1\n      out r3 15\n      li r2 0\n      jump next\ndrop: recv r0 a\n      xori r0 192\n      jnz r0 drop\n      li r2 0\n      jump next\n",
+  "ssi": "# Absolute encoder, 16 binary bits. Q0 clock starts high, P0 data.\nset 1 1\ndelay 200\nset 0 1\nli r2 8\nhi: set 1 1\n    delay 16\n    msb r0 0\n    set 0 1\n    delay 16\n    djnz r2 hi\nli r2 8\nlo: set 1 1\n    delay 16\n    msb r1 0\n    set 0 1\n    delay 16\n    djnz r2 lo\nset 1 1\nsend r0 b\nsend r1 b\nhold: jump hold\n",
+  "swd_read": "# Passive sample of SWD read data phase. The peer holds P2 high at\n# before the first rising SWCLK (P0) after ACK, P1 carries SWDIO.\nsync: wait 2 0\n      wait 2 1\n      li r4 8\nb0:   wait 0 1\n      lsb r0 1\n      wait 0 0\n      djnz r4 b0\n      li r4 8\nb1:   wait 0 1\n      lsb r1 1\n      wait 0 0\n      djnz r4 b1\n      li r4 8\nb2:   wait 0 1\n      lsb r2 1\n      wait 0 0\n      djnz r4 b2\n      li r4 8\nb3:   wait 0 1\n      lsb r3 1\n      wait 0 0\n      djnz r4 b3\n      wait 0 1\n      read r5 probe\n      andi r5 2\n      shr r5\n      mov r6 r0\n      xor r6 r1\n      xor r6 r2\n      xor r6 r3\n      li r4 8\nparity: bit r6 0 flip\n      jump next\nflip: xori r5 1\nnext: shr r6\n      djnz r4 parity\n      jnz r5 sync\n      send r0 b\n      send r1 b\n      send r2 b\n      send r3 b\n      jump sync\n",
+  "tfmini": "# TFmini Plus standard 9-byte measurement. Distance is little endian.\nsync: recv r0 a\n      xori r0 0x59\n      jnz r0 sync\n      recv r0 a\n      xori r0 0x59\n      jnz r0 sync\n      li r3 0xb2\n      recv r1 a\n      recv r2 a\n      add r3 r1\n      add r3 r2\n      li r4 4\nrest: recv r0 a\n      add r3 r0\n      djnz r4 rest\n      recv r0 a\n      xor r0 r3\n      jnz r0 sync\n      send r1 b\n      send r2 b\n      jump sync\n",
+  "ubx": "# u-blox UBX. Check class through payload with CK_A and CK_B.\n# Emit class and message ID for valid packets up to 255 payload bytes.\nsync: recv r0 a\n      xori r0 0xb5\n      jnz r0 sync\n      recv r0 a\n      xori r0 0x62\n      jnz r0 sync\n      recv r1 a\n      recv r2 a\n      recv r3 a\n      recv r0 a\n      jnz r0 sync\n      mov r4 r1\n      mov r5 r1\n      add r4 r2\n      add r5 r4\n      add r4 r3\n      add r5 r4\n      add r5 r4\n      jz r3 check\nbody: recv r0 a\n      add r4 r0\n      add r5 r4\n      djnz r3 body\ncheck: recv r6 a\n      recv r7 a\n      xor r6 r4\n      xor r7 r5\n      or r6 r7\n      jnz r6 sync\n      send r1 b\n      send r2 b\n      jump sync\n",
+  "xbee": "# XBee unescaped API frame. Restrict length to 1..255 and report type.\nsync: recv r0 a\n      xori r0 126\n      jnz r0 sync\n      recv r0 a\n      jnz r0 sync\n      recv r1 a\n      jz r1 sync\n      recv r2 a\n      mov r3 r2\ntail: recv r0 a\n      add r3 r0\n      djnz r1 tail\n      addi r3 1\n      jnz r3 sync\n      send r2 b\n      jump sync\n",
+  "dshot300": "# 16 bits at 24000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nli r7 16\nsymbol: bit r0 7 high\nset 1 15\ndelay 28\nset 0 15\ndelay 34\njump shift\nhigh:\nset 1 15\ndelay 58\nset 0 15\ndelay 6\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\ndjnz r7 symbol\nset 0 0\nset 0 15\ndelay 1200\njump frame\n",
+  "necir": "# 32 bits at 1000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nrecv r3 a\nli r7 32\nset 1 15\ndelay 4097\ndelay 4097\ndelay 804\nset 0 15\ndelay 4097\ndelay 399\nsymbol: bit r0 7 high\nset 1 15\ndelay 560\nset 0 15\ndelay 535\njump shift\nhigh:\nset 1 15\ndelay 560\nset 0 15\ndelay 1662\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\nbit r3 7 carry2\njump after2\ncarry2: addi r2 1\nafter2:\nshl r3\ndjnz r7 symbol\nset 0 0\nset 1 15\ndelay 560\nset 0 15\ndelay 4097\ndelay 4097\ndelay 1806\njump frame\n",
+  "sirc12": "# 12 bits at 1000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nli r7 12\nset 1 15\ndelay 2398\nset 0 15\ndelay 596\nsymbol: bit r0 7 high\nset 1 15\ndelay 598\nset 0 15\ndelay 584\njump shift\nhigh:\nset 1 15\ndelay 1198\nset 0 15\ndelay 586\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\ndjnz r7 symbol\nset 0 0\nset 0 15\njump frame\n",
+  "rc5": "# 14 bits at 1000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nli r7 14\nsymbol: bit r0 7 high\nset 1 15\ndelay 887\nset 0 15\ndelay 873\njump shift\nhigh:\nset 0 15\ndelay 887\nset 1 15\ndelay 875\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\ndjnz r7 symbol\nset 0 0\nset 0 15\njump frame\n",
+  "wiegand26": "# 26 bits at 1000000 Hz, first byte MSB first, pad last byte on right\nset 3 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nrecv r3 a\nli r7 26\nsymbol: bit r0 7 high\nset 2 15\ndelay 48\nset 3 15\ndelay 1922\njump shift\nhigh:\nset 1 15\ndelay 48\nset 3 15\ndelay 1924\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\nbit r3 7 carry2\njump after2\ncarry2: addi r2 1\nafter2:\nshl r3\ndjnz r7 symbol\nset 0 0\nset 3 15\njump frame\n",
+  "dali": "# 16 bits at 12000000 Hz, first byte MSB first, pad last byte on right\nset 1 15\nframe:\nrecv r0 a\nrecv r1 a\nli r7 16\nset 0 15\ndelay 4097\ndelay 901\nset 1 15\ndelay 4097\ndelay 899\nsymbol: bit r0 7 high\nset 1 15\ndelay 4097\ndelay 901\nset 0 15\ndelay 4097\ndelay 887\njump shift\nhigh:\nset 0 15\ndelay 4097\ndelay 901\nset 1 15\ndelay 4097\ndelay 889\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\ndjnz r7 symbol\nset 0 0\nset 1 15\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 418\njump frame\n",
+  "dmx_start": "# 8 bits at 10000000 Hz, first byte MSB first, pad last byte on right\nset 1 15\nframe:\nrecv r0 a\nli r7 8\nset 0 15\ndelay 998\nset 1 15\ndelay 118\nset 0 15\ndelay 36\nsymbol: bit r0 7 high\nset 0 15\ndelay 30\njump shift\nhigh:\nset 1 15\ndelay 32\nshift:\nshl r0\ndjnz r7 symbol\nset 0 0\nset 1 15\ndelay 78\nset 1 15\njump frame\n",
+  "dmx_slot": "# 8 bits at 10000000 Hz, first byte MSB first, pad last byte on right\nset 1 15\nframe:\nrecv r0 a\nli r7 8\nset 0 15\ndelay 36\nsymbol: bit r0 7 high\nset 0 15\ndelay 30\njump shift\nhigh:\nset 1 15\ndelay 32\nshift:\nshl r0\ndjnz r7 symbol\nset 0 0\nset 1 15\ndelay 78\nset 1 15\njump frame\n",
+  "ws2812_pixel": "# 24 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nli r7 24\nsymbol: bit r0 7 high\nset 1 15\ndelay 12\nset 0 15\ndelay 14\njump shift\nhigh:\nset 1 15\ndelay 26\nset 0 15\nset 0 0\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\ndjnz r7 symbol\nset 0 0\nset 0 15\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 1709\njump frame\n",
+  "sk6812_rgbw": "# 32 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nrecv r3 a\nli r7 32\nsymbol: bit r0 7 high\nset 1 15\ndelay 10\nset 0 15\ndelay 10\njump shift\nhigh:\nset 1 15\ndelay 22\nset 0 15\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\nbit r3 7 carry2\njump after2\ncarry2: addi r2 1\nafter2:\nshl r3\ndjnz r7 symbol\nset 0 0\nset 0 15\ndelay 4000\njump frame\n",
+  "apa102_word": "# 32 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nrecv r3 a\nli r7 32\nsymbol: bit r0 7 high\nset 0 15\ndelay 30\nset 2 15\ndelay 4\njump shift\nhigh:\nset 1 15\ndelay 30\nset 3 15\ndelay 6\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\nbit r3 7 carry2\njump after2\ncarry2: addi r2 1\nafter2:\nshl r3\ndjnz r7 symbol\nset 0 0\nset 0 15\njump frame\n",
+  "p9813_word": "# 32 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nrecv r3 a\nli r7 32\nsymbol: bit r0 7 high\nset 0 15\ndelay 38\nset 2 15\ndelay 12\njump shift\nhigh:\nset 1 15\ndelay 38\nset 3 15\ndelay 14\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\nbit r3 7 carry2\njump after2\ncarry2: addi r2 1\nafter2:\nshl r3\ndjnz r7 symbol\nset 0 0\nset 0 15\njump frame\n",
+  "max7219": "# 16 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 4 15\nframe:\nrecv r0 a\nrecv r1 a\nli r7 16\nset 0 15\ndelay 16\nsymbol: bit r0 7 high\nset 0 15\ndelay 18\nset 2 15\ndelay 4\njump shift\nhigh:\nset 1 15\ndelay 18\nset 3 15\ndelay 6\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\ndjnz r7 symbol\nset 0 0\nset 0 15\ndelay 18\nset 4 15\ndelay 18\nset 4 15\njump frame\n",
+  "mcp4921": "# 16 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 12 15\nframe:\nrecv r0 a\nrecv r1 a\nli r7 16\nset 8 15\ndelay 16\nsymbol: bit r0 7 high\nset 8 15\ndelay 18\nset 10 15\ndelay 4\njump shift\nhigh:\nset 9 15\ndelay 18\nset 11 15\ndelay 6\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\ndjnz r7 symbol\nset 0 0\nset 8 15\ndelay 18\nset 12 15\ndelay 18\nset 4 15\ndelay 18\nset 12 15\njump frame\n",
+  "hc595": "# 8 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nli r7 8\nsymbol: bit r0 7 high\nset 0 15\ndelay 18\nset 2 15\ndelay 10\njump shift\nhigh:\nset 1 15\ndelay 18\nset 3 15\ndelay 12\nshift:\nshl r0\ndjnz r7 symbol\nset 0 0\nset 0 15\ndelay 18\nset 4 15\ndelay 18\nset 0 15\njump frame\n",
+  "microwire_write": "# 25 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nrecv r3 a\nli r7 25\nset 4 15\ndelay 36\nsymbol: bit r0 7 high\nset 4 15\ndelay 38\nset 6 15\ndelay 12\njump shift\nhigh:\nset 5 15\ndelay 38\nset 7 15\ndelay 14\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\nbit r3 7 carry2\njump after2\ncarry2: addi r2 1\nafter2:\nshl r3\ndjnz r7 symbol\nset 0 0\nset 4 15\ndelay 38\nset 0 15\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 2157\njump frame\n",
+  "ps2_device": "# 11 bits at 1000000 Hz, first byte MSB first, pad last byte on right\nset 3 15\nframe:\nrecv r0 a\nrecv r1 a\nli r7 11\nsymbol: bit r0 7 high\nset 2 15\ndelay 33\nset 0 15\ndelay 19\njump shift\nhigh:\nset 3 15\ndelay 33\nset 1 15\ndelay 21\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\ndjnz r7 symbol\nset 0 0\nset 3 15\ndelay 53\nset 3 15\njump frame\n",
+  "onewire_write": "# 8 bits at 40000000 Hz, first byte MSB first, pad last byte on right\nset 1 15\nframe:\nrecv r0 a\nli r7 8\nsymbol: bit r0 7 high\nset 0 15\ndelay 2398\nset 1 15\ndelay 390\njump shift\nhigh:\nset 0 15\ndelay 238\nset 1 15\ndelay 2552\nshift:\nshl r0\ndjnz r7 symbol\nset 0 0\nset 1 15\njump frame\n",
+  "lin_header": "# 20 bits at 19200000 Hz, first byte MSB first, pad last byte on right\nset 1 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nli r7 20\nset 0 15\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 1707\nset 1 15\ndelay 1996\nsymbol: bit r0 7 high\nset 0 15\ndelay 978\njump shift\nhigh:\nset 1 15\ndelay 980\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\ndjnz r7 symbol\nset 0 0\nset 1 15\njump frame\n",
+  "midi_wire": "# 30 bits at 10000000 Hz, first byte MSB first, pad last byte on right\nset 1 15\nframe:\nrecv r0 a\nrecv r1 a\nrecv r2 a\nrecv r3 a\nli r7 30\nsymbol: bit r0 7 high\nset 0 15\ndelay 292\njump shift\nhigh:\nset 1 15\ndelay 294\nshift:\nshl r0\nbit r1 7 carry0\njump after0\ncarry0: addi r0 1\nafter0:\nshl r1\nbit r2 7 carry1\njump after1\ncarry1: addi r1 1\nafter1:\nshl r2\nbit r3 7 carry2\njump after2\ncarry2: addi r2 1\nafter2:\nshl r3\ndjnz r7 symbol\nset 0 0\nset 1 15\njump frame\n",
+  "rs485": "# 8 bits at 38400000 Hz, first byte MSB first, pad last byte on right\nset 1 15\nframe:\nrecv r0 a\nli r7 8\nset 3 15\ndelay 58\nset 2 15\ndelay 996\nsymbol: bit r0 7 high\nset 2 15\ndelay 990\njump shift\nhigh:\nset 3 15\ndelay 992\nshift:\nshl r0\ndjnz r7 symbol\nset 0 0\nset 3 15\ndelay 998\nset 1 15\njump frame\n",
+  "sdi12": "# 8 bits at 1200000 Hz, first byte MSB first, pad last byte on right\nset 0 15\nframe:\nrecv r0 a\nli r7 8\nset 1 15\ndelay 4097\ndelay 4097\ndelay 4097\ndelay 2707\nset 0 15\ndelay 4097\ndelay 4097\ndelay 2804\nset 1 15\ndelay 996\nsymbol: bit r0 7 high\nset 1 15\ndelay 990\njump shift\nhigh:\nset 0 15\ndelay 992\nshift:\nshl r0\ndjnz r7 symbol\nset 0 0\nset 0 15\ndelay 998\nset 0 15\njump frame\n"
+};
+</script>
+<script>"use strict";
+{
+  const el=id=>document.getElementById(id);
+  const hex=v=>v.toString(16).padStart(2,"0");
+  const stream=a=>a.map(hex).join(" ")||"—";
+  const list=el("routeList"),editor=el("routeCode");
+  const seed={bridge:"31 12 23 03 81 83 70 42 32", midi:"90 3c f8 51 3e 00 80 40 75",
+    slip:"c0 2a db dc db dd c0",cobs:"02 29 03 2a 2b 00",modbus_rtu:"01 03 00 00 00 01 84 0a",
+    dshot300:"28 28",ws2812_pixel:"fe 01 80",max7219:"09 fe"};
+  for(const key of Object.keys(routers)) list.add(new Option(key,key));
+  const names=["Q0","Q1","Q2","Q3","UART","CS_n","SCK","MOSI"];
+  let run;
+  function guard(f){
+    return ()=>{
+      try{f()}catch(error){el("routeStatus").textContent=error.message}
+    };
+  }
+  function save(name,data){
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  function build(){
+    run=null;
+    const image=Relay.assemble(editor.value);
+    const bytes=el("routeData").value.trim().split(/\s+/).filter(Boolean).map(s=>{
+      if(!/^[a-f0-9]{1,2}$/i.test(s))throw Error("Expected hex bytes");
+      return parseInt(s,16);
+    });
+    let last=-1;
+    const probe=el("routeProbe").value.trim().split(/\s+/).map(item=>{
+      const match=item.match(/^(\d+)=([0-9a-f]{1,2})$/i);
+      if(!match||+match[1]<=last||parseInt(match[2],16)>31)throw Error("Use increasing clock=level pairs, levels 00–1f");
+      last=+match[1];return [last,parseInt(match[2],16)];
+    });
+    const wire=el("routeMode").value==="wire";
+    const hz=wire?40000000:+el("routeHz").value;
+    if(!Number.isInteger(hz)||hz<1||hz>40000000)throw Error("Use 1–40,000,000 Hz");
+    el("routeHz").disabled=wire;
+    run={hz,cpu:new Relay.Core(),image,wire,bytes,probe,level:0,t:0,out:[],spi:[],bit:0,acc:0,
+      trace:[],frame:-1,zoom:false,lanes:["uart40_rx","spi0"].map(key=>new Rivet.Lane(Rivet.assemble(library[key])))};
+    el("routeStatus").textContent="Built "+image.rows.length+" / 64 words";
+    el("routeExplain").textContent=wire?"Each group of three UART bytes has 300 extra idle clocks. The example accepts a pair when its XOR equals byte three. It sends the sum and counts rejections in R4.":"A receives the input bytes. P0–P4 follow the probe schedule. B receives no external data. Pin-driven programs may wait for an edge.";
+    render();
+  }
+  function step(){
+    const s=run,c=s.cpu;
+    if(s.probe.length && s.probe[0][0]===s.t)s.level=s.probe.shift()[1];
+    const pos=s.t-40, group=Math.floor(pos/10710), offset=pos%10710;
+    const byte=s.bytes[3*group+Math.floor(offset/3470)], bit=Math.floor(offset/347)%10;
+    const rx=pos<0||offset>=10410||byte===undefined||bit===9?1:bit===0?0:byte>>(bit-1)&1;
+    const req=c.request(),[a,b]=s.lanes;
+    let response=0,flags=0;
+    if(s.wire) {
+      flags=+a.running|b.running<<1|!!a.rx.length<<2|!!b.rx.length<<3|!!a.fault<<4|!!b.fault<<5;
+      if(req){
+        const lane=s.lanes[req.lane];
+        response=req.send?(lane.tx.length<4?0x5a05:0xe005):(lane.rx[0]??0xe006);
+      }
+    } else {
+      flags=s.bytes.length?7:3;
+      if(req)response=req.send?0x5a05:(req.lane?0xe006:(s.bytes.shift()??0xe006));
+    }
+    if(req?.send && req.lane && response===0x5a05)s.out.push(req.value);
+    c.step(s.image.words[c.pc],s.level,s.wire?254|rx:255,flags,response);
+    if(s.wire){
+      const prev=b.drive;
+      s.lanes.forEach((lane,i)=>lane.step(i?15:14|rx,req?.lane===i?(req.send?5:6):undefined,req?.value));
+      if(!(b.drive&8) && b.drive&2 && !(prev&2)){
+        if(s.frame<0)s.frame=s.t;
+        s.acc=s.acc<<1|(b.drive&1);
+        if(++s.bit===8){s.spi.push(s.acc);s.acc=s.bit=0}
+      }
+    }
+    s.trace.push(c.pads|(s.wire?rx<<4|(b.drive&8)<<2|(b.drive&2)<<5|(b.drive&1)<<7:0));
+    s.t++;
+  }
+  function advance(count){
+    if(!run)build();
+    if(!Number.isInteger(count)||count<=0||run.t+count>500000)throw Error("Use 1–500,000 clocks or reset");
+    for(let i=0;i<count;i++)step();
+    render();
+  }
+  function render(){
+    const s=run,c=s.cpu, q=c.request(), lanes=s.lanes;
+    const wait=q?(q.send?"Send ":"Receive ")+(q.lane?"B":"A"):c.execute?"Execute":"Fetch";
+    el("routeRegs").textContent="PC  "+hex(c.pc)+"   "+(c.halted?"Halted":c.delay?"Delay "+c.delay:wait)+"\n"+
+      (s.image.rows[c.pc]?.line||"halt")+"\n\n"+Array.from(c.registers,(x,i)=>"R"+i+"  "+hex(x)+(i%2?"\n":"    ")).join("")+
+      "\nQ   "+c.pads.toString(2).padStart(4,"0")+(s.wire?"\n\n"+lanes.map((l,i)=>(i?"B":"A")+"   RX "+l.rx.length+"  TX "+l.tx.length+"  F"+l.fault).join("\n"):"");
+    el("routeOut").textContent=stream(s.out);
+    el("wireOut").textContent=s.wire?stream(s.spi):"Queue mode";
+    const start=s.zoom?Math.max(0,s.frame-36):0,end=s.zoom?Math.min(s.t,s.frame+226):s.t;
+    el("routeZoom").disabled=s.frame<0;
+    el("routeMetrics").textContent=s.t.toLocaleString("en")+" clocks · view "+start+"–"+end;
+    const x=i=>+(94+706*(i-start)/Math.max(1,end-start)).toFixed(2);
+    let svg="";
+    for(let n=0;n<(s.wire?8:4);n++){
+      const y=34+n*35;
+      svg+='<text x="12" y="'+(y-3)+'" fill="#cedae4" font-family="monospace" font-size="16">'+names[n]+'</text>';
+      let path="",old=-1,last=-1;
+      for(let i=start;i<end;i++){
+        const level=s.trace[i]>>n&1;
+        if(level===old)continue;
+        const pixel=x(i);
+        if(Math.floor(pixel)===last) continue;
+        last=Math.floor(pixel);old=level;
+        path+=(path?"H"+pixel+"V":"M94 ")+(y-level*18);
+      }
+      if(path)svg+='<path d="'+path+'H800" stroke="'+(n<4?"#82ebbd":"#ffc577")+'" stroke-width="2" fill="none"/>';
+    }
+    el("routeWave").innerHTML=svg;
+  }
+  function choose(){
+    editor.value=routers[list.value];
+    el("routeData").value=seed[list.value]??"a5 5a 34 12";
+    el("routeMode").value=list.value==="bridge"?"wire":"queue";
+    el("routeBudget").value=list.value==="bridge"?33000:220000;
+    const match=editor.value.match(/at (\d+) Hz/);
+    const defaults={hx711:4000000,adc:4000000,dht22:4000000};
+    el("routeHz").value=match?+match[1]:defaults[list.value]||40000000;
+    el("routeProbe").value="0=00";build();
+  }
+  function demo(){list.value="bridge";choose();advance(33000)}
+  list.onchange=guard(choose);
+  for(const field of [editor,el("routeData"),el("routeProbe"),el("routeMode"),el("routeHz")]){
+    field.oninput=()=>{
+      el("routeHz").disabled=el("routeMode").value==="wire";
+      run=null;el("routeStatus").textContent="Edited · Run rebuilds from reset"};
+  }
+  el("wireDemo").onclick=guard(demo);
+  el("routeBuild").onclick=guard(build);
+  el("routeRun").onclick=guard(()=>advance(+el("routeBudget").value));
+  el("routeStep").onclick=guard(()=>advance(1));
+  el("routeFit").onclick=guard(()=>{if(run){run.zoom=false;render()}});
+  el("routeZoom").onclick=guard(()=>{if(run){run.zoom=true;render()}});
+  el("routeSource").onclick=()=>save(list.value+".rr",editor.value);
+  el("routeImage").onclick=guard(()=>save(list.value+".relay",Relay.assemble(editor.value).bytes));
+  el("routeDump").onclick=guard(()=>{
+    if(!run?.t)throw Error("Run the program to capture a trace");
+    const ps=t=>Math.round(t*1e12/run.hz);
+    const rows=["$timescale 1ps $end","$scope module relay $end"];
+    names.forEach((name,i)=>rows.push("$var wire 1 "+i+" "+name+" $end"));
+    rows.push("$upscope $end","$enddefinitions $end");
+    run.trace.forEach((v,t)=>{
+      const change=t?v^run.trace[t-1]:255;
+      if(change)rows.push("#"+ps(t));
+      for(let n=0;n<8;n++)if(change>>n&1)rows.push(String(v>>n&1)+n);
+    });
+    rows.push("#"+ps(run.t));save("relay-clocks.vcd",rows.join("\n")+"\n");
+  });
+  demo();
 }
 </script></body></html>

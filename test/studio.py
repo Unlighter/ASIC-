@@ -53,6 +53,25 @@ def exercise(browser, width, path):
     page.click("#showTeach")
     page.click("#early")
     assert "fault 7" in page.inner_text("#verdict")
+    page.click("#showRelay")
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    assert page.inner_text("#routeOut") == page.inner_text("#wireOut") == "43 b2"
+    assert "R4  01" in page.inner_text("#routeRegs")
+    page.click("#routeZoom")
+    assert page.locator("#routeWave path").count() == 8
+    page.fill("#routeData", "01 02 03 04 05 01")
+    page.click("#routeRun")
+    assert page.inner_text("#wireOut") == "03 09"
+    page.select_option("#routeList","modbus_rtu")
+    page.click("#routeRun")
+    assert page.inner_text("#routeOut") == "00 00"
+    with page.expect_download() as save:
+        page.click("#routeImage")
+    assert len(save.value.path().read_bytes()) == 128
+    page.fill("#routeCode", "jump missing")
+    page.click("#routeBuild")
+    assert "Unknown label" in page.inner_text("#routeStatus")
+    page.click("#wireDemo")
     page.click("#showPins")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     assert "2,200" in page.inner_text("#caption")

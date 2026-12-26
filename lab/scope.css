@@ -76,3 +76,12 @@ select{width:100%;color:inherit;background:#091116;font:14px monospace;border:1p
 #delta{margin:18px 0 9px}
 @media(max-width:1050px){.atlasGrid{display:flex;flex-direction:column}.atlasGrid section{width:100%}}
 @media(max-width:570px){header{height:auto;gap:8px;padding:12px 4vw}nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}nav button{font-size:13px;padding:8px 2px}}
+.routeGrid{grid-template-columns:1.15fr 1.8fr 1fr}
+#routeWave{width:100%;display:block;background:#060e14;margin-bottom:12px}
+#routeCode{font:14px/1.5 monospace;white-space:pre;overflow:auto;resize:vertical}
+#routeRegs{font:14px/1.55 monospace;min-height:0}
+#routeStatus,#routeMetrics,.routeResult{font:14px/1.6 monospace;color:var(--amber);margin:14px 0;overflow-wrap:anywhere}
+.routeResult{max-height:100px;overflow:auto}
+#routeMetrics{color:var(--mint)}
+@media(max-width:1100px){.routeGrid{grid-template-columns:1fr 1.5fr}.routeGrid section:last-child{grid-column:1/-1}}
+@media(max-width:760px){.routeGrid{display:block}.routeGrid section{margin-bottom:12px}header{height:auto;gap:12px;padding:14px 4vw}nav{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}}
