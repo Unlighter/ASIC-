@@ -5,6 +5,10 @@ hierarchy -check -top tt_um_unlighter_rivet
 proc
 memory_map
 flatten
+# Resolve variable slices before the split. Out-of-range bits (including
+# descriptor padding) get the same zero completion in both designs.
+techmap t:$shiftx
+setundef -zero
 opt_clean
 check -assert
 design -save rtl
