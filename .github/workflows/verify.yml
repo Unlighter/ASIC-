@@ -15,7 +15,7 @@ jobs:
       - run: pip install -r test/requirements.txt
       - if: github.ref != 'refs/heads/relay'
         run: python3 tools/verify_archive.py
-      - run: make check bench sustained
+      - run: make check bench sustained bursts
       - run: |
           vvp build/lane +sample
           vvp build/router +vectors=build/demos.txt +sample

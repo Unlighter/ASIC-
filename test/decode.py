@@ -66,6 +66,11 @@ responses = [s for s in rows if re.match(r"^(?:DATA[01] \[|ACK$|STALL$|NAK$)",s)
 assert responses == Path("test/usb-replies.txt").read_text().splitlines()
 assert sum(s.startswith("PID:") for s in rows) == len(responses) == 40
 report["hid"]["packets"] = responses
+burst = Path("build/usb-fs.raw").read_bytes()
+fs = decode("usb-fs",bytes(v&3 if v&4 else 2 for v in burst),36000000,
+            "usb_signalling:dp=1:dm=0:signalling=full-speed,usb_packet")
+assert "DATA0 [ FF ]" in fs and "CRC16: 0xFF00" in fs
+report["usb-fs"]["packets"] = ["DATA0 [ FF ]"]
 
 serial("threshold", Path("build/sustained.raw").read_bytes(),40000000,spi+":cs=3",
        " ".join(f"{x:02X}" for x in range(192,212)))

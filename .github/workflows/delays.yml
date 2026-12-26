@@ -2,7 +2,7 @@ name: Timed replay
 on:
   workflow_dispatch:
   push:
-    branches: [relay]
+    branches: [link]
     paths: ['evidence/layout-run', 'timing/**', '.github/workflows/delays.yml']
 permissions:
   contents: read

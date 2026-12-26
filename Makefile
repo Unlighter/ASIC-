@@ -155,7 +155,7 @@ equivalence:
 	tail -12 build/nofsm.log
 
 .PHONY: decode
-decode: sustained captures
+decode: sustained bursts captures
 	vvp build/lane +sample
 	vvp build/router +vectors=build/demos.txt +sample
 	python3 test/decode.py
@@ -164,3 +164,9 @@ decode: sustained captures
 sustained: vectors protocols
 	$(MAKE) -C test COCOTB_TEST_MODULES=sustained SIM_BUILD=sim_build/stream COCOTB_RESULTS_FILE=$(CURDIR)/build/stream.xml
 	python3 -m cocotb_tools.check_results build/stream.xml
+
+.PHONY: bursts
+bursts:
+	mkdir -p build
+	$(MAKE) -C test COCOTB_TEST_MODULES=bursts SIM_BUILD=sim_build/bursts COCOTB_RESULTS_FILE=$(CURDIR)/build/bursts.xml
+	python3 -m cocotb_tools.check_results build/bursts.xml
