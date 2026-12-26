@@ -82,6 +82,8 @@ bench: protocols
 	cmp build/examples.js lab/examples.js
 	cmp build/routers.js lab/routers.js
 	cmp build/cases.js lab/cases.js
+	cmp build/rules.js lab/rules.js
+	python3 test/compiler.py
 	node test/router.js
 	google-chrome --headless --disable-gpu --dump-dom "file://$(CURDIR)/build/Rivet.html" >build/rendered.html
 	grep -q "Reply at t=9" build/rendered.html

@@ -8,6 +8,28 @@
   for(const key of Object.keys(routers)) list.add(new Option(key,key));
   const names=["Q0","Q1","Q2","Q3","UART","CS_n","SCK","MOSI"];
   let run;
+  const stops=new Set();
+  const structured=()=>Object.hasOwn(rules,list.value);
+  function compile(){
+    const {source,origin}=structured()?compileRelay(editor.value):{source:editor.value};
+    const image=Relay.assemble(source);
+    return {...image,source,origin:origin||image.rows.map(row=>row.n)};
+  }
+  function listing(){
+    el("routeListing").replaceChildren();
+    run.image.rows.forEach((row,pc)=>{
+      const entry=document.createElement("button");
+      entry.textContent=hex(pc)+"  "+run.image.words[pc].toString(16).padStart(4,"0")+"  "+row.line;
+      entry.title="Line "+run.image.origin[pc];
+      entry.setAttribute("aria-pressed",stops.has(pc));
+      entry.onclick=()=>{
+        if(stops.has(pc)) stops.delete(pc); else stops.add(pc);
+        entry.setAttribute("aria-pressed",stops.has(pc));
+      };
+      el("routeListing").append(entry);
+    });
+  }
+  el("routeClear").onclick=()=>{stops.clear();if(run){listing();render()}};
   function guard(f){
     return ()=>{
       try{f()}catch(error){el("routeStatus").textContent=error.message}
@@ -30,7 +52,7 @@
         rows.push(packet(base+1),...words.map(w=>packet(base+2,w)),packet(base+3,od));
       });
     }
-    const {words}=Relay.assemble(editor.value);
+    const {words}=compile();
     rows.push(packet(32),...words.map(w=>packet(33,w)),packet(48,3),packet(0));
     save(list.value+".hex",rows.join("\n")+"\n");
   }
@@ -42,7 +64,7 @@
   function build(){
     hint();
     run=null;
-    const image=Relay.assemble(editor.value);
+    const image=compile();
     const parseBytes=id=>el(id).value.trim().split(/\s+/).filter(Boolean).map(s=>{
       if(!/^[a-f0-9]{1,2}$/i.test(s))throw Error("Expected hex bytes");
       return parseInt(s,16);
@@ -62,6 +84,7 @@
     el("routeExtra").hidden=wire;
     run={hz,cpu:new Relay.Core(),image,wire,bytes,other,toA:[],probe,level:0,t:0,out:[],spi:[],bit:0,acc:0,
       trace:[],frame:-1,zoom:false,lanes:laneKeys().map(key=>new Rivet.Lane(Rivet.assemble(library[key])))};
+    listing();
     el("routeStatus").textContent="Built "+image.rows.length+" / 64 words";
     el("routeExplain").textContent=wire?"Each group of three UART bytes has 300 extra idle clocks. Full-duplex SPI stops after four unread results. Select write-only SPI for a continuous stream.":"P0–P4 follow the recorded probe schedule. Inputs replay as entered, even if an edit changes the output timing. Build to reset.";
     render();
@@ -101,11 +124,25 @@
   function advance(count){
     if(!run)build();
     if(!Number.isInteger(count)||count<=0||run.t+count>500000)throw Error("Use 1–500,000 clocks or reset");
-    for(let i=0;i<count;i++)step();
+    if(run.stopped) el("routeStatus").textContent="Resumed";
+    const resume=run.stopped;
+    run.stopped=false;
+    for(let i=0;i<count;i++){
+      const cpu=run.cpu;
+      if(count>1 && (i||!resume) && !cpu.execute && !cpu.delay && !cpu.halted && stops.has(cpu.pc)){
+        run.stopped=true;
+        el("routeStatus").textContent="Stopped before PC "+hex(cpu.pc)+" · clock "+run.t;
+        break;
+      }
+      step();
+    }
     render();
   }
   function render(){
     const s=run,c=s.cpu, q=c.request(), lanes=s.lanes;
+    const line=s.image.origin[c.pc];
+    el("routeLine").textContent=line?"Line "+line+" · "+editor.value.split("\n")[line-1].trim():"Padding";
+    Array.from(el("routeListing").children).forEach((entry,i)=>entry.classList.toggle("current",i===c.pc));
     const wait=q?(q.send?"Send ":"Receive ")+(q.lane?"B":"A"):c.execute?"Execute":"Fetch";
     el("routeRegs").textContent="PC  "+hex(c.pc)+"   "+(c.halted?"Halted":c.delay?"Delay "+c.delay:wait)+"\n"+
       (s.image.rows[c.pc]?.line||"halt")+"\n\n"+Array.from(c.registers,(x,i)=>"R"+i+"  "+hex(x)+(i%2?"\n":"    ")).join("")+
@@ -137,7 +174,10 @@
     el("routeWave").innerHTML=svg;
   }
   function choose(){
-    editor.value=routers[list.value];
+    stops.clear();
+    editor.value=structured()?rules[list.value]:routers[list.value];
+    el("routeLabel").textContent=structured()?"Structured bytes · .rpy":"Relay assembly";
+    el("routeSource").textContent=structured()?"Save .rpy":"Save .rr";
     const sample=routeCases[list.value];
     el("routeData").value=list.value==="bridge"?seed:sample.input[0].map(hex).join(" ");
     el("routeB").value=sample.input[1].map(hex).join(" ");
@@ -154,6 +194,9 @@
   for(const field of [editor,el("routeData"),el("routeB"),el("routeProbe"),el("routeMode"),el("routeHz")]){
     field.oninput=()=>{
       hint();
+      if(field===editor) stops.clear();
+      el("routeLine").textContent="";
+      el("routeListing").replaceChildren();
       el("routeExtra").hidden=el("routeHz").disabled=el("routeMode").value!=="queue";
       run=null;el("routeStatus").textContent="Edited · Run rebuilds from reset"};
   }
@@ -163,8 +206,9 @@
   el("routeStep").onclick=guard(()=>advance(1));
   el("routeFit").onclick=guard(()=>{if(run){run.zoom=false;render()}});
   el("routeZoom").onclick=guard(()=>{if(run){run.zoom=true;render()}});
-  el("routeSource").onclick=()=>save(list.value+".rr",editor.value);
-  el("routeImage").onclick=guard(()=>save(list.value+".relay",Relay.assemble(editor.value).bytes));
+  el("routeSource").onclick=()=>save(list.value+(structured()?".rpy":".rr"),editor.value);
+  el("routeAsm").onclick=guard(()=>save(list.value+".rr",compile().source));
+  el("routeImage").onclick=guard(()=>save(list.value+".relay",compile().bytes));
   el("routeDump").onclick=guard(()=>{
     if(!run?.t)throw Error("Run the program to capture a trace");
     const ps=t=>Math.round(t*1e12/run.hz);

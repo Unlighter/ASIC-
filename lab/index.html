@@ -189,7 +189,7 @@
 <section>
   <h2>Program · 64 words</h2>
   <select id="routeList" aria-label="Relay program"></select>
-  <label for="routeCode">Relay assembly</label>
+  <label id="routeLabel" for="routeCode">Relay assembly</label>
   <textarea id="routeCode" rows="17" spellcheck="false"></textarea>
   <div id="routeStatus" role="status"></div>
   <div class="toolbar"><button id="routeSource">Save .rr</button><button id="routeImage">Save image</button><button id="routeLoad">SPI upload</button></div>
@@ -209,6 +209,7 @@
 </section>
 <section>
   <h2>Processor state</h2>
+  <div id="routeLine"></div>
   <pre id="routeRegs"></pre>
   <div id="sentToA" hidden><h2>Sent to A</h2><div class="routeResult" id="routeAOut"></div></div>
   <h2>Sent to B</h2>
@@ -216,6 +217,13 @@
   <h2>SPI bytes on the pins</h2>
   <div class="routeResult" id="wireOut"></div>
   <p id="routeExplain"></p>
+  <details id="routeDebug">
+    <summary>Instructions &amp; breakpoints</summary>
+    <p>Choose an instruction to stop before fetch. Run resumes to the next hit. Build resets the clock.</p>
+    <div id="routeListing"></div>
+    <button id="routeAsm">Save assembly</button>
+    <button id="routeClear">Clear stops</button>
+  </details>
 </section>
 </div>
 <footer>Relay models digital inputs at the synchronized boundary. UART mode runs the two lane programs with real queue limits. Queue mode supplies two independent byte streams and accepts writes immediately. VCD times round to picoseconds. Each build allows 500,000 simulated clocks.</footer>
@@ -224,4 +232,4 @@
 <script src="burst.js"></script><script src="bench.js"></script>
 <script src="machine.js"></script><script src="examples.js"></script>
 <script src="studio.js"></script><script src="captures.js"></script><script src="pins.js"></script><script src="router.js"></script><script src="routers.js"></script>
-<script src="cases.js"></script><script src="routebench.js"></script></body></html>
+<script src="cases.js"></script><script src="rules.js"></script><script src="structured.js"></script><script src="routebench.js"></script></body></html>

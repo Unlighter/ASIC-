@@ -99,6 +99,31 @@ def exercise(browser, width, path):
     assert page.inner_text("#wireOut")==page.inner_text("#routeOut")
     assert len(page.inner_text("#wireOut").split()) > 4
     check_upload(page,"hysteresis",["uart40_rx","spi0_write"])
+    assert page.input_value("#routeCode") == Path("programs/hysteresis.rpy").read_text()
+    page.fill("#routeCode", "while True:\n    x = recv_a()\n    send_b(x ^ 0xff)")
+    page.select_option("#routeMode", "queue")
+    page.fill("#routeBudget", "100")
+    page.fill("#routeData", "00 55 ff")
+    page.click("#routeBuild")
+    page.click("#routeDebug summary")
+    page.click("#routeListing button:nth-child(2)")
+    page.click("#routeRun")
+    assert "Stopped before PC 01" in page.inner_text("#routeStatus")
+    assert "Line 3" in page.inner_text("#routeLine")
+    assert page.inner_text("#routeOut") == "—"
+    page.click("#routeRun")
+    assert page.inner_text("#routeOut") == "ff"
+    page.click("#routeClear")
+    page.click("#routeRun")
+    assert page.inner_text("#routeOut") == "ff aa 00"
+    with page.expect_download() as save:
+        page.click("#routeAsm")
+    from structured import compile_source
+    assert save.value.path().read_text() == compile_source(page.input_value("#routeCode"))
+    page.fill("#routeCode", "x = 256")
+    page.click("#routeRun")
+    assert "Line 1" in page.inner_text("#routeStatus")
+    page.click("#routeDebug summary")
     for image, expected in (("modbus_rtu", "00 ff"), ("i2c_register", "ac"),
                             ("can_monitor", "00"), ("sht3x", "b1"), ("reverse_path", "—")):
         page.select_option("#routeList", image)
