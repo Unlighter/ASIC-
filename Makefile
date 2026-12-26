@@ -178,3 +178,9 @@ encoded:
 	mkdir -p build
 	python3 formal/encoded.py
 	tail -12 build/encoded.log
+
+.PHONY: processor
+processor:
+	mkdir -p build
+	python3 formal/processor.py >build/Processor.lean
+	lean -j2 -s 65536 -DwarningAsError=true build/Processor.lean
