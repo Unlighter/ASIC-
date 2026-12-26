@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'formal/synthesis.ys'
+      - 'formal/encoded.py'
       - '.github/workflows/equivalence.yml'
 permissions:
   contents: read
@@ -26,3 +27,28 @@ jobs:
         with:
           name: equivalence
           path: build/nofsm.log
+  onehot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Fetch the Yosys 0.52 and ABC builds used for the encoding map
+        run: |
+          base=https://deb.debian.org/debian/pool/main
+          curl --retry 4 -fsSL "$base/y/yosys/yosys_0.52-2_amd64.deb" -o yosys.deb
+          curl --retry 4 -fsSL "$base/b/berkeley-abc/berkeley-abc_1.01+20221019git70cb339+dfsg-4_amd64.deb" -o abc.deb
+          echo "c950e58a1f554546a91602e5124eb05019a92040e57b0aaa43cf33b032ee9c40  yosys.deb" | sha256sum -c -
+          echo "647287c7cfe518af90dbfea71316484aa0ca7cdac130450a1a17b9030a118e58  abc.deb" | sha256sum -c -
+          dpkg-deb -x yosys.deb suite
+          dpkg-deb -x abc.deb suite
+          ln -sf berkeley-abc suite/usr/bin/yosys-abc
+          echo "$PWD/suite/usr/bin" >> "$GITHUB_PATH"
+      - run: make encoded
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: recoded
+          path: |
+            build/encoded.log
+            build/recode.log
+            build/encodings.txt

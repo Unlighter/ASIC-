@@ -172,3 +172,9 @@ bursts:
 	mkdir -p build
 	$(MAKE) -C test COCOTB_TEST_MODULES=bursts SIM_BUILD=sim_build/bursts COCOTB_RESULTS_FILE=$(CURDIR)/build/bursts.xml
 	python3 -m cocotb_tools.check_results build/bursts.xml
+
+.PHONY: encoded
+encoded:
+	mkdir -p build
+	python3 formal/encoded.py
+	tail -12 build/encoded.log
