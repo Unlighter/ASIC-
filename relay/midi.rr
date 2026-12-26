@@ -1,0 +1,27 @@
+# Channel 1 Note On/Off, running status and interleaved realtime bytes.
+# Route note and velocity. Note Off becomes velocity zero.
+next: recv r0 a
+      bit r0 7 status
+      jz r1 next
+      jnz r2 velocity
+      mov r3 r0
+      li r2 1
+      jump next
+velocity: li r2 0
+      send r3 b
+      bit r1 4 emit
+      li r0 0
+emit: send r0 b
+      jump next
+status: mov r4 r0
+      andi r4 248
+      xori r4 248
+      jz r4 next
+      li r1 0
+      li r2 0
+      mov r4 r0
+      andi r4 239
+      xori r4 128
+      jnz r4 next
+      mov r1 r0
+      jump next

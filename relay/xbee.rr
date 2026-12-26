@@ -1,0 +1,17 @@
+# XBee unescaped API frame. Restrict length to 1..255 and report type.
+sync: recv r0 a
+      xori r0 126
+      jnz r0 sync
+      recv r0 a
+      jnz r0 sync
+      recv r1 a
+      jz r1 sync
+      recv r2 a
+      mov r3 r2
+tail: recv r0 a
+      add r3 r0
+      djnz r1 tail
+      addi r3 1
+      jnz r3 sync
+      send r2 b
+      jump sync

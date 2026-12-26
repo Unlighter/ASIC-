@@ -1,0 +1,20 @@
+# Consistent Overhead Byte Stuffing stream decoder. Q counts delimiters.
+start: recv r0 a
+       jz r0 start
+block: mov r1 r0
+       addi r0 255
+       jz r0 link
+data:  recv r2 a
+       jz r2 start
+       send r2 b
+       djnz r0 data
+link:  recv r0 a
+       jz r0 done
+       xori r1 255
+       jz r1 block
+       li r2 0
+       send r2 b
+       jump block
+done:  addi r3 1
+       out r3 15
+       jump start

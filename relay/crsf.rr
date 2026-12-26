@@ -1,0 +1,30 @@
+# Crossfire RC serial frames to address C8. The length includes CRC.
+# CRC-8/DVB-S2 covers the type and payload. Publish only verified types.
+sync: recv r0 a
+      xori r0 0xc8
+      jnz r0 sync
+      recv r1 a
+      mov r0 r1
+      li r2 2
+      lt r0 r2
+      jnz r0 sync
+      li r0 62
+      lt r0 r1
+      jnz r0 sync
+      li r3 0xd5
+      li r4 0
+      recv r5 a
+      mov r0 r5
+byte: xor r4 r0
+      li r6 8
+step: fold r4 r3
+      djnz r6 step
+      recv r0 a
+      addi r1 255
+      mov r7 r1
+      xori r7 1
+      jnz r7 byte
+      xor r4 r0
+      jnz r4 sync
+      send r5 b
+      jump sync

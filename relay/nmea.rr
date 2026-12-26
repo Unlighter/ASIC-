@@ -1,0 +1,38 @@
+# NMEA 0183 sentence validator. Return the computed XOR only for
+# uppercase ASCII *HH and CR LF. Restart on a fresh dollar in the body.
+seek: recv r0 a
+      xori r0 36
+      jnz r0 seek
+start: li r1 0
+       li r2 76
+body: recv r0 a
+      mov r3 r0
+      xori r3 36
+      jz r3 start
+      xori r3 14
+      jz r3 check
+      xor r1 r0
+      djnz r2 body
+      jump seek
+check: mov r4 r1
+      swap r4
+      li r5 2
+hex:  andi r4 15
+      li r6 9
+      lt r6 r4
+      jz r6 digit
+      addi r4 7
+digit: addi r4 48
+      recv r0 a
+      xor r0 r4
+      jnz r0 seek
+      mov r4 r1
+      djnz r5 hex
+      recv r0 a
+      xori r0 13
+      jnz r0 seek
+      recv r0 a
+      xori r0 10
+      jnz r0 seek
+      send r1 b
+      jump seek

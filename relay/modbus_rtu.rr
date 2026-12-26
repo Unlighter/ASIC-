@@ -1,0 +1,55 @@
+# Monitor aligned eight-byte FC03 requests. Accept unit 1, quantity 1.
+# Return the starting register address on B only for a zero CRC residue.
+start: li r0 255
+       li r1 255
+       li r2 8
+byte:  recv r3 a
+       mov r4 r2
+       xori r4 8
+       jnz r4 function
+       mov r7 r3
+       xori r7 1
+function: mov r4 r2
+       xori r4 7
+       jnz r4 high
+       mov r4 r3
+       xori r4 3
+       or r7 r4
+high:  mov r4 r2
+       xori r4 6
+       jnz r4 low
+       mov r5 r3
+low:   mov r4 r2
+       xori r4 5
+       jnz r4 qty
+       mov r6 r3
+qty:   mov r4 r2
+       xori r4 4
+       jnz r4 qtylow
+       or r7 r3
+qtylow: mov r4 r2
+       xori r4 3
+       jnz r4 update
+       mov r4 r3
+       xori r4 1
+       or r7 r4
+update: xor r0 r3
+       li r4 8
+bitloop: mov r3 r0
+       shr r0
+       bit r1 0 carry
+       jump shift
+carry: xori r0 128
+shift: shr r1
+       bit r3 0 tap
+       jump next
+tap:   xori r0 1
+       xori r1 160
+next:  djnz r4 bitloop
+       djnz r2 byte
+       or r7 r0
+       or r7 r1
+       jnz r7 start
+       send r5 b
+       send r6 b
+       jump start

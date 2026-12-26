@@ -1,0 +1,24 @@
+# MultiWii Serial Protocol v1 request monitor. Size, command and
+# payload contribute to the XOR. An empty payload is legal.
+sync: recv r0 a
+      xori r0 36
+      jnz r0 sync
+      recv r0 a
+      xori r0 77
+      jnz r0 sync
+      recv r0 a
+      xori r0 60
+      jnz r0 sync
+      recv r1 a
+      recv r2 a
+      mov r3 r1
+      xor r3 r2
+      jz r1 check
+data: recv r0 a
+      xor r3 r0
+      djnz r1 data
+check: recv r0 a
+      xor r0 r3
+      jnz r0 sync
+      send r2 b
+      jump sync

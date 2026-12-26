@@ -1,0 +1,29 @@
+# Decode RFC 1055 into B, count complete nonempty packets on Q.
+# Streams immediately. Malformed escape discards the remaining tail.
+next: recv r0 a
+      mov r1 r0
+      xori r1 192
+      jz r1 finish
+      xori r1 27
+      jnz r1 emit
+      recv r0 a
+      xori r0 220
+      jz r0 endbyte
+      xori r0 1
+      jnz r0 drop
+      li r0 219
+      jump emit
+endbyte: li r0 192
+emit: send r0 b
+      li r2 1
+      jump next
+finish: jz r2 next
+      addi r3 1
+      out r3 15
+      li r2 0
+      jump next
+drop: recv r0 a
+      xori r0 192
+      jnz r0 drop
+      li r2 0
+      jump next

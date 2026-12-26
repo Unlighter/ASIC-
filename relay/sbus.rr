@@ -1,0 +1,19 @@
+# Standard 25-byte SBUS from a byte peer. Channel 1 low eight bits
+# and upper three bits, suppressed on frame-lost or failsafe.
+sync: recv r0 a
+      xori r0 15
+      jnz r0 sync
+      recv r1 a
+      recv r2 a
+      andi r2 7
+      li r3 20
+skip: recv r0 a
+      djnz r3 skip
+      recv r4 a
+      andi r4 12
+      recv r0 a
+      or r0 r4
+      jnz r0 sync
+      send r1 b
+      send r2 b
+      jump sync

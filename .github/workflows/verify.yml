@@ -24,6 +24,7 @@ jobs:
           name: digital
           path: |
             build/*.bin
+            build/*.relay
             build/Rivet.html
             build/synth.log
             build/traces.json
@@ -40,6 +41,7 @@ jobs:
           echo "e03ee55dc14c2a23e9b7d215fbf03199ae9698ed29b80eef66c91125a3f38ad5  suite.tgz" | sha256sum -c -
           tar -xzf suite.tgz
           echo "$PWD/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: make refinement
       - run: make formal
       - run: make fpga
       - uses: actions/upload-artifact@v7
@@ -51,6 +53,11 @@ jobs:
             build/route.log
             build/ecp5.log
             build/witness/logfile.txt
+            build/logic.log
+            build/refinement.log
+            build/priority.log
+            build/subtract.log
+            build/pointer.log
   proofs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

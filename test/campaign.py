@@ -4,25 +4,10 @@ import re
 import subprocess
 from collections import Counter
 from pathlib import Path
+from mutations import candidates
 
 out = Path("build/campaign")
 out.mkdir(exist_ok=True)
-# Omit <= (also the Verilog assignment operator), part-select +: and
-# arithmetic in declarations. Work on executable source before FORMAL.
-edits = {"==": "!=", "!=": "==", "&&": "||", "||": "&&", "^": "|",
-         "+": "-", "-": "+", ">=": "<", ">": "<=", "<": ">="}
-operator = re.compile(r"==|!=|&&|\|\||\^|\+(?!:)|-|>=|(?<![<>])[<>](?![<>=])")
-
-
-def candidates(text):
-    for i, line in enumerate(text.splitlines(), 1):
-        if line.startswith("`ifdef FORMAL"):
-            break
-        code = line.partition("//")[0]
-        for m in operator.finditer(code):
-            yield i, m.start(), m.group(), edits[m.group()]
-
-
 def trial(source, body, mutation=None):
     rtl = out / (source + ".v")
     rtl.write_text(body)

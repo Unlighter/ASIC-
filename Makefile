@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 .PHONY: check rtl lint synthesis proof formal
-check: lint synthesis rtl timing mutate
+check: lint synthesis rtl timing mutate protocols
 
 lint:
 	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module tt_um_unlighter_rivet src/*.v
@@ -50,12 +50,12 @@ proof: gates
 gates:
 	mkdir -p build/changed
 	python3 formal/extract.py > build/Gates.lean
-	cat formal/Links.lean >> build/Gates.lean
+	cat formal/Links.lean formal/Relay.lean >> build/Gates.lean
 	lean -DwarningAsError=true build/Gates.lean
-	cp src/{usb,lane}.v build/changed/
+	cp src/{usb,lane,relay,project,witness}.v build/changed/
 	sed 's/edb88320/edb88321/' src/ethernet.v > build/changed/ethernet.v
 	python3 formal/extract.py build/changed > build/Broken.lean
-	cat formal/Links.lean >> build/Broken.lean
+	cat formal/Links.lean formal/Relay.lean >> build/Broken.lean
 	! lean build/Broken.lean > build/counterexample.log
 	grep -i 'counterexample' build/counterexample.log
 
@@ -97,11 +97,13 @@ mutate: windows
 	python3 test/mutants.py
 
 .PHONY: campaign generic
-campaign:
+campaign: router
 	mkdir -p build
 	PYTHONPATH=tools python3 test/vectors.py
 	bash test/record.sh
 	python3 test/campaign.py
+	python3 test/router_mutants.py
+	cmp build/relay_campaign/results.csv evidence/relay-mutations.csv
 
 generic:
 	bash test/netlist.sh
@@ -110,3 +112,22 @@ generic:
 captures:
 	bash test/capture.sh
 	cmp build/captures.js lab/captures.js
+
+.PHONY: router protocols refinement
+router:
+	mkdir -p build
+	PYTHONPATH=tools python3 test/router_vectors.py
+	iverilog -g2012 -s router_tb -o build/router test/router_tb.v src/relay.v
+	vvp build/router
+
+protocols: router
+	PYTHONPATH=tools python3 test/protocols.py
+	vvp build/router +vectors=build/packets.txt
+	PYTHONPATH=tools python3 test/lines.py
+	vvp build/router +vectors=build/lines.txt
+
+refinement:
+	mkdir -p build
+	python3 formal/step.py
+	python3 formal/logic.py
+	grep 'Equivalence successfully proven' build/logic.log

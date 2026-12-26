@@ -1,0 +1,18 @@
+# ANT serial framing. 0xA4, count, ID, data, XOR including sync.
+sync: recv r0 a
+      xori r0 164
+      jnz r0 sync
+      recv r1 a
+      recv r2 a
+      li r3 164
+      xor r3 r1
+      xor r3 r2
+      jz r1 check
+more: recv r0 a
+      xor r3 r0
+      djnz r1 more
+check: recv r0 a
+      xor r0 r3
+      jnz r0 sync
+      send r2 b
+      jump sync

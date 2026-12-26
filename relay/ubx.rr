@@ -1,0 +1,34 @@
+# u-blox UBX. Check class through payload with CK_A and CK_B.
+# Emit class and message ID for valid packets up to 255 payload bytes.
+sync: recv r0 a
+      xori r0 0xb5
+      jnz r0 sync
+      recv r0 a
+      xori r0 0x62
+      jnz r0 sync
+      recv r1 a
+      recv r2 a
+      recv r3 a
+      recv r0 a
+      jnz r0 sync
+      mov r4 r1
+      mov r5 r1
+      add r4 r2
+      add r5 r4
+      add r4 r3
+      add r5 r4
+      add r5 r4
+      jz r3 check
+body: recv r0 a
+      add r4 r0
+      add r5 r4
+      djnz r3 body
+check: recv r6 a
+      recv r7 a
+      xor r6 r4
+      xor r7 r5
+      or r6 r7
+      jnz r6 sync
+      send r1 b
+      send r2 b
+      jump sync

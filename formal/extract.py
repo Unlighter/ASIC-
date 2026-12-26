@@ -16,7 +16,8 @@ root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("src")
 def netlist(source, top):
     if top not in cache:
         dest = Path(f"build/{top}.json")
-        script = (f"read_verilog {root}/{source}.v; hierarchy -top {top}; "
+        files = f"{root}/*.v" if source == "project" else f"{root}/{source}.v"
+        script = (f"read_verilog {files}; hierarchy -check -top {top}; "
                   f"proc; opt; techmap; opt; dffunmap; simplemap; write_json {dest}")
         subprocess.run(["yosys", "-qp", script], check=True)
         cache[top] = json.loads(dest.read_text())["modules"][top]
@@ -81,7 +82,7 @@ def cone(source, top, name, inputs, output, sequential=False):
             assert gate == "$_DFF_P_" and ports["C"] == nets["clk"]["bits"]
             bit, = ports["D"]
         result.append(f"BitVec.ofBool {expr(bit)}")
-    if name in ("toggleD", "nrziD", "savedD"):
+    if name in ("toggleD", "nrziD", "savedD", "registerOp"):
         assert len(free) <= 32
         args.append("(dc : BitVec 32)")
         lines.insert(0,"  let _ := dc")
@@ -113,3 +114,15 @@ cone("ethernet", "rivet_ethernet", "acceptedFrame",
      "locked phase n count malformed crc match_type mask position observed filter", "hit")
 cone("lane", "rivet_lane", "savedD", "reset abort_cmd swap running pc delay error ins y saved", "saved", True)
 cone("lane", "rivet_lane", "publish", "running pc delay fuel ins reserved nr", "publish")
+cone("relay", "rivet_register_op", "registerOp", "fn a b", "result")
+cone("relay", "rivet_relay", "takes", "ir a", "take")
+cone("relay", "rivet_relay", "pinsD", "ir a pads", "masked")
+cone("relay", "rivet_relay", "launch", "reset execute host ir", "transfer")
+cone("relay", "rivet_relay", "blocks", "ir accepted probe", "stalled")
+top = "tt_um_unlighter_rivet"
+cone("project", top, "admitHost", "sync last_cs bits crc", "accept")
+cone("project", top, "routeCmd", "transfer send_byte packet", "lane_cmd")
+cone("project", top, "routeData", "transfer payload packet", "lane_data")
+cone("project", top, "leaseValid", "mode packet witness_reply", "select_ok")
+cone("project", top, "grantD", "reset issue packet select_ok mode", "mode", True)
+cone("project", top, "releasePads", "oe rst_n reset", "uio_oe")
