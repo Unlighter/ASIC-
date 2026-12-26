@@ -40,6 +40,8 @@ def cone(source, top, name, inputs, output, sequential=False):
         bits = nets[port]["bits"]
         args.append(f"({port} : BitVec {len(bits)})")
         for i, bit in enumerate(bits):
+            if bit in ("0", "1"):
+                continue
             assert isinstance(bit, int) and bit not in known
             known[bit] = f"({port}.getLsbD {i})"
 
@@ -79,7 +81,7 @@ def cone(source, top, name, inputs, output, sequential=False):
             assert gate == "$_DFF_P_" and ports["C"] == nets["clk"]["bits"]
             bit, = ports["D"]
         result.append(f"BitVec.ofBool {expr(bit)}")
-    if name == "toggleD":
+    if name in ("toggleD", "nrziD", "savedD"):
         assert len(free) <= 32
         args.append("(dc : BitVec 32)")
         lines.insert(0,"  let _ := dc")
@@ -101,3 +103,13 @@ cone("usb", "rivet_usb", "addressD", base + "address", "address", True)
 cone("usb", "rivet_usb", "configuredD", base + "configured", "configured", True)
 cone("usb", "rivet_usb", "toggleD", base.replace("pending_value ", "") + "toggle1", "toggle1", True)
 cone("ethernet", "rivet_ethernet", "lineD", "reset sending symbol sub", "tx_line", True)
+cone("usb", "rivet_usb_rx", "acceptedPID", "pid bytes crc5 crc", "good")
+cone("usb", "rivet_usb_rx", "packetD",
+     "reset muted active bus last phase zeros invalid n ones pid bytes crc5 crc", "valid", True)
+cone("usb", "rivet_usb_tx", "stuffBit", "ones", "stuff")
+cone("usb", "rivet_usb_tx", "nrziD",
+     "reset state timer se0 ones stream j", "j", True)
+cone("ethernet", "rivet_ethernet", "acceptedFrame",
+     "locked phase n count malformed crc match_type mask position observed filter", "hit")
+cone("lane", "rivet_lane", "savedD", "reset abort_cmd swap running pc delay error ins y saved", "saved", True)
+cone("lane", "rivet_lane", "publish", "running pc delay fuel ins reserved nr", "publish")
