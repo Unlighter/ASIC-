@@ -64,7 +64,7 @@ with open("replay.log", "w") as log:
     run = subprocess.run(["make", "-B", "-f", ROOT / "timing/makefile", f"CELL_DIR={folder}",
                           f"ROOT={ROOT}"], stdout=log, stderr=subprocess.STDOUT)
 log = Path("replay.log").read_text()
-print(log[-2600:])
+print(log[-5000:])
 run.check_returncode()
 if re.search(r"SDF (ERROR|WARNING)|Unable to match|Unable to find|syntax error", log, re.I):
     raise ValueError("incomplete delay annotation")
