@@ -5,8 +5,10 @@ rather than silently disabling a connection or changing a timing constant.
 """
 from pathlib import Path
 import shutil
+import sys
 
-out = Path("build/reach")
+fpga = "--ecp5" in sys.argv
+out = Path("build/reach-fpga" if fpga else "build/reach")
 out.mkdir(parents=True, exist_ok=True)
 for name in ("lane", "witness", "relay", "ethernet"):
     shutil.copyfile(f"src/{name}.v",out/f"{name}.v")
@@ -82,3 +84,19 @@ change(".send_byte(send_byte), .payload(payload)",".send_byte(old_send), .payloa
 change("16'he0ff : link_req", "16'he0ff : wide_req ? wide_reply : link_req")
 change("owns ? wave : {ready,busy}", "owns ? wave : wide ? wide_pads : {ready,busy}")
 (out/"project.v").write_text(text)
+
+# On ECP5 the DP16KD clock-to-output delay plus queue arbitration was on
+# the critical path. Latch the full instruction before issuing any I/O.
+# This target takes an additional clock per instruction, even on a jump.
+if fpga:
+    text = Path("reach/core.v").read_text()
+    change("wire [31:0] ins = words[pc[9:8]];", """reg [31:0] ins;
+    reg fetched;
+    always @(posedge clk) begin
+        if (reset || !active || halted || fault || execute || delay != 0)
+            fetched <= 0;
+        else fetched <= 1;
+        if (fetched && !execute) ins <= words[pc[9:8]];
+    end""")
+    change("else if (!execute) execute <= 1;", "else if (!execute) execute <= fetched;")
+    (out/"core.v").write_text(text)

@@ -189,7 +189,7 @@ async def program_store(dut):
     lines[250] = "loop: addi r0 1"
     lines[1021:] = ["djnz r1 loop","publish r0","halt"]
     await load(dut,"\n".join(lines))
-    await ClockCycles(dut.clk,5000)
+    await ClockCycles(dut.clk,7500)
     assert await control(dut,0x46)==1024
     assert await control(dut,0x48)==0x0909
     assert (await control(dut,0x45))&0xe000 == 0xc000

@@ -16,13 +16,14 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y iverilog verilator
       - run: pip install -r test/requirements.txt
-      - run: make reach reach-ihp
+      - run: make reach reach-ihp reach-fpga-test
       - uses: actions/upload-artifact@v7
         with:
           name: pin-replays
           path: |
             build/reach.xml
             build/ihp.xml
+            build/pipeline.xml
   route:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

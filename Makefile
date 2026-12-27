@@ -197,8 +197,8 @@ reach: reach-src
 	PYTHONPATH=$(CURDIR)/reach:$(CURDIR)/tools:$$PYTHONPATH $(MAKE) -C test SRC_DIR=$(CURDIR)/build/reach PROJECT_SOURCES='lane.v witness.v usb.v ethernet.v relay.v rmii.v core.v project.v' SIM_BUILD=sim_build/reach COCOTB_TEST_MODULES=ports COCOTB_RESULTS_FILE=$(CURDIR)/build/reach.xml
 	python3 -m cocotb_tools.check_results build/reach.xml
 
-reach-fpga: reach-src
-	yosys -ql build/reach-synth.log -p 'read_verilog build/reach/[a-z]*.v fpga/bridge.v; synth_ecp5 -top bridge -json build/reach.json; check -assert'
+reach-fpga: reach-pipeline
+	yosys -ql build/reach-synth.log -p 'read_verilog build/reach-fpga/[a-z]*.v fpga/bridge.v; synth_ecp5 -top bridge -json build/reach.json; check -assert'
 	nextpnr-ecp5 --25k --package CABGA381 --freq 50 --seed 17 --json build/reach.json --report build/reach-route.json --log build/reach-route.log
 
 .PHONY: reach-ihp
@@ -206,3 +206,12 @@ reach-ihp: reach-src
 	python3 reach/pdk.py
 	PYTHONPATH=$(CURDIR)/reach:$(CURDIR)/tools:$$PYTHONPATH $(MAKE) -C test SRC_DIR=$(CURDIR)/build/reach PROJECT_SOURCES='lane.v witness.v usb.v ethernet.v relay.v rmii.v core.v project.v RM_IHPSG13_1P_core_behavioral_bm_bist.v RM_IHPSG13_1P_256x32_c2_bm_bist.v' COMPILE_ARGS='-DREACH_IHP -DFUNCTIONAL -f $(CURDIR)/test/sim_build/ihp/cmds.f' SIM_BUILD=sim_build/ihp COCOTB_TEST_MODULES=ports COCOTB_RESULTS_FILE=$(CURDIR)/build/ihp.xml
 	python3 -m cocotb_tools.check_results build/ihp.xml
+
+.PHONY: reach-pipeline reach-fpga-test
+reach-pipeline:
+	python3 reach/integrate.py --ecp5
+	verilator --lint-only -Wall -Wno-DECLFILENAME -Wno-UNUSEDSIGNAL --top-module tt_um_unlighter_rivet build/reach-fpga/*.v
+
+reach-fpga-test: reach-pipeline
+	PYTHONPATH=$(CURDIR)/reach:$(CURDIR)/tools:$$PYTHONPATH $(MAKE) -C test SRC_DIR=$(CURDIR)/build/reach-fpga PROJECT_SOURCES='lane.v witness.v usb.v ethernet.v relay.v rmii.v core.v project.v' SIM_BUILD=sim_build/pipeline COCOTB_TEST_MODULES=ports COCOTB_RESULTS_FILE=$(CURDIR)/build/pipeline.xml
+	python3 -m cocotb_tools.check_results build/pipeline.xml
