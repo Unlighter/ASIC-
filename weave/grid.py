@@ -1,7 +1,7 @@
 """Emit a CMOS5L power grid aligned with the individual SRAM columns.
 
-pdngen stops a standard-cell stripe at a macro halo. Complete the same
-rail across both SRAM power ports before OpenROAD checks connectivity.
+pdngen stops a standard-cell stripe at a macro halo. Connect from both
+sides so each supply port is contacted without crossing the LEF obstruction.
 Coordinates below are integer nm. Each SRAM can be reflected about X.
 """
 from pathlib import Path
@@ -22,7 +22,8 @@ def generate(lef, instances):
     assert "SIZE 416.64 BY 118.78" in lef
     power = centers("VDD!")
     ground = centers("VSS!")
-    assert len(power)==len(ground)==36 and centers("VDDARRAY!") <= power
+    array = centers("VDDARRAY!")
+    assert len(power)==len(ground)==36 and len(array)==32 and array <= power
     grid, spans = {}, []
     for instance in instances.values():
         assert instance["orientation"] in ("N","FS")
@@ -30,7 +31,14 @@ def generate(lef, instances):
         for net,columns in [("VPWR",power),("VGND",ground)]:
             for c in columns:
                 assert grid.setdefault(x+c,net) == net
-                spans.append((net,x+c,y-1500,y+118780+1500))
+                # VDD and VDDARRAY are separate ports. They share the board
+                # rail, but Metal4 is obstructed in the band between them.
+                # Touch each port 4 um from its nearest outer edge.
+                if net=="VPWR" and c in array:
+                    spans.extend([(net,x+c,y-1500,y+4000),
+                                  (net,x+c,y+118780-4000,y+118780+1500)])
+                else:
+                    spans.append((net,x+c,y-1500,y+118780+1500))
     # Fill open regions, leaving all SRAM columns at their exact centers.
     for x in range(9030,1710000,44960):
         if all(abs(col-x)>12000 for col in grid):
