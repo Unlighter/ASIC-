@@ -23,6 +23,16 @@ supports autonomous low-speed USB HID and Manchester Ethernet.
 
 [Explore the routed layers](lab/Die.html) · [Reach SRAM candidate](docs/reach.md) · [Compare builds](docs/physical.md#which-build)
 
+## Put the released chip to a new test
+
+Save [Field.html](lab/Field.html) locally. A malformed Manchester pair
+raises an alarm. Choose **Next** to watch the same receiver recover.
+Explore 47 pin sequences and the shortest inputs that distinguish changed
+decoder rules. [The field guide](docs/field.md) shows how to compile
+seven coding pairs and CRC checks from 1 to 32 bits, replace a lane via
+UART with three loopback wires, and reproduce seeded timing faults.
+These programs run on the original 40 MHz Relay design.
+
 ## Try three programs together
 
 Open [Rivet.html](lab/Rivet.html) locally and select **Relay**. The UART

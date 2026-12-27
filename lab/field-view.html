@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rivet · Field trials</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#f5f4ee;color:#142d34;max-width:1440px;padding:0 4.5vw 32px;font:16px/1.55 system-ui,sans-serif}
+header,.row,nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{justify-content:space-between;border-bottom:1px solid #abb8b2;padding:26px 0 16px}
+strong{font-weight:750;letter-spacing:-.04em;font-size:23px}
+small,button,select,output,code,th{font:14px/1.5 ui-monospace,monospace}
+small{letter-spacing:.06em;color:#4f6667}h1,h2{font-weight:500;line-height:1.05;letter-spacing:-.04em;margin:24px 0 14px}
+h1{font-size:clamp(38px,4.6vw,70px)}h2{font-size:clamp(28px,3.1vw,42px)}
+p{margin:10px 0 18px;max-width:86ch}
+button,select{padding:8px 13px;color:inherit;background:#fff;border:1px solid #b9c9c4;border-radius:7px;cursor:pointer;max-width:100%}
+button:hover{border-color:#10a889}.grow{flex:1}nav{margin:18px 0 12px}
+article{background:#0b242c;color:#dbf4ec;border-radius:12px;overflow:hidden;padding:16px}
+canvas{display:block;cursor:crosshair;width:100%;height:310px}input{accent-color:#50debc;min-width:100px}
+#status{color:#9df2d5}aside{padding:16px 0 26px;border-bottom:1px solid #abb8b2}
+aside b{color:#176458}table{border-collapse:collapse;width:100%;text-align:left;margin-top:15px}
+td,th{border-bottom:1px solid #bccdc6;padding:10px 8px}td{font-family:monospace}
+th{font-weight:bold}tr.different{background:#fae1d6}
+footer{margin-top:28px;color:#52696a;overflow-wrap:anywhere}label{display:flex;align-items:center;gap:12px}
+.scroll{overflow:auto}button.action{background:#176458;border-color:#176458;color:white}
+@media(max-width:630px){body{font-size:15px}article{padding:9px}nav select,.row select{width:100%}nav .grow{display:none}small{font-size:12px}output{font-size:12px}td,th{font-size:12px;padding:6px}canvas{height:272px}}
+</style>
+<header><strong>Rivet <span style="color:#13775b">/ Field trials</span></strong><small>40 MHz &nbsp;·&nbsp; 25 ns per clock &nbsp;·&nbsp; 47 recordings</small></header>
+<h1>Watch a decoder recover</h1>
+<p>Two equal halves break a Manchester symbol. The error output rises after the second sample. Choose <b>Next</b> to see the same program read a valid message without a reset.</p>
+<nav>
+<select id="which" aria-label="Pin sequence"></select>
+<button id="back">Previous</button><button id="next" class="action">Next</button>
+<div class="grow"></div><button id="zoom">Detail</button><button id="fit">Fit</button><button id="save">Export CSV</button>
+</nav>
+<article>
+<div class="row"><output id="span"></output><span class="grow"></span><output id="status"></output></div>
+<canvas id="scope" aria-label="Six input and output pin traces with a clock cursor"></canvas>
+<label><output>Pan</output><input class="grow" id="pan" type="range" min="0" value="0"></label>
+</article>
+<aside id="note"></aside>
+<h2>What valid messages miss</h2>
+<p>Changing one decoder transition can leave every correctly encoded message intact. Inspect the shortest input that distinguishes each edit. A dash means no output. An exclamation mark signals an error.</p>
+<div class="row">
+<select id="group" aria-label="Edit class">
+<option value="wire">Needs unrestricted input · 182</option>
+<option value="payload">Detected by valid traffic · 340</option>
+<option value="equivalent">Equivalent behavior · 4</option>
+</select>
+<select id="example" class="grow" aria-label="Decoder edit"></select>
+</div>
+<p id="case"></p>
+<div class="scroll"><table>
+<thead><tr><th>Step</th><th>Input</th><th>Original edge</th><th>Edited edge</th><th>Outputs</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<footer>Pin windows from the Relay RTL test. The decoder comparison below the traces uses abstract transition tables. See <code>docs/field.md</code> to regenerate the recordings.<br>Full output stream SHA-256 &nbsp; <code id="hash"></code></footer>
+<script>
+const data=/*REPLAY*/null;
+const $=s=>document.getElementById(s), canvas=$("scope"), ctx=canvas.getContext("2d");
+const labels={manchester:"Manchester",differential:"Differential Manchester",mark:"Biphase mark",space:"Biphase space",cmi:"Coded mark inversion",nrzi:"NRZI",stuff5:"Five-ones stuffing",usb5:"CRC-5/USB",mmc7:"CRC-7/MMC",maxim8:"CRC-8/MAXIM",can15:"CRC-15/CAN",arc16:"CRC-16/ARC",openpgp24:"CRC-24/OPENPGP",iso32:"CRC-32/ISO-HDLC"};
+let trace=[],base,width,pos,crc,cursor,offset=0;
+const pad=n=>String(n).padStart(2,"0");
+for(const [i,[label]] of data.captures.entries()){
+ const [name,op,idx]=label.split(" ");
+ $("which").add(new Option(pad(i+1)+"  "+labels[name]+" · "+(op==="record"?["pass","damaged","retry"][idx]:op),i))
+}
+$("hash").textContent=data.digest;
+function show(i){
+ i=(i+data.captures.length)%data.captures.length;
+ $("which").value=i;
+ const [label,cycle,n,runs]=data.captures[i];
+ const [k,op,index,,fault]=label.split(" ");
+ crc=op==="record";trace=[];base=cycle;
+ for(const [len,v] of runs) for(let j=0;j<len;j++) trace.push(v);
+ width=Math.min(n,crc?480:850);offset=crc?n-width:0;
+ cursor=trace.findIndex((v,j)=>j>=offset+1&&(v&32)&&!(trace[j-1]&32));
+ if(cursor<0) cursor=trace.findIndex((v,j)=>j>=offset+1&&(v&8)&&!(trace[j-1]&8));
+ if(cursor<0)cursor=offset;
+ const pulses=trace.reduce((acc,v,j)=>acc+Number(!!(v&8)&&!(trace[j-1]&8)),0);
+ $("note").innerHTML="<b>"+labels[k]+"</b> &nbsp; "+(crc?
+   (index==="1"?"Bit "+fault+" was flipped. The error pin rises at the final comparison.":"The check value matches the nine ASCII bytes 123456789.") :
+   pulses+" output strobes in "+n.toLocaleString("en")+" clocks. "+(op==="alarm"?"The decoder raises the error pin.":op==="retry"?"The first valid output clears the alarm.":"Data is sampled with the strobe high."));
+ draw()
+}
+function draw(){
+ const d=devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight,l=w<510?81:126,r=w-13;
+ canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+ ctx.font=(w<510?"10":"12")+"px monospace";
+ const x=i=>l+(i-offset)*(r-l)/width;
+ const names=crc?["Strobe","Data","Last bit","Complete","Match","Error"]:["Strobe in","Data in","End","Strobe out","Data out","Error"];
+ const colors=["#85caff","#85caff","#85caff","#65ebbb","#65ebbb","#ff987e"];
+ for(let j=0;j<6;j++){
+   const y=25+j*(h-40)/6;
+   ctx.fillStyle=colors[j];ctx.fillText(names[j],0,y+4);
+   ctx.beginPath();ctx.strokeStyle="#294751";ctx.moveTo(l,y+10);ctx.lineTo(r,y+10);ctx.stroke();
+   ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=1.5;
+   for(let i=offset;i<offset+width;i++){
+     const v=y+((trace[i]>>j)&1?-10:10);
+     ctx.lineTo(x(i),v);ctx.lineTo(x(i+1),v)
+   }ctx.stroke()
+ }
+ ctx.fillStyle="#9fbabe";const nt=w<450?3:7;
+ for(let j=0;j<=nt;j++){const i=offset+Math.round(width*j/nt);ctx.fillText(i,x(i)-10,h-8)}
+ cursor=Math.min(Math.max(cursor,offset),offset+width-1);
+ ctx.fillStyle="#f6e8b0";ctx.fillRect(x(cursor),4,1,h-28);
+ $("pan").max=trace.length-width;$("pan").value=offset;
+ $("span").textContent="Clock "+cursor+" / "+trace.length+" · "+(width/40).toFixed(2)+" µs visible";
+ $("status").textContent="Input "+(trace[cursor]&7).toString(2).padStart(3,"0")+"   Output "+(trace[cursor]>>3).toString(2).padStart(3,"0");
+ pos=x=>Math.min(offset+width-1,Math.max(offset,offset+Math.floor((x-l)*width/(r-l))))
+}
+canvas.onpointermove=canvas.onpointerdown=e=>{cursor=pos(e.offsetX);draw()};
+$("which").onchange=()=>show(+$("which").value);
+$("next").onclick=()=>show(+$("which").value+1);
+$("back").onclick=()=>show(+$("which").value-1);
+$("pan").oninput=e=>{offset=+e.target.value;draw()};
+$("fit").onclick=()=>{offset=0;width=trace.length;draw()};
+$("zoom").onclick=()=>{width=Math.min(200,trace.length);offset=Math.max(0,Math.min(trace.length-width,cursor-100));draw()};
+$("save").onclick=()=>{
+ const csv="clock,ui3,ui4,ui5,uo1,uo2,uo3\n"+trace.map((v,k)=>[base+k,...[0,1,2,3,4,5].map(i=>v>>i&1)].join(",")).join("\n")+"\n";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="field-"+pad(+$("which").value+1)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+};
+function edits(){
+ $("example").replaceChildren();
+ data.rows.forEach(([k,s,b,d,o,g],i)=>{if(g===$("group").value)$("example").add(new Option(labels[k]+"  ·  "+s+" on "+b+" → "+d+" / "+(o||"–"),i))});explain()
+}
+function explain(){
+ const [k,s,b,d,o,g,payload,wire]=data.rows[+$("example").value];
+ const table=data.rx[k];let a=0,m=0;
+ $("rows").replaceChildren();
+ $("case").textContent=g==="equivalent"?"No distinguishing stream exists. These two states have the same observable behavior.":"Shortest distinguishing wire input "+wire+(payload?" · shortest payload "+payload:"");
+ for(let j=0;j<wire.length;j++){
+  const v=wire[j], [na,x]=table[a][v], [nm,y]=m===+s&&v===b?[+d,o]:table[m][v];
+  const tr=$("rows").insertRow();
+  if(x!==y) tr.className="different";
+  for(const text of [j+1,v,a+" → "+na,m+" → "+nm,(x||"–")+" / "+(y||"–")])tr.insertCell().textContent=text;
+  a=na;m=nm
+ }
+}
+$("group").onchange=edits;$("example").onchange=explain;
+window.onresize=draw;show(2);edits()
+</script>
+</html>
