@@ -103,7 +103,7 @@ end
 """
 
 
-def prove(machine, mutation=None):
+def prove(machine, mutation=None, folder=Path("build"), timeout=60):
     program = machine.source
     name = "recognize"
     if mutation:
@@ -114,15 +114,15 @@ def prove(machine, mutation=None):
     rom = "function [15:0] rom; input [5:0] addr; begin case(addr)\n"
     rom += "".join(f"6'd{i}: rom=16'h{w:04x};\n" for i,w in enumerate(words))
     rom += "default: rom=0; endcase end endfunction\n"
-    path = Path("build",name+".sv")
+    path = folder/(name+".sv")
     path.parent.mkdir(exist_ok=True)
-    source = Path("src/relay.v").read_text()
+    source = (Path(__file__).resolve().parents[1]/"src/relay.v").read_text()
     path.write_text(source.replace("endmodule",rom+monitor(machine)+"\nendmodule",1))
     log = path.with_suffix(".log")
-    script = (f"read_verilog -formal -sv {path}; prep -top rivet_relay -flatten; "
+    script = (f"read_verilog -formal -sv {path.name}; prep -top rivet_relay -flatten; "
               "memory_map; opt; chformal -lower; sat -seq 2 -set-assumes "
               "-prove-asserts -prove-skip 1 -verify -show-ports")
-    run = subprocess.run(["yosys","-ql",log,"-p",script],capture_output=True)
+    run = subprocess.run(["yosys","-ql",log.name,"-p",script],cwd=folder,timeout=timeout,capture_output=True)
     expected = "model found: FAIL!" if mutation else "no model found: SUCCESS!"
     if bool(run.returncode)!=bool(mutation) or expected not in log.read_text():
         raise RuntimeError(f"unexpected {name} result, see {log}\n{run.stderr.decode()[-500:]}")

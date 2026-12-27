@@ -1,0 +1,137 @@
+"""Extract all metal and via drawing layers from the archived Rivet layout."""
+from base64 import b64encode
+from hashlib import sha256
+from pathlib import Path
+import struct
+import zlib
+import json
+from zipfile import ZipFile
+import gdstk
+import numpy as np
+from die import layers, rectangles
+
+out = Path("build/layout")
+out.mkdir(exist_ok=True,parents=True)
+names = ["Metal1","Via1","Metal2","Via2","Metal3","Via3","Metal4"]
+colors = ["34618b","8bbde3","1cb29b","97ecdd","d7723f","ffd29e","edb642"]
+
+
+def extract():
+    with ZipFile("evidence/Rivet-CMOS5L.zip") as z:
+        data = z.read("tt_submission/tt_submission/tt_um_unlighter_rivet.gds")
+    digest = sha256(data).hexdigest()
+    assert digest==json.loads(Path("evidence/selected.json").read_text())["gds_sha256"]
+    (out/"chip.gds").write_bytes(data)
+    top, = gdstk.read_gds(out/"chip.gds").top_level()
+    assert top.bounding_box()==((0.,0.),(1724.16,710.64))
+    result = []
+    for name,layer in zip(names,layers):
+        polygons = top.get_polygons(layer=layer,datatype=0)
+        boxes = set()
+        for poly in polygons:
+            if poly.size==4:
+                (a,b),(c,d)=poly.bounding_box()
+                assert abs((c-a)*(d-b)-poly.area())<1e-6
+                boxes.add(tuple(round(v*1000) for v in (a,b,c,d)))
+            else:
+                boxes.update(rectangles(poly))
+        # Lexicographic order allows a small delta stream with exact nm coordinates.
+        array = np.array(sorted(boxes),dtype="<i4")
+        assert np.all(array[:,:2]<array[:,2:])
+        result.append(array)
+        print(name,len(polygons),len(array),flush=True)
+    np.savez(out/"layers.npz",*result)
+    return digest,result
+
+
+def archive(digest,arrays):
+    slices = []
+    for boxes in arrays:
+        a = boxes.copy()
+        a[:,2:] -= a[:,:2]
+        a[1:,:2] -= a[:-1,:2].copy()
+        slices.append(a.tobytes())
+    compressed = zlib.compress(b"".join(slices),7)
+    payload = dict(colors=colors,names=names,count=list(map(len,arrays)),sha=digest,
+                   boxes=b64encode(compressed).decode("ascii"))
+    base = Path("lab/die-view.html").read_text()
+    page, script = base.split("<script>")
+    page = page.replace("Inside the interconnect","Explore the full die").replace(
+        "These are three windows from the verified Rivet layout.",
+        "This movable window covers a 1724.16 × 710.64 µm die. The map widens thin lines for visibility.")
+    page = page.replace("<main>", """<section id="strip">
+      <canvas id="map" aria-label="Choose a location on the complete die"></canvas>
+      <div><strong>1.72 × 0.71 mm</strong><p id="total">Decoding the seven drawing layers…</p>
+      <button id="save">Save section PNG</button></div>
+    </section><main>""")
+    page = page.replace("</style>","""
+#strip{display:flex;align-items:center;gap:24px;margin:18px 0;color:#a3bcc7}
+#map{width:min(100%,485px);min-height:0;height:auto;cursor:crosshair;border:1px solid #37515a}
+@media(max-width:720px){#strip{display:block}#strip div{margin-top:10px}}
+</style>""")
+    projection = "const $="+script.split("const $=",1)[1].split("</script>")[0]
+    projection = projection.replace("region=r;","region=r;locator(r);")
+    viewer = Path("lab/layout-map.js").read_text().replace("/*PROJECTION*/",projection)
+    template = page+"<script>\n"+viewer+"\n</script></html>\n"
+
+    assert template.count("/*LAYOUT*/null")==1
+    (out/"Rivet-Layout.html").write_text(template.replace("/*LAYOUT*/null",json.dumps(payload)))
+
+
+def glb(digest,arrays):
+    # One reusable outward-facing unit cube. glTF meters are display units.
+    doc = {"asset":{"version":"2.0","generator":"Rivet","extras":{"sha256":digest}},
+           "scene":0,"scenes":[{"nodes":list(range(7))}],"nodes":[],"meshes":[],
+           "materials":[],"accessors":[],"bufferViews":[],
+           "extensionsUsed":["EXT_mesh_gpu_instancing"],
+           "extensionsRequired":["EXT_mesh_gpu_instancing"]}
+    binary = bytearray()
+
+    def accessor(a):
+        index = len(doc["accessors"])
+        doc["bufferViews"].append(dict(buffer=0,byteOffset=len(binary),byteLength=a.nbytes,target=34962))
+        doc["accessors"].append(dict(bufferView=index,componentType=5126,count=len(a),type="VEC3",
+                                     min=a.min(axis=0).tolist(),max=a.max(axis=0).tolist()))
+        binary.extend(a.tobytes())
+        return index
+
+    vertices,normals = [],[]
+    for axis in range(3):
+        for sign in (-1,1):
+            for k in ([0,1,3,0,3,2] if sign==1 else [0,3,1,0,2,3]):
+                p = [0.,0.,0.]
+                p[axis] = sign*.5
+                normals.append([v*2 for v in p])
+                p[(axis+1)%3]=(k&1)-.5
+                p[(axis+2)%3]=(k>>1)-.5
+                vertices.append(p)
+    xyz = accessor(np.array(vertices,dtype="<f4"))
+    normal = accessor(np.array(normals,dtype="<f4"))
+    for i,boxes in enumerate(arrays):
+        rgb = [(b/255)**2.2 for b in bytes.fromhex(colors[i])]
+        doc["materials"].append(dict(name=names[i],pbrMetallicRoughness=dict(
+            baseColorFactor=rgb+[1],metallicFactor=.18,roughnessFactor=.6)))
+        doc["meshes"].append(dict(primitives=[dict(attributes=dict(POSITION=xyz,NORMAL=normal),material=i)]))
+        a,b,c,d = boxes.T
+        # Y is up. X and -Z span the wafer. Stretch Z-stack depth for inspection.
+        centers = np.column_stack(((a+c)/2-862080,np.full(len(a),i*450),355320-(b+d)/2))
+        size = np.column_stack((c-a,np.full(len(a),600 if i%2 else 300),d-b))
+        attrs = dict(TRANSLATION=accessor((centers/1e6).astype("<f4")),
+                     SCALE=accessor((size/1e6).astype("<f4")))
+        doc["nodes"].append(dict(name=names[i],mesh=i,
+            extensions={"EXT_mesh_gpu_instancing":{"attributes":attrs}}))
+    doc["buffers"]=[dict(byteLength=len(binary))]
+    desc = json.dumps(doc,separators=(",",":")).encode()
+    desc += b" "*(-len(desc)%4)
+    header = struct.pack("<4sIIII",b"glTF",2,len(desc)+len(binary)+28,len(desc),0x4e4f534a)
+    with (out/"Rivet.glb").open("wb") as f:
+        f.write(header)
+        f.write(desc)
+        f.write(struct.pack("<I4s",len(binary),b"BIN\0"))
+        f.write(binary)
+
+
+if __name__=="__main__":
+    digest,arrays = extract()
+    glb(digest,arrays)
+    archive(digest,arrays)

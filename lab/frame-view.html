@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rivet · Ethernet inspector</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:0 4vw 52px;color:#e6eeef;background:#0a1117;font:15px/1.45 system-ui,sans-serif;max-width:1450px}
+header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:20px 0;border-bottom:1px solid #29404b;justify-content:space-between}
+header b{font-size:19px;letter-spacing:.19em}small,code,output,label,button,input,select{font:13px/1.45 ui-monospace,monospace}small,label,footer,p{color:#a8bbc4}
+h1{font-size:clamp(31px,4vw,53px);letter-spacing:-.045em;line-height:1.1;margin:26px 0 10px}h2{font-size:17px;margin:0 0 12px}p{margin:7px 0 16px}
+button,input,select{color:inherit;background:#12232e;border:1px solid #334853;border-radius:6px;padding:7px 11px}button{cursor:pointer}button:hover,input:focus{border-color:#65dfbf}button.on,.action{background:#98f0cd;color:#09211f;border-color:#98f0cd;font-weight:700}
+nav{margin:18px 0}.panel{background:#101d26;border:1px solid #293f4c;padding:19px;border-radius:12px;min-width:0}
+main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px}#grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin-bottom:14px}
+#grid button{padding:7px 0;font-size:13px;border:0;background:#1d313f;color:#c7d5e0}#grid .field{background:#3b3056;color:#d9bafa}#grid .fcs{background:#433224;color:#ffc692}#grid .edited{outline:1px solid #ff9a80}#grid .chosen{box-shadow:inset 0 0 0 2px #79e9c0}
+#bits button{min-width:30px;flex:1}input{width:73px}label input{display:block;margin-top:5px}#params{margin:13px 0;gap:17px}#verdict{font-size:30px;font-weight:650;letter-spacing:-.02em}
+#reply{word-break:break-all;color:#9ec7e2;line-height:1.7;font-size:12px}#reason{min-height:44px}#summary{justify-content:space-between}
+#metrics{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #304651;margin:6px 0 16px;padding:14px 0}strong{display:block;font:18px monospace;color:#baf4df}
+.scope{margin-top:14px}canvas{width:100%;height:201px;display:block;cursor:crosshair}#time{width:100%;padding:0;margin:4px 0;accent-color:#88e6ca}#cursor{color:#9ef0d1}
+footer{font-size:13px;margin:18px auto;overflow-wrap:anywhere}#brand{color:#95edc9}#download{margin-left:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}#grid{grid-template-columns:repeat(8,1fr)}.panel{padding:12px}#params{gap:9px}#bits{gap:4px}#bits button{padding:6px 0;min-width:22px}strong{font-size:15px}#metrics{gap:4px}#download{margin-left:0}}
+</style>
+<header><b id="brand">RIVET <span style="color:#7c9bad">/ 02</span></b><small>ETHERNET RX + TX &nbsp; · &nbsp; 40 MHz &nbsp; · &nbsp; 10 Mbit/s</small></header>
+<h1>Which frames earn a reply?</h1>
+<p>Change a bit in a 64-byte request. Watch the receiver check the line, length, frame check sequence and masked field in order.</p>
+<nav id="cases"></nav>
+<main><section class="panel">
+<div class="row" style="justify-content:space-between"><h2>Request bytes</h2><small>Hex &nbsp; · &nbsp; offsets 0–63</small></div>
+<div id="grid"></div>
+<div class="row" style="justify-content:space-between"><small id="selected"></small><small>Bit 7 → 0</small></div>
+<div class="row" id="bits" style="margin:8px 0 12px"></div>
+<div class="row"><button id="repair">Recompute FCS</button><small style="color:#d9bafa">■ Field</small><small style="color:#ffc692">■ FCS</small></div>
+<div class="row" id="params"><label>Offset<input id="position" type="number" min="0" max="58" value="14"></label><label>Value · hex<input maxlength="4" value="A510" id="filter"></label><label>Mask · hex<input maxlength="4" value="FFF0" id="mask"></label></div>
+<small id="message">Select a byte, then toggle a bit. Edits preserve the received FCS until you recompute it.</small>
+</section>
+<section class="panel">
+<div class="row" id="summary"><output id="verdict" aria-live="polite"></output><small id="clock"></small></div>
+<p id="reason"></p>
+<div id="metrics"><div><small>Field</small><strong id="value"></strong></div><div><small>CRC residue</small><strong id="residue"></strong></div><div><small>TX start</small><strong id="start"></strong></div></div>
+<h2>Decoded transmission</h2><code id="reply"></code>
+<p id="hint"></p>
+<small>The reply body is preloaded. TX computes the outgoing FCS. A 384-clock idle counter enforces the gap between frames.</small>
+</section></main>
+<section class="panel scope">
+<div class="row"><h2 style="margin:0 auto 0 0">Pin trace</h2><output id="cursor"></output></div>
+<canvas id="wave" aria-label="Received line, carrier, queue, TX enable and transmitted line"></canvas>
+<input type="range" id="time" min="0" value="2304" aria-label="Trace clock">
+<div class="row"><button id="before">−1</button><button id="after">+1</button><button id="check">Decision</button><button id="transmit">First TX</button><select id="span" aria-label="Window size"><option value="0">Whole trace</option><option value="512">512 clocks</option><option value="96">96 clocks</option></select><button id="download">Export VCD ↓</button></div>
+</section>
+<footer id="foot"></footer>
+<script>
+/*SIMULATOR*/
+const $=id=>document.getElementById(id),hex=(n,len=2)=>n.toString(16).toUpperCase().padStart(len,"0");
+let frame,damage,cut,choice,preset,trace,tx,end,lo,hi;
+const names=["Good frame","Bad FCS","Filter miss","Wrong type","Line fault","Short frame"];
+const fresh=[255,255,255,255,255,255,2,0,0,0,0,1,136,181,165,31,...Array(44).fill(0)];
+function crc(bytes){
+  let c=0xffffffff;
+  for(let b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}
+  return ~c>>>0
+}
+function repair(){const c=crc(frame.slice(0,60));for(let i=0;i<4;i++)frame[60+i]=c>>>(8*i)&255}
+function button(parent,label,fn){
+  let b=document.createElement("button");b.textContent=label;b.onclick=fn;$(parent).append(b);return b
+}
+function select(i){
+  choice=i;
+  $("selected").textContent="Byte "+i+" · 0x"+hex(frame[i]);
+  [...$("grid").children].forEach((b,j)=>b.classList.toggle("chosen",i===j));
+  $("bits").replaceChildren();
+  for(let j=7;j>=0;j--){
+    const bit=frame[i]>>j&1;
+    let b=button("bits",bit,()=>{frame[i]^=1<<j;preset=-1;update()});
+    b.title="Toggle bit "+j;b.setAttribute("aria-label",b.title);b.className=bit?"on":""
+  }
+}
+function load(n){
+  preset=n;frame=fresh.slice();damage=n===4?1500:-1;cut=n===5?4:0;
+  if(n===2)frame[14]=0xa4;if(n===3)frame[13]^=1;
+  repair();if(n===1)frame[63]^=128;
+  choice=[14,63,14,13,0,59][n];$("position").value=14;$("filter").value="A510";$("mask").value="FFF0";
+  update()
+}
+function update(){
+  if(!["mask","filter"].every(id=>/^[\da-f]{1,4}$/i.test($(id).value))||!$("position").value||!$("position").checkValidity()){
+    $("message").textContent="Enter an offset from 0 to 58 and one to four hex digits in each field. Showing last valid run.";return
+  }
+  $("message").textContent="Edits preserve the received FCS. Choose Good frame to clear line and length faults.";
+  const position=+$("position").value;
+  trace=simulate({frame,damage,cut,position,mask:parseInt($("mask").value,16),filter:parseInt($("filter").value,16)});
+  end=2304-cut;tx=trace.findIndex(r=>r[3]);
+  const reason=trace[end][5];
+  $("grid").replaceChildren();
+  frame.forEach((v,i)=>{
+    const b=button("grid",hex(v),()=>select(i));b.title="Byte "+i;b.className=i>=60?"fcs":i===position||i===position+1?"field":"";
+    b.classList.toggle("edited",i<60&&fresh[i]!==v);
+  });select(choice);
+  [...$("cases").children].forEach((b,i)=>b.classList.toggle("on",i===preset));
+  $("verdict").textContent=["Idle","Reply sent","Line fault","Short frame","Bad FCS","Filter miss","Busy"][reason];
+  $("verdict").style.color=reason===1?"#98f0cd":"#ffb395";$("clock").textContent="DECISION · T"+end;
+  $("reason").textContent=["","All four checks passed. The request qualified for a reply.","One flipped line sample broke the Manchester timing rules.","Carrier ended before the complete frame arrived.","The received bits do not leave the expected DEBB20E3 residue.",frame[12]!==136||frame[13]!==181?"The EtherType differs from 88B5.":"The masked field differs from the selected value.","A previous response is pending."][reason];
+  $("residue").textContent=hex(trace[end-1][6],8);$("value").textContent=hex(trace[end][7],4);
+  $("start").textContent=tx<0?"—":"T"+tx;
+  const bytes=[];
+  if(tx>=0)for(let t=tx+256;t<tx+2304;t+=32){
+    let v=0;for(let k=0;k<8;k++)v|=trace[t+4*k+2][4]<<k;bytes.push(v)
+  }
+  $("reply").textContent=bytes.length?bytes.map(x=>hex(x)).join(" "):"TX enable stayed low for the entire run.";
+  $("hint").textContent=tx<0?"Use the clock cursor to inspect the rejected frame.":"64 bytes · FCS "+(crc(bytes)===0x2144df1c?"verified":"mismatch")+" · "+((tx-end)*25/1000).toFixed(3)+" µs from decision to first TX sample";
+  $("time").max=trace.length-1;$("transmit").disabled=tx<0;seek(damage<0?end:damage)
+}
+function seek(t){$("time").value=t;draw()}
+function draw(){
+  const t=+$("time").value,c=$("wave"),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;
+  c.width=w*d;c.height=h*d;
+  const ctx=c.getContext("2d");ctx.scale(d,d);
+  const n=+$("span").value||trace.length;lo=Math.min(trace.length-n,Math.max(0,t-n/2));hi=lo+n;
+  const x=i=>72+(w-78)*(i-lo)/n;
+  ctx.font="12px monospace";
+  for(let j=0;j<5;j++){
+    const y=j*36+26;ctx.fillStyle=["#94badb","#82c6ef","#e6bb7a","#78d8c8","#9df2be"][j];
+    ctx.fillText(["RX","Carrier","Queue","TX en","TX"][j],0,y-4);ctx.strokeStyle=ctx.fillStyle;ctx.beginPath();
+    for(let i=lo;i<hi;i++){const b=y-trace[i][j]*15;ctx.lineTo(x(i),b);ctx.lineTo(x(i+1),b)}
+    ctx.stroke()
+  }
+  ctx.fillStyle="#ffdd97";ctx.fillRect(x(t),0,1.5,178);ctx.fillText("T"+lo,72,198);ctx.fillText("T"+(hi-1),w-58,198);
+  $("cursor").textContent="T"+t+" · "+(t*.025).toFixed(3)+" µs · CRC "+hex(trace[t][6],8)
+}
+names.forEach((n,i)=>button("cases",n,()=>load(i)));
+for(const id of ["filter","mask","position"])$(id).oninput=()=>{preset=-1;update()};
+$("repair").onclick=()=>{preset=-1;repair();update()};
+$("wave").onclick=e=>seek(Math.round(lo+(e.offsetX-72)*(hi-lo)/($("wave").clientWidth-78)));
+$("time").oninput=$("span").onchange=window.onresize=draw;
+$("before").onclick=()=>seek(+$("time").value-1);$("after").onclick=()=>seek(+$("time").value+1);
+$("check").onclick=()=>seek(end);$("transmit").onclick=()=>seek(tx);
+$("download").onclick=()=>{
+  const ids="abcde",v=["$timescale 1ns $end","$scope module ethernet $end"];
+  ["rx","carrier","queued","tx_enable","tx"].forEach((n,i)=>v.push("$var wire 1 "+ids[i]+" "+n+" $end"));
+  v.push("$upscope $end","$enddefinitions $end");
+  trace.forEach((r,t)=>{v.push("#"+t*25);for(let j=0;j<5;j++)if(!t||trace[t-1][j]!==r[j])v.push(r[j]+ids[j])});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v.join("\n")+"\n"]));a.download="rivet-frame.vcd";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+$("foot").textContent="Offline simulation of rivet_ethernet · "+net.gates.length/5+" combinational gates · "+net.flops.length/2+" registers · ideal 25 ns clock · synchronized inputs · no pad delays or analog PHY · src/ethernet.v SHA-256 "+net.sha;
+load(location.hash==="#fcs"?1:0);
+</script></html>
