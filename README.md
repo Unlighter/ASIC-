@@ -23,6 +23,22 @@ supports autonomous low-speed USB HID and Manchester Ethernet.
 
 [Explore the routed layers](lab/Die.html) · [Reach SRAM candidate](docs/reach.md) · [Compare builds](docs/physical.md#which-build)
 
+## Change a bit and follow the reply
+
+[Download the offline Ethernet inspector](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Frame.html).
+Choose **Bad FCS** and **Recompute FCS**. Flip the low bit of byte 14
+and repair the FCS again. The frame is intact, but the filter now rejects
+it. The inspector evaluates the synthesized Ethernet block on every clock.
+[Replay the same fault in Verilog](docs/workbench.md) or export VCD.
+
+[Compile an overlapping byte recognizer](docs/workbench.md#handle-overlapping-requests)
+and check it against the routed chip. The same guide covers two-slot startup
+from an external FPGA, the text and MCP interfaces, and a full-die 3D export.
+
+[Weave](docs/weave.md) is a separate four-processor research target with
+private program memories, exception handlers and ring transfers. The
+[released GDS](docs/physical.md) implements Relay.
+
 ## Put the released chip to a new test
 
 Save [Field.html](lab/Field.html) locally. A malformed Manchester pair

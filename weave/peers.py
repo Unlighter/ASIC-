@@ -229,3 +229,74 @@ async def crc_stream(dut):
     await ClockCycles(dut.clk, 8)
     raw = await query(dut, 8) | (await query(dut, 9) << 16)
     assert int(f"{raw:032b}"[::-1],2)^0xffffffff == zlib.crc32(payload)
+
+
+@cocotb.test()
+async def continuous_block(dut):
+    """Decode an entire 192-frame block alongside a controller poll."""
+    from pathlib import Path
+    from spdif import source
+    await start(dut,40690)
+    await upload(dut, 0, source())
+    await upload(dut, 1, (Path(__file__).parent/"examples/controller.w").read_text())
+    await upload(dut, 2, "delay 3000\nrecv r0 4096\nrecv r1 4096\nhalt")
+    await send(dut,0x40,7)
+    # send() has a fixed SPI recovery interval. Restart under a common
+    # trigger to measure the very first edge of the transmitted block.
+    await write(dut,0x41,7)
+    await write(dut,0x42)
+    launch = cocotb.start_soon(send(dut,0x40,7))
+    for _ in range(400):
+        await FallingEdge(dut.clk)
+        if int(dut.uio_oe.value)&1:
+            break
+    else:
+        raise AssertionError("missing start")
+    line = []
+    falling = []
+    rising = []
+    latch = []
+    prior = 0
+    buttons = 0x9520
+    for tick in range(192*2*64*4+32):
+        pins = int(dut.uio_out.value)
+        assert int(dut.uio_oe.value)&13 == 13
+        line.append(pins&1)
+        if tick<5500:
+            if pins&8:
+                latch.append(tick)
+            if prior&4 and not pins&4:
+                falling.append(tick)
+            if not prior&4 and pins&4 and tick:
+                rising.append(tick)
+            if len(rising)<16:
+                bit = 1-(buttons>>(15-len(rising))&1)
+                dut.ui_in.value = 4 | bit<<4
+            prior = pins
+        await FallingEdge(dut.clk)
+    await launch
+    assert latch==list(range(295))
+    assert len(falling)==len(rising)==16
+    assert all(b-a==147 for a,b in zip(falling,rising))
+    assert all(146<=b-a<=148 for a,b in zip(rising,falling[1:]))
+    assert await query(dut,0x26,0)==buttons>>8
+    assert await query(dut,0x26,1)==buttons&255
+    # An independent decoder observes constant halves, all transitions,
+    # PCM silence, V/U/C/P bits, alternating channels and the next block.
+    assert all(line[i:i+4]==[line[i]]*4 for i in range(0,len(line),4))
+    cells = line[::4]
+    status = [0,0]
+    for frame in range(192):
+        for channel in range(2):
+            offset = (2*frame+channel)*64
+            sub = cells[offset:offset+64]
+            preamble = int("".join(map(str,sub[:8])),2)
+            assert preamble==(0xe4 if channel else 0xe2 if frame else 0xe8)
+            bits = []
+            for k in range(8,64,2):
+                assert sub[k-1]!=sub[k]
+                bits.append(sub[k]^sub[k+1])
+            assert bits[:26]==[0]*26 and sum(bits)%2==0
+            status[channel] |= bits[26]<<frame
+    assert status==[2<<24,2<<24]
+    assert cells[-8:]==[1,1,1,0,1,0,0,0]
