@@ -1,0 +1,46 @@
+name: Reach
+on:
+  workflow_dispatch:
+  push:
+    paths: ['reach/**', 'src/**', 'fpga/**', '.github/workflows/reach.yml']
+permissions:
+  contents: read
+jobs:
+  pins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - run: pip install -r test/requirements.txt
+      - run: make reach reach-ihp
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pin-replays
+          path: |
+            build/reach.xml
+            build/ihp.xml
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Fetch pinned OSS CAD Suite
+        run: |
+          curl --retry 4 --retry-all-errors -fLsS -o suite.tgz https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-24/oss-cad-suite-linux-x64-20261224.tgz
+          echo "e03ee55dc14c2a23e9b7d215fbf03199ae9698ed29b80eef66c91125a3f38ad5  suite.tgz" | sha256sum -c -
+          tar -xzf suite.tgz
+          echo "$PWD/oss-cad-suite/bin" >> "$GITHUB_PATH"
+      - run: make reach-fpga
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reach-ecp5
+          path: |
+            build/reach-synth.log
+            build/reach-route.json
+            build/reach-route.log

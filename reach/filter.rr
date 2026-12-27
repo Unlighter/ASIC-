@@ -1,0 +1,15 @@
+# RMII policy. Reply only to a matching frame with an odd field.
+# The returned tag is the XOR of the two captured bytes.
+poll: read r0 events
+andi r0 1
+jz r0 poll
+read r1 fieldhi
+read r2 fieldlo
+xor r1 r2
+publish r1
+andi r2 1
+approve r2
+drain: read r0 events
+andi r0 1
+jnz r0 drain
+jump poll

@@ -1,0 +1,6 @@
+# Poll the synchronized user pins. The interrupt endpoint freezes the
+# published byte on first transmission and releases it on a valid ACK.
+loop: read r0 pins
+xori r0 0xa5
+publish r0
+jump loop
