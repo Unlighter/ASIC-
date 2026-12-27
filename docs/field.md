@@ -48,6 +48,16 @@ symbol need not meet the timing of a particular external standard.
 | NRZI | 18 | 26 | Zero changes the level. No invalid symbols |
 | Five-ones stuffing | 53 | 58 | Insert zero immediately after the fifth consecutive one |
 
+## Routed replay
+
+The [pin job](https://github.com/Unlighter/ASIC-/actions/runs/52092136265/job/161073162966)
+passed all 47 sequences. The local run also matched every sample of the
+four processor outputs for **745,865 clocks**, including SPI uploads.
+The SHA-256 of both one-byte-per-clock output files was
+`e0983bc3c181f4464b8944ad958e2a8576f234b992680e6d61e398a3142d8d6e`.
+The low nibble holds UO4 through UO1. See the reproduction notes below
+for the standard-cell model assumptions.
+
 ### Program a different code
 
 A row contains one entry for each input bit. Each entry holds a destination

@@ -175,9 +175,17 @@ reported 60.47 MHz after routing at a 50 MHz target, four DP16KD blocks,
 5,999 combinational elements and 1,582 flip-flops. This is an unconstrained
 pin placement estimate. No board measurement or bitstream is implied.
 The [SRAM integration guide](https://kdp1965.github.io/ihp-um-janestreet-prism/ihp_sram_macro.html)
-explains IHP macro packaging. Our CMOS5L experiment uses Metal4 straps,
-checks the full layout with KLayout and disables Magic abstract overlap
-checks for this target. Review the independent flow before using it.
+explains IHP macro packaging. The experiment uses Metal4 straps and requests full
+KLayout DRC in place of Magic abstract overlap checks for the SRAMs.
+
+**Physical status.** The [separate 50 MHz attempt](https://github.com/Unlighter/ASIC-/actions/runs/52064578771)
+reached detailed routing. The earlier OpenROAD connectivity checks
+reported PSM-0069 on both VPWR and VGND. After six hours the runner
+stopped during iteration 52 of a routing pass. The last progress line
+reported 380 violations. No final DRC, precheck, gate replay or timing
+signoff is available for Reach. The SRAM power grid needs to be checked
+with the full macro geometry before further routing. Use the
+[40 MHz Relay layout](physical.md) for physical evaluation.
 
 ## Controller diagnostic
 
