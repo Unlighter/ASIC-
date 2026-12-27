@@ -48,6 +48,8 @@ module rivet_rmii (
                           index == 16 ? tag : body;
     wire check = number >= 8 && index >= size;
     wire [1:0] pair = check ? ~outgoing[1:0] : byte_out[{sub,1'b0} +: 2];
+    wire [31:0] next_rx = update(crc,rx);
+    wire [31:0] next_tx = update(outgoing,pair);
     assign pads = {pending,sending,sending ? pair : 2'b0};
 
     always @(posedge clk) begin
@@ -83,7 +85,7 @@ module rivet_rmii (
                 if (rx_error || sending) invalid <= 1;
                 shift <= {rx,shift[5:2]};
                 phase <= phase + 1'b1;
-                if (count >= 8) crc <= update(crc,rx);
+                if (count >= 8) crc <= next_rx;
                 if (phase == 3) begin
                     if (count < 7 && octet != 8'h55) invalid <= 1;
                     if (count == 7 && octet != 8'hd5) invalid <= 1;
@@ -131,7 +133,7 @@ module rivet_rmii (
             if (sending) begin
                 sub <= sub + 1'b1;
                 if (number >= 8)
-                    outgoing <= check ? outgoing >> 2 : update(outgoing,pair);
+                    outgoing <= check ? outgoing >> 2 : next_tx;
                 if (sub == 3) begin
                     number <= number + 1'b1;
                     if (number >= 8 && index < 6) destination <= destination << 8;
