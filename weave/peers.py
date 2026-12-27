@@ -1,4 +1,5 @@
 """Pin-only tests. No simulator memory access or instruction injection."""
+import os
 import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge
 from test import start, send
@@ -28,7 +29,7 @@ async def upload(dut, n, source, peer=False):
 
 @cocotb.test()
 async def capacity(dut):
-    await start(dut)
+    await start(dut, int(os.getenv("WEAVE_PERIOD_PS","25000")))
     for n in range(4):
         await upload(dut, n, f"addi r0 {n+1}\n"*255 + "halt")
         assert await query(dut, n*16+5) == 256
@@ -42,7 +43,7 @@ async def capacity(dut):
 
 @cocotb.test()
 async def isolation(dut):
-    await start(dut)
+    await start(dut, int(os.getenv("WEAVE_PERIOD_PS","25000")))
     await upload(dut, 0, "drive 10\nmark 1\nloop: jump loop")
     for error in (dict(length=31), dict(length=33), dict(flip=128)):
         await send(dut, 0x40, 1, **error)
@@ -83,7 +84,7 @@ async def isolation(dut):
 
 @cocotb.test()
 async def delegated_boot(dut):
-    await start(dut)
+    await start(dut, int(os.getenv("WEAVE_PERIOD_PS","25000")))
     target = assemble(".entry boot\nhalt\nboot: li r5 93\ndrive z1\nloop: jump loop")
     loader = ""
     for word in target.words:
@@ -113,7 +114,7 @@ async def delegated_boot(dut):
 @cocotb.test()
 async def uart_to_spi(dut):
     from pathlib import Path
-    await start(dut)
+    await start(dut, int(os.getenv("WEAVE_PERIOD_PS","25000")))
     for n, name in enumerate(("uart", "filter", "spi", "receipt")):
         await upload(dut, n, (Path(__file__).parent/"examples"/(name+".w")).read_text())
     await write(dut, 0x40, 15)
@@ -169,7 +170,7 @@ async def uart_to_spi(dut):
 async def streaming(dut):
     from stream import compile_table
     from symbols import pair
-    await start(dut)
+    await start(dut, int(os.getenv("WEAVE_PERIOD_PS","25000")))
     for i, name in enumerate(("manchester","nrzi","stuff5","manchester")):
         await upload(dut, i, compile_table(pair(name)[int(i==3)]))
     await write(dut, 0x40, 15)
@@ -211,7 +212,7 @@ async def streaming(dut):
 @cocotb.test()
 async def crc_stream(dut):
     import zlib
-    await start(dut)
+    await start(dut, int(os.getenv("WEAVE_PERIOD_PS","25000")))
     payload = b"123456789"
     bits = [(b >> i) & 1 for b in payload for i in range(8)]
     code = [".poly 0x04c11db7", ".seed 0xffffffff", "arm: fork 3 arm begin","begin: mark 1"]

@@ -7,6 +7,12 @@ import shutil
 import subprocess
 import sys
 
+from argparse import ArgumentParser
+
+cli = ArgumentParser(description=__doc__)
+cli.add_argument("--fast",action="store_true",help="50 MHz target and shorter SRAM nets")
+fast = cli.parse_args().fast
+
 stage = Path("build/weave-tile")
 src = stage/"src"
 src.mkdir(parents=True,exist_ok=True)
@@ -53,6 +59,16 @@ config.update(ROUTING_OBSTRUCTIONS=obstructions,PDN_CFG="dir::supply.tcl",CLOCK_
               FP_MACRO_VERTICAL_HALO=0.48,GRT_MACRO_EXTENSION=2,
               RUN_MAGIC_DRC=False,ERROR_ON_ILLEGAL_OVERLAPS=False,
               RUN_KLAYOUT_DRC=True,KLAYOUT_DRC_RUNSET="pdk_dir::libs.tech/klayout/tech/drc/ihp-sg13cmos5l.drc")
+if fast:
+    # Shorter segments on the long peer-write buses. Allow extra headroom
+    # for post-route coupling and SRAM pin loads at the slow corner.
+    config.update(CLOCK_PERIOD=20,
+                  DESIGN_REPAIR_MAX_WIRE_LENGTH=135,
+                  DESIGN_REPAIR_MAX_SLEW_PCT=62,
+                  DESIGN_REPAIR_MAX_CAP_PCT=48,
+                  GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=145,
+                  GRT_DESIGN_REPAIR_MAX_SLEW_PCT=62,
+                  GRT_DESIGN_REPAIR_MAX_CAP_PCT=48)
 (src/"config.json").write_text(json.dumps(config,indent=2)+"\n")
 (src/"macros").mkdir(exist_ok=True)
 model = (Path("build/reach")/(name+".v")).read_text()
@@ -79,6 +95,8 @@ for port, names in [
     ("uo", "MISO marker0 marker1 marker2 marker3 active handling bad_frame"),
     ("uio", "A0 A1 B0 B1 C0 C1 D0 D1")]:
     info += "".join(f'  {port}[{i}]: "{label}"\n' for i,label in enumerate(names.split()))
+if fast:
+    info = info.replace("40000000","50000000")
 (stage/"info.yaml").write_text(info+"\nyaml_version: 6\n")
 test = stage/"test"
 test.mkdir(exist_ok=True)
@@ -93,4 +111,6 @@ export COCOTB_TEST_FILTER = peers[.][id]
 export PYTHONPATH := $(CURDIR)/../tools:$(CURDIR)/../weave:$(PYTHONPATH)
 COMPILE_ARGS += -DFUNCTIONAL
 VERILOG_SOURCES += $(wildcard $(CURDIR)/RM_*.v)""")
+if fast:
+    make = make.replace("export COCOTB_TEST_FILTER = peers[.][id]","export WEAVE_PERIOD_PS = 20000")
 (test/"Makefile").write_text(make)
