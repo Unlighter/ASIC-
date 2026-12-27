@@ -28,7 +28,8 @@ for pvt in ("typ_1p20V_25C","fast_1p32V_m40C","slow_1p08V_125C"):
 macro = dict(instances=macros,lib=lib,lef=[base+"lef/"+name+".lef"],
              gds=[base+"gds/"+name+".gds"],spice=[base+"cdl/"+name+".cdl"],
              nl=["dir::macros/"+name+".v"])
-config.update(CLOCK_PERIOD=20,SYNTH_STRATEGY="AREA 0",PL_TARGET_DENSITY_PCT=76,
+shutil.copyfile("reach/supply.tcl",src/"supply.tcl")
+config.update(PDN_CFG="dir::supply.tcl",CLOCK_PERIOD=20,SYNTH_STRATEGY="AREA 0",PL_TARGET_DENSITY_PCT=76,
               STA_MACRO_PRIORITIZE_NL=False,MACROS={name:macro},
               PDN_MACRO_CONNECTIONS=connections,PDN_VPITCH=44.96,
               PDN_VSPACING=3.52,PDN_VOFFSET=6.15,PDN_HORIZONTAL_HALO=2,
