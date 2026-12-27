@@ -1,0 +1,83 @@
+// The SPI host owns an idle store unless it explicitly grants the
+// preceding engine a single bounded upload. No running store is writable.
+`default_nettype none
+module weave_station (
+    input wire clk, reset, accept, selected, group_start, stop,
+    input wire [7:0] command,
+    input wire [15:0] value,
+    input wire [4:0] pins,
+    input wire [7:0] incoming,
+    input wire rx_valid, tx_free, writable, launchable,
+    input wire peer_write, peer_launch,
+    input wire [31:0] peer_data,
+    output wire ready, can_write, can_launch, active, marker, handling,
+    output wire send_byte, receive_byte, stage, release_peer,
+    output wire [31:0] patch,
+    output wire [7:0] outgoing,
+    output wire [3:0] pads,
+    output reg [15:0] reply
+);
+    reg [8:0] length, grant;
+    reg half;
+    reg [15:0] low;
+    reg [7:0] entry, vector;
+    wire [7:0] address, pc, debug, epc, cause, errors, shift;
+    wire [31:0] crc, ins;
+    wire [7:0] inputs = {shift[7],tx_free,rx_valid,pins};
+    wire [3:0] cmd = command[3:0];
+    wire open = !active && grant==0;
+    wire loaded = !half && {1'b0,entry}<length;
+    assign ready = open && loaded;
+    assign can_write = !accept && !active && length<grant;
+    assign can_launch = !accept && !active && grant!=0 && length==grant && loaded;
+    wire start = group_start || (peer_launch && can_launch);
+    wire [15:0] ack = {8'h5a,command};
+    always @* begin
+        reply = 16'he001;
+        case (cmd)
+            0: reply = {active,handling,half,grant!=0,rx_valid,tx_free,marker,|errors,pc};
+            1: if (!active) reply = ack;
+            2: if (open && !half && length<256) reply = ack;
+            3: if (open && half && length<256) reply = ack;
+            4: if (open) reply = ack;
+            5: reply = {7'd0,length};
+            6: reply = {shift,debug};
+            7: reply = {cause,epc};
+            8: reply = crc[15:0];
+            9: reply = crc[31:16];
+            10: reply = {errors,4'd0,pads};
+            11: if (open && !half && length==0 && value>0 && value<=256 &&
+                    {8'd0,entry}<value) reply = ack;
+            default: reply = 16'he001;
+        endcase
+    end
+
+    wire host = accept && selected && reply==ack;
+    wire remote = peer_write && can_write;
+    wire write = !reset && (remote || (host && cmd==3));
+    wire [31:0] word = remote ? peer_data : {value,low};
+    rivet_bank store(clk,write,write ? length[7:0] : address,word,ins);
+    always @(posedge clk) begin
+        if (reset) begin
+            length <= 0;
+            half <= 0;
+            grant <= 0;
+            low <= 0;
+            entry <= 0;
+            vector <= 255;
+        end else begin
+            if ((host && cmd==1) || (stop && grant!=0)) begin length <= 0; half <= 0; end
+            if (host && cmd==2) begin low <= value; half <= 1; end
+            if (write) begin length <= length+1'b1; half <= 0; end
+            if (host && cmd==4) begin entry <= value[7:0]; vector <= value[15:8]; end
+            if (host && cmd==11) grant <= value[8:0];
+            if (start || stop || (host && cmd==1)) grant <= 0;
+        end
+    end
+    weave_engine engine(
+        clk,reset,start,stop,entry,vector,inputs,incoming,length,rx_valid,tx_free,
+        writable,launchable,ins,value[2:0],address,outgoing,debug,
+        send_byte,receive_byte,stage,release_peer,patch,active,handling,
+        marker,pads,pc,epc,cause,errors,shift,crc
+    );
+endmodule
