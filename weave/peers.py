@@ -108,3 +108,124 @@ async def delegated_boot(dut):
     assert await query(dut, 0x40, 1) == 0xe040
     await write(dut, 0x41, 1)
     assert await query(dut, 5) == 0
+
+
+@cocotb.test()
+async def uart_to_spi(dut):
+    from pathlib import Path
+    await start(dut)
+    for n, name in enumerate(("uart", "filter", "spi", "receipt")):
+        await upload(dut, n, (Path(__file__).parent/"examples"/(name+".w")).read_text())
+    await write(dut, 0x40, 15)
+    got, edges = [], []
+
+    async def read_spi():
+        prior, selected = False, False
+        while True:
+            await FallingEdge(dut.clk)
+            cs = bool(int(dut.uo_out.value) & 8)
+            pads = int(dut.uio_out.value)
+            clk = bool(pads & 32)
+            if cs:
+                assert int(dut.uio_oe.value) & 48 == 48
+                if clk and not prior:
+                    edges.append((pads >> 4) & 1)
+            if selected and not cs:
+                assert len(edges) == 8
+                got.append(int("".join(map(str,edges)),2))
+                edges.clear()
+            prior, selected = clk, cs
+
+    reader = cocotb.start_soon(read_spi())
+
+    async def transmit(byte, stop=1):
+        for bit in [0]+[(byte >> i) & 1 for i in range(8)]+[stop]:
+            dut.uio_in.value = 254 | bit
+            await ClockCycles(dut.clk,40)
+        dut.uio_in.value = 255
+        await ClockCycles(dut.clk,100)
+
+    await transmit(0x7e,0)
+    assert not got
+    for b in (0x01,0xa7,0xff,0):
+        await transmit(b)
+    expected = [0x5b,0xfd,0xa5,0x5a]
+    assert got == expected
+    assert await query(dut, 6, 1) == sum(expected)%256
+    assert await query(dut, 6, 7) == 3
+    assert await query(dut, 10) == 0x100
+    # Change the transform between frames without restarting the UART or checksum.
+    await write(dut, 0x41, 2)
+    await upload(dut, 1, "again: recv r0 4096\nnot r0 r0\nsend r0 32\njump again")
+    await write(dut, 0x40, 2)
+    await transmit(0x06)
+    assert got == expected+[249]
+    assert await query(dut, 6, 1) == (sum(expected)+249)%256
+    assert await query(dut, 0x43) & 15 == 15
+    reader.cancel()
+
+
+@cocotb.test()
+async def streaming(dut):
+    from stream import compile_table
+    from symbols import pair
+    await start(dut)
+    for i, name in enumerate(("manchester","nrzi","stuff5","manchester")):
+        await upload(dut, i, compile_table(pair(name)[int(i==3)]))
+    await write(dut, 0x40, 15)
+    bits = "11111011111111110000100010010001"
+    encoded = "".join("10" if c=="1" else "01" for c in bits)
+    nrzi, level = [], 0
+    for c in bits*2:
+        level ^= int(c=="0")
+        nrzi.append(str(level))
+    stuffed = (bits*2).replace("11111","111110")
+    # Feed the decoder one corrupted pair followed by valid pairs.
+    decoder = "11"+encoded[2:]
+    streams = (bits*2, "".join(nrzi), stuffed, decoder)
+    output = ["","","",""]
+    await FallingEdge(dut.clk)
+    dut.ui_in.value = 132
+    await FallingEdge(dut.clk)
+    for i in range(67):
+        await FallingEdge(dut.clk)
+        if i < 64:
+            probes = int(bits[(i//2)%32]) | (int(bits[i%32]) << 1)
+            # The stuffing encoder ignores one input on each inserted zero.
+            probes |= int(stuffed[i]) << 2 | int(decoder[i]) << 3
+            dut.ui_in.value = 132 | probes << 3
+        if i >= 3:
+            assert int(dut.uo_out.value) & 30 == 30
+            value = int(dut.uio_out.value)
+            oe = int(dut.uio_oe.value)
+            for n in range(4):
+                drive = (oe >> (2*n)) & 3
+                assert drive in (0,3)
+                output[n] += "z" if drive==0 else "01!?"[(value >> (2*n)) & 3]
+    assert output[0] == encoded, (output[0],encoded)
+    assert output[1] == streams[1]
+    assert output[2] == stuffed[:64]
+    assert output[3] == "z!"+"".join("z"+b for b in bits[1:])
+
+
+@cocotb.test()
+async def crc_stream(dut):
+    import zlib
+    await start(dut)
+    payload = b"123456789"
+    bits = [(b >> i) & 1 for b in payload for i in range(8)]
+    code = [".poly 0x04c11db7", ".seed 0xffffffff", "arm: fork 3 arm begin","begin: mark 1"]
+    for i in range(len(bits)):
+        code.append(f"b{i}: sample 2 zz zz b{i+1} b{i+1}")
+    await upload(dut, 0, "\n".join(code+[f"b{len(bits)}: halt"]))
+    await write(dut, 0x40, 1)
+    await FallingEdge(dut.clk)
+    dut.ui_in.value = 132
+    await FallingEdge(dut.clk)
+    await FallingEdge(dut.clk)
+    for bit in bits:
+        dut.ui_in.value = 132 | bit << 3
+        await FallingEdge(dut.clk)
+    await ClockCycles(dut.clk, 8)
+    raw = await query(dut, 8) | (await query(dut, 9) << 16)
+    assert int(f"{raw:032b}"[::-1],2)^0xffffffff == zlib.crc32(payload)
