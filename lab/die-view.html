@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivet · Inside the routed chip</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1660px;background:#091317;color:#f0f5ee;font:16px/1.5 system-ui,sans-serif;padding:0 4vw}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding:23px 0;border-bottom:1px solid #274047}
+h1{font-size:clamp(32px,4vw,58px);letter-spacing:-.045em;line-height:1;margin:28px 0}
+strong{color:#93e8c8;font-size:24px}small,button,label,output,code{font:14px/1.5 monospace}
+small,output,p{color:#a2b8be}main{display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:20px;margin:16px 0}
+aside,article{background:#0e1c21;border:1px solid #2c424a;border-radius:12px;overflow:hidden}
+article{position:relative;background:radial-gradient(ellipse at center,#192e35,#071115)}
+button{color:inherit;cursor:pointer;padding:8px 14px;background:#10222a;border:1px solid #3d5761;border-radius:6px}
+button[aria-pressed=true],button:hover{background:#96ebce;color:#0d2227}
+canvas{display:block;width:100%;height:100%;min-height:510px;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}aside{padding:18px 20px}aside label{display:block}aside p{font-size:13px;margin:7px 0 10px}
+input{accent-color:#89e6c6}input[type=range]{width:100%;margin:5px 0 14px}h2{font-size:17px;letter-spacing:-.02em;margin:0 0 10px}
+#layers label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}i{height:10px;width:10px;border-radius:2px}output{margin-left:auto}
+#origin,#how{position:absolute;left:16px;background:#071115dc;padding:5px 9px;pointer-events:none;border-radius:4px}#origin{top:12px}#how{bottom:12px}
+hr{border:none;border-top:1px solid #29444b;margin:15px 0}footer{margin:10px 0 32px;color:#aac1c7;font-size:14px}code{overflow-wrap:anywhere;color:#86d3be}
+@media(max-width:890px){main{grid-template-columns:1fr}canvas{height:58vh;min-height:360px}#how{font-size:11px}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}hr{display:none}}
+@media(max-width:450px){aside{display:block}hr{display:block}small{font-size:12px}button{padding:7px 9px}}
+</style>
+<header><strong>Rivet</strong><small>CMOS5L &nbsp; / &nbsp; 8 × 4 &nbsp; / &nbsp; ROUTED GEOMETRY</small></header>
+<h1>Inside the interconnect</h1>
+<nav id="sites" aria-label="Layout samples"></nav>
+<main>
+<article><canvas id="die" aria-label="Projected metal layers from the routed Rivet layout"></canvas>
+<small id="origin"></small><small id="how">Drag to rotate · Scroll to zoom · Shift + drag to pan</small></article>
+<aside><div><h2>Projection</h2>
+<label>Layer spacing<input type="range" id="gap" min="2" max="60" value="19"></label>
+<label>Elevation<input type="range" id="elev" min="8" max="90" value="29"></label>
+<label>Rotation<input type="range" id="rot" min="-180" max="180" value="-24"></label>
+<div class="row"><button id="plan">Top view</button><button id="reset">Reset</button></div></div>
+<hr><div><h2>Drawing layers</h2><div id="layers"></div>
+<p>Counts show rectangle fragments after clipping and removal of identical shapes. Click a layer to hide or restore it.</p></div>
+</aside>
+</main>
+<footer>
+<p>These are three windows from the verified Rivet layout. Horizontal coordinates use micrometres from the lower left of the die. Vertical spacing and thickness are illustrative. Only metal and via drawing shapes are shown. A geometric overlap does not establish electrical connectivity.</p>
+GDS SHA-256 &nbsp;<code id="digest"></code>
+</footer>
+<script>
+"use strict";
+const data=/*GDS*/null;
+if(!data)throw Error("Open Die.html after running python3 tools/die.py");
+const $=s=>document.getElementById(s), canvas=$("die"), ctx=canvas.getContext("2d");
+$("digest").textContent=data.digest;
+const palette=["#4986ae","#a0d8f1","#4ad2bd","#c9fff6","#df814f","#ffe2ac","#ffcd65"];
+const shown=palette.map(()=>true);
+let region, zoom=1, left=0, down=0, drag=null;
+function shade(color,k){
+  const c=parseInt(color.slice(1),16);
+  return "rgb("+[16,8,0].map(s=>Math.round(((c>>s)&255)*k)).join(",")+")";
+}
+function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const a=+$("rot").value*Math.PI/180,e=+$("elev").value*Math.PI/180;
+  const c=Math.cos(a),s=Math.sin(a),f=Math.sin(e),g=Math.cos(e);
+  const pitch=+$("gap").value/10;
+  const scale=zoom*Math.min((w-18)/(Math.abs(c)*region.w+Math.abs(s)*region.h),
+     (h-54)/((Math.abs(s)*region.w+Math.abs(c)*region.h)*f+(pitch*3+0.24)*g));
+  function point(x,y,z){
+    x=x/1000-region.w/2;y=y/1000-region.h/2;
+    return [w/2+left+(c*x-s*y)*scale,h/2+down-((s*x+c*y)*f+(z-pitch*1.5)*g)*scale];
+  }
+  function face(path,a,b,c,d){
+    path.moveTo(...a);path.lineTo(...b);path.lineTo(...c);path.lineTo(...d);path.closePath();
+  }
+  region.layers.forEach((geo,i)=>{
+    if(!shown[i])return;
+    const z=(i>>1)*pitch, top=i%2?z+pitch:z+0.17,base=i%2?z+0.17:z;
+    const front=new Path2D(),side=new Path2D(),lid=new Path2D();
+    for(let n=0;n<geo.length;n+=4){
+      const x=geo[n],y=geo[n+1],u=geo[n+2],v=geo[n+3];
+      const near=c>0?y:v,edge=s>0?x:u;
+      face(front,point(x,near,base),point(u,near,base),point(u,near,top),point(x,near,top));
+      face(side,point(edge,y,base),point(edge,v,base),point(edge,v,top),point(edge,y,top));
+      face(lid,point(x,y,top),point(u,y,top),point(u,v,top),point(x,v,top));
+    }
+    for(const [p,k] of [[front,.52],[side,.72],[lid,1]]){
+      ctx.fillStyle=shade(palette[i],k);ctx.fill(p);
+    }
+  });
+}
+function center(){
+  zoom=1;left=down=0;
+  $("gap").value=19;$("elev").value=29;$("rot").value=-24;
+  draw();
+}
+function select(r){
+  region=r;
+  $("origin").textContent=r.w+" × "+r.h+" µm  ·  ("+r.x+", "+r.y+")";
+  [...$("sites").children].forEach((b,i)=>b.setAttribute("aria-pressed",r===data.regions[i]));
+  $("layers").replaceChildren();
+  for(let i=6;i>=0;i--){
+    const l=document.createElement("label"),box=document.createElement("input");
+    box.type="checkbox";box.checked=shown[i];
+    box.onchange=()=>{shown[i]=box.checked;draw()};
+    const mark=document.createElement("i"),count=document.createElement("output");
+    mark.style.background=palette[i];count.textContent=r.layers[i].length/4;
+    l.append(box,mark,(i%2?"Via ":"Metal ")+(1+(i>>1)),count);
+    $("layers").append(l);
+  }
+  center();
+}
+for(const r of data.regions){
+  const b=document.createElement("button");b.textContent=r.name;
+  b.onclick=()=>select(r);$("sites").append(b);
+}
+$("reset").onclick=()=>{shown.fill(true);select(region)};
+$("plan").onclick=()=>{center();$("rot").value=0;$("elev").value=90;draw()};
+for(const id of ["elev","rot","gap"])$(id).oninput=draw;
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,a:+$("rot").value,b:+$("elev").value,left,down,pan:e.shiftKey};
+};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  const x=e.clientX-drag.x,y=e.clientY-drag.y;
+  if(drag.pan){left=drag.left+x;down=drag.down+y}
+  else{$("rot").value=drag.a+x*.35;$("elev").value=drag.b-y*.32}
+  draw();
+};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(8,zoom*Math.exp(-e.deltaY*.001)));draw()};
+select(data.regions[1]);new ResizeObserver(draw).observe(canvas);
+</script>
+</html>

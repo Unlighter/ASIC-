@@ -82,7 +82,7 @@ def cone(source, top, name, inputs, output, sequential=False):
             assert gate == "$_DFF_P_" and ports["C"] == nets["clk"]["bits"]
             bit, = ports["D"]
         result.append(f"BitVec.ofBool {expr(bit)}")
-    if name in ("toggleD", "nrziD", "savedD", "registerOp"):
+    if name in ("toggleD", "nrziD", "savedD", "registerOp", "wirePhase"):
         assert len(free) <= 32
         args.append("(dc : BitVec 32)")
         lines.insert(0,"  let _ := dc")
@@ -94,6 +94,14 @@ def cone(source, top, name, inputs, output, sequential=False):
 
 
 print("import Std\nnamespace Gates\nset_option maxHeartbeats 12000000\n")
+
+if sys.argv[2:] == ["--reach"]:
+    module = "rivet_rmii"
+    cone("rmii",module,"dibit","crc rx","next_rx")
+    cone("rmii",module,"mayReply","invalid phase count crc type_ok position observed filter mask","eligible")
+    cone("rmii",module,"startTx","reset valid previous gap queued pending approve sending sub check index size","sending",True)
+    cone("usb","rivet_usb_tx","wirePhase","reset full state start timer ones","timer",True)
+    sys.exit(0)
 cone("lane", "rivet_bytes", "nx", "fn imm x y", "nx")
 cone("lane", "rivet_bytes", "ny", "fn imm x y saved pins", "ny")
 cone("usb", "rivet_usb_crc", "crc16", "data bit_in", "data_next")

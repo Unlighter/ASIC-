@@ -215,3 +215,14 @@ reach-pipeline:
 reach-fpga-test: reach-pipeline
 	PYTHONPATH=$(CURDIR)/reach:$(CURDIR)/tools:$$PYTHONPATH $(MAKE) -C test SRC_DIR=$(CURDIR)/build/reach-fpga PROJECT_SOURCES='lane.v witness.v usb.v ethernet.v relay.v rmii.v core.v project.v' SIM_BUILD=sim_build/pipeline COCOTB_TEST_MODULES=ports COCOTB_RESULTS_FILE=$(CURDIR)/build/pipeline.xml
 	python3 -m cocotb_tools.check_results build/pipeline.xml
+
+.PHONY: reach-proof die
+reach-proof: reach-src
+	python3 reach/prove.py
+	python3 formal/extract.py build/reach --reach >build/High.lean
+	cat reach/High.lean >>build/High.lean
+	lean -DwarningAsError=true build/High.lean
+
+die:
+	python3 tools/die.py
+	cmp build/Die.html lab/Die.html

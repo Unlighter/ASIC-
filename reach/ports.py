@@ -202,3 +202,56 @@ async def program_store(dut):
     assert await control(dut,0x48,2)==99
     await control(dut,0x44)
     assert await control(dut,0x43,1)==0xe040
+
+
+@cocotb.test()
+async def calibrated_bridge(dut):
+    """Compile a full table and visit all 256 leaves at actual lane pins."""
+    from dispatch import program
+    import json
+    table = json.loads((base/"calibration.json").read_text())
+    await start(dut)
+    for lane,name in enumerate(("uart40_rx","spi0_write")):
+        packed = rivet.assemble((base.parent/"firmware"/(name+".rv")).read_text()).packed()
+        await image(dut,list(struct.unpack(">32H",packed[1:])),lane,packed[0])
+    await load(dut,program(table))
+    assert await control(dut,0x46)==775
+    # The legacy Relay must stay locked out even with a fully populated store.
+    for _ in range(64):
+        await send(dut,0x21,0)
+    assert await control(dut,0x30,3)==0xe030
+    frames = []
+
+    async def observe():
+        old = 8
+        bits = []
+        while True:
+            await FallingEdge(dut.clk)
+            assert int(dut.ui_in.value)==4 and int(dut.uio_oe.value)==0xb0
+            pins = int(dut.uio_out.value)>>4
+            if pins&8 and not old&8:
+                assert len(bits)==8
+                frames.append(sum(b<<(7-i) for i,b in enumerate(bits)))
+                bits = []
+            if pins&2 and not old&2:
+                assert not pins&8
+                bits.append(pins&1)
+            old = pins
+
+    task = cocotb.start_soon(observe())
+    expected = []
+    for n in range(260):
+        channel, value = (n*73)&255,(n*37+3)&255
+        damage = int(n>=256)
+        for byte in (channel,value,channel^value^damage):
+            for bit in [0]+[(byte>>j)&1 for j in range(8)]+[1]:
+                await FallingEdge(dut.clk)
+                dut.uio_in.value = 254|bit
+                await ClockCycles(dut.clk,347)
+        if not damage:
+            expected.append((value+table[channel])&255)
+        await ClockCycles(dut.clk,500)
+        assert frames==expected,(n,frames[-3:],expected[-3:])
+    task.cancel()
+    assert await control(dut,0x86)==0xe006
+    assert await control(dut,0x06)==0xe006
