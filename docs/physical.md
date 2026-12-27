@@ -1,22 +1,22 @@
 # CMOS5L release
 
-[Layout and reports](../evidence/Rivet-CMOS5L.zip) · [Receipt](../evidence/receipt.json) · [Build](https://github.com/Unlighter/ASIC-/actions/runs/51913623466) · [Packaging](https://github.com/Unlighter/ASIC-/actions/runs/51930871065)
+[Layout and reports](../evidence/Rivet-CMOS5L.zip) · [Receipt](../evidence/receipt.json) · [Build](https://github.com/Unlighter/ASIC-/actions/runs/51951201238) · [Packaging](https://github.com/Unlighter/ASIC-/actions/runs/51989803630)
 
-The selected [design revision](https://github.com/Unlighter/ASIC-/tree/841961513c7102184700885d3f199174330dc922)
+The selected [design revision](https://github.com/Unlighter/ASIC-/tree/5fea1368e17bd10666cbdda085508130fcaf44e5)
 targets 8×4 Tiny Tapeout tiles on IHP SG13CMOS5L at 40 MHz.
 The design files match the release checkout byte for byte. All ten
 prechecks passed, including KLayout SG13CMOS5L DRC, pin and boundary
 checks. The original gate job and a separate
-[replay of the same netlist](https://github.com/Unlighter/ASIC-/actions/runs/51923943142)
-each passed eight tests, including low-speed USB enumeration, an
+[replay of the same netlist](https://github.com/Unlighter/ASIC-/actions/runs/51986784208)
+each passed nine tests, including low-speed USB enumeration, an
 unacknowledged interrupt report, a bad Ethernet FCS and a checked
-Manchester reply. The USB test uses a 24 MHz system clock. The
-other seven tests use 40 MHz.
+Manchester reply and autonomous forwarding from UART to SPI. The USB test uses a 24 MHz system clock. The
+other eight tests use 40 MHz.
 
 ![Distribution of logic, buffers, delay cells and flip-flops in the selected GDS](placement.svg)
 
-The GDS boundary is 1,724.16 × 710.64 µm. The flow reports 33,842
-standard cells, 565,481 µm² standard-cell area and 46.80% utilization.
+The GDS boundary is 1,724.16 × 710.64 µm. The flow reports 35,434
+standard cells, 587,537 µm² standard-cell area and 48.63% utilization.
 The plot shows one mark per selected cell at the center of its transformed
 bounds. It omits ties, fillers, decoupling capacitors, antenna cells,
 routing and vias. Regenerate with `python3 tools/placement.py` after
@@ -26,16 +26,16 @@ installing gdstk. The dots do not indicate exact cell footprints.
 
 | Nominal interconnect corner | Worst setup | Worst hold |
 |---|---:|---:|
-| Slow, 1.08 V, 125 °C | +10.370 ns | +0.598 ns |
-| Typical, 1.20 V, 25 °C | +12.096 ns | +0.282 ns |
-| Fast, 1.32 V, −40 °C | +13.043 ns | +0.105 ns |
+| Slow, 1.08 V, 125 °C | +10.577 ns | +0.609 ns |
+| Typical, 1.20 V, 25 °C | +12.119 ns | +0.288 ns |
+| Fast, 1.32 V, −40 °C | +13.046 ns | +0.110 ns |
 
 The final metrics report zero Magic DRC, LVS, antenna, max slew,
 max capacitance and max fanout violations. During development, a
 functional gate test exposed unknown startup values in the USB
 engine. The [fix](https://github.com/Unlighter/ASIC-/commit/841961513c7102184700885d3f199174330dc922)
 initializes its state and holds each Manchester half-bit across the
-correct transmit clocks. The release uses the rebuilt layout.
+correct transmit clocks. The selected layout also includes Relay.
 
 The results use the template's generic clock and I/O constraints.
 OpenROAD warned about incomplete estimates during global-route repair,
@@ -47,9 +47,9 @@ SPI limits, metastability rates, measured power or silicon frequency.
 
 ## Delay simulation
 
-The [three-corner replay](https://github.com/Unlighter/ASIC-/actions/runs/51923943135)
-passed eight tests at each corner. The adapter included 63,376 delayed
-cell inputs, 24 output nets and 59,097 cell arcs per run. The [saved
+The [three-corner replay](https://github.com/Unlighter/ASIC-/actions/runs/51986784275)
+passed nine tests at each corner. The adapter included 66,929 delayed
+cell inputs, 24 output nets and 62,513 cell arcs per run. The [saved
 results](../evidence/replay.json) record the netlist and SPEF hashes,
 test names, job links and simulated MISO delays. Compare the
 [CI excerpts](../evidence/logs/) with the original job logs.
@@ -57,9 +57,14 @@ The MISO monitor counts transitions while selected and out of reset.
 
 | Process library | Tests passed | Transitions | Simulated clock-to-MISO range |
 |---|---:|---:|---:|
-| Slow | 8/8 | 3,180 | 2.530–2.601 ns |
-| Typical | 8/8 | 3,180 | 1.614–1.673 ns |
-| Fast | 8/8 | 3,180 | 1.104–1.132 ns |
+| Slow | 9/9 | 3,762 | 2.696–2.792 ns |
+| Typical | 9/9 | 3,762 | 1.712–1.788 ns |
+| Fast | 9/9 | 3,762 | 1.163–1.202 ns |
+
+Separate [burst replays](links.md#two-clock-aligned-exchanges) exercise
+externally gated traffic at 36 and 50 MHz. Use `BURSTS=1 python3 timing/run.py slow`
+to select these two cases. The archived Tiny Tapeout closure results above
+are at 40 MHz.
 
 To regenerate the experiment, install the test requirements, Icarus
 Verilog and OpenSTA 2.0.17 as in [the workflow](../.github/workflows/delays.yml).
@@ -87,7 +92,7 @@ deliverable hashes, selected run identity, XML test names and results,
 metrics, electrical counts and setup and hold slack at all three corners.
 The ZIP includes GDS, OASIS, LEF, Verilog, nominal SPEF, resolved
 configuration, PDK metadata, final metrics, violator lists and the
-original gate and precheck results. The eight-test replay and timed
+original gate and precheck results. The nine-test replay and timed
 runs are recorded separately in the checkout.
 A digest verifies identity within a trusted checkout.
 It does not independently reproduce any tool result.

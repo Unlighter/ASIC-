@@ -175,3 +175,11 @@ or an appropriate transceiver. Never attach these logic pins directly to USB.
 half-symbol. Bits 0 and 1 are complementary. The generator sends
 least-significant bit first. This checks 10 Mbit/s symbol timing only.
 No Ethernet PHY, frame checking, collision handling or MAC is implied.
+
+## Additional clock-aligned presets
+
+The final two [bench presets](links.md#two-clock-aligned-exchanges)
+exercise a full-speed USB token and a 100 Mbit/s RMII exchange with
+external framing. Both use the same comparison logic. Each preset
+rebuilds the packet and checksum when you change the reply byte.
+Changing the payload can change how many rows fit.

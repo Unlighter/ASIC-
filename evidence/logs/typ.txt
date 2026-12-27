@@ -1,15 +1,16 @@
-https://github.com/Unlighter/ASIC-/actions/runs/51923943135/job/160537499991
-fe2becbec6c006243ffc96a390934ce8a9561cbaa43af64e78b0ad9ba72ab81a asic.v
-aa3ee8125845b0275e3aab9afe75c2bcd3ddbfd024c98ebea91fd36a21259db7 asic.spef
+https://github.com/Unlighter/ASIC-/actions/runs/51986784275/job/160735560347
+864004768d7255ff9898588d46f44c3b1b6a387c729d8252ba26a126e9e7d6bb asic.v
+4f271eb14ba30346a7df7c86c9e9a82fa1594c7c63047645196aafc85c8a11ef asic.spef
 PDK e73adb4045731ddec21634146d536380057f6a26
-63376 delayed input pins, 24 output nets, 59097 annotated cell arcs
-** test.load_exchange_and_isolation   PASS     1275025.00         337.23       3780.90  **
-** test.live_exchange                 PASS     1679650.00         302.13       5559.36  **
-** test.loopback_and_crc              PASS     1596825.00         270.82       5896.28  **
-** test.witness_round_trip            PASS     1013825.00         163.20       6212.02  **
-** test.witness_limits                PASS      355050.00          55.60       6385.69  **
-** test.i2c_fixture                   PASS     1885250.00         312.14       6039.69  **
-** test.usb_enumeration               PASS     3898833.45         370.64      10519.31  **
-** test.manchester_filter             PASS      969525.00         154.72       6266.31  **
-** TESTS=8 PASS=8 FAIL=0 SKIP=0               12673983.46        1966.49       6444.96  **
-Measured MISO 3180 transitions at 1.614..1.673 ns
+66929 delayed input pins, 24 output nets, 62513 annotated cell arcs
+** test.load_exchange_and_isolation   PASS     1275025.00         374.66       3403.14  **
+** test.live_exchange                 PASS     1679650.00         306.92       5472.51  **
+** test.loopback_and_crc              PASS     1596825.00         277.51       5754.02  **
+** test.witness_round_trip            PASS     1013825.00         170.18       5957.52  **
+** test.witness_limits                PASS      355050.00          57.80       6142.81  **
+** test.i2c_fixture                   PASS     1885250.00         316.68       5953.15  **
+** test.usb_enumeration               PASS     3898833.45         373.87      10428.37  **
+** test.manchester_filter             PASS      969525.00         161.35       6009.00  **
+** test.autonomous_bridge             PASS     2160950.00         394.12       5483.01  **
+** TESTS=9 PASS=9 FAIL=0 SKIP=0               14834933.46        2433.10       6097.12  **
+Measured MISO 3762 transitions at 1.712..1.788 ns

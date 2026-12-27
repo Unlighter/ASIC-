@@ -3,8 +3,8 @@
 Choose a clock **before** releasing reset. The same clock drives the
 host interface, both programmable lanes and the selected link. Use
 24 MHz for USB low speed or 40 MHz for Manchester Ethernet. Either
-engine can run alongside both lanes. They share pins with each other
-and Witness. They cannot both be active.
+engine can run alongside both lanes. Both share pins
+with Relay and Witness. Enable only one output mode at a time.
 
 | Pin | USB device, 24 MHz | Ethernet, 40 MHz |
 |---|---|---|
@@ -142,14 +142,14 @@ the full 16 bits, so interpret them according to the active mode.
 
 | Opcode | Operation |
 |---|---|
-| 30 | 0 releases the port, 1 selects USB, 2 selects Ethernet. Release before switching. Ethernet requires idle Witness storage with at least 30 rows and no overflow |
+| 30 | 0 releases the port, 1 selects USB, 2 selects Ethernet, 3 selects [Relay](relay.md). Release before switching. Ethernet requires idle Witness storage with at least 30 rows and no overflow |
 | 31, 32 | USB vendor and product IDs. Default FFFF and 0001 are lab placeholders. Use only identifiers you are authorized to use |
 | 33 | Ethernet type, default 88B5 |
 | 34 | Offset of the high byte of the optional field, low 11 bits, default 14 |
 | 35, 36 | Field value and mask. Mask zero disables the field check |
 | 37 | Queue a manual transmission while Ethernet is idle and the slot is empty |
-| 38 | USB status or Ethernet status. Zero in mode zero |
-| 39 | Ethernet field, high byte first |
+| 38 | USB, Ethernet or Relay status. Zero in mode zero |
+| 39 | Ethernet field, high byte first, or Relay register selected by argument bits 2–0 |
 | 3A | Selected frame size in bytes in bits 9–2 and mode in bits 1–0 |
 
 USB status has the rejected packet count modulo 16 in bits 15–12,
@@ -164,5 +164,63 @@ The [extended checks](../test/test.py) also exercise ±1.25% average
 USB symbol drift, nonzero idle value, wrong endpoint, bad data length,
 unconfigured polling, duplicate status, lost ACK, Ethernet field bounds
 and a second frame before the quiet interval expires. Run `make campaign`
-to include these cases. The standard eight-test gate replay uses the
+to include these cases. The standard nine-test gate replay uses the
 shorter host sequences.
+
+## Two clock-aligned exchanges
+
+The fixed link engines above handle live data. For a repeatable bench
+experiment, [burst.py](../tools/burst.py) compiles a complete packet and
+response to the same Witness memory used for captured protocols. This
+works with a scripted tester or digital front end that supplies aligned
+samples and an exact external window. Use **Witness** in the offline
+bench to rebuild the response, inspect the gate and change one input.
+The command-line example arms repeat mode. The browser exports one shot.
+
+```sh
+python3 tools/burst.py usb > usb-fs.hex
+python3 tools/burst.py rmii > rmii.hex
+make bursts
+```
+
+From reset, send one line per SPI transaction. Check the pipelined
+response of each write. UI3 and UI4 carry bits zero and one. Hold UI7
+high for the request samples only. UO1 and UO2 are output bits zero
+and one. UO3 is the external enable. Repeat mode rearms after success.
+A mismatch stops the comparison. Read the diagnostics and rearm as in
+[Witness](witness.md). The clock counts below start at physical pins
+and include the two sampling registers. The browser starts at the
+synchronized boundary and includes the programmed idle prefix in its
+reply display.
+
+| Experiment | Input | First active output | Store |
+|---|---|---|---:|
+| USB full speed, 36 MHz | 108 samples of an IN token for address 63 endpoint 1, D− on UI3 and D+ on UI4 | Six idle clocks after the window, then 135 clocks of DATA0 carrying FF with stuffing and CRC16 | 45 rows |
+| RMII, 50 MHz | 288 dibits from preamble through FCS, low dibit first | 48 idle clocks, then 288 dibits of the response with TX enable | 63 rows |
+
+The Ethernet example uses experimental EtherType 88B5, locally
+administered addresses ending 01 and 02, and a padded one-byte payload.
+A response swaps the addresses and changes the payload from 01 to 02.
+The compiler calculates both FCS values. Every dibit must match, including
+the incoming FCS. Other valid packets are ignored. Supply an RX-valid
+window that includes preamble and excludes any trailing carrier toggles.
+
+[The independent peer](../test/bursts.py) checks both replies twice and
+changes the first, middle and two late samples separately. None of the
+four damaged inputs may trigger a reply. Both experiments passed with
+[delays from the selected routed netlist](https://github.com/Unlighter/ASIC-/actions/runs/51987658873)
+at all three corners. The separate OpenSTA experiment checks register
+paths with a 20 ns clock and nominal SPEF.
+
+| Replay excerpt | Internal max-path slack | Internal min-path slack |
+|---|---:|---:|
+| [Slow](../evidence/logs/bursts-slow.txt) | +7.32 ns | +0.90 ns |
+| [Typical](../evidence/logs/bursts-typ.txt) | +12.07 ns | +0.56 ns |
+| [Fast](../evidence/logs/bursts-fast.txt) | +14.82 ns | +0.38 ns |
+
+50 MHz is experimental. The [Tiny Tapeout target](physical.md) remains
+40 MHz. The replay omits external I/O delay, analog behavior, clock
+tolerance and setup/hold checks in the simulator. It cannot establish
+board operation at 50 MHz. Full-speed USB here has no packet recovery,
+descriptor service or ACK tracking. RMII has no elastic buffering or
+arbitrary frame parser. For dynamic matching use the 10 Mbit/s engine.

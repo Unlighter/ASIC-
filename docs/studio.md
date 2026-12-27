@@ -1,4 +1,4 @@
-# Lane studio
+# Offline development bench
 
 Download [Rivet.html](../lab/Rivet.html), open the saved file and
 choose **Lane IDE**. The assembler, simulator, example library and
@@ -74,7 +74,7 @@ It omits electrical timing, asynchronous host SPI sampling and the
 The [browser differential test](../test/machine.js) compares every
 firmware byte and every reference clock. The optional
 [Chromium test](../test/studio.py) needs Playwright and a local Chrome
-or Chromium installation. Run it after `make vectors` and
+or Chromium installation. Run it after `make vectors protocols` and
 `python3 tools/bundle.py`.
 
 [Watch the 48-second walkthrough](Rivet-demo.mp4). To rebuild the silent
@@ -83,9 +83,34 @@ or Chromium, and FFmpeg with libx264. Run `python3 tools/bundle.py`
 followed by `python3 tools/tour.py`. The script checks the displayed
 results before capturing eight six-second views of the simulator.
 
+## Relay and waveform editing
+
+[Relay](relay.md) adds a third assembler, live register view, step and
+run controls, a UART-to-SPI system model, input schedules, source and
+image downloads, SPI upload and waveform export. Start with **bridge**
+and then try **hysteresis**. The other examples open with queued byte
+peers and a synchronized input recording. Edits run locally.
+
+In **hysteresis**, change `191 < x` to `220 < x`, build and run again.
+Open **Instructions & breakpoints**. Choose a row to stop just before
+its next fetch. Each row shows the hexadecimal PC, binary word in hex
+and decoded instruction. The current source line appears above the
+registers. **Run** resumes to the next stop or the clock budget.
+**+1 clock** advances even at a breakpoint. Source changes clear stops.
+**Save .rpy** keeps the structured source and **Save assembly** exports
+the generated register map and instruction listing. See the
+[language guide](relay.md#write-a-higher-level-program).
+
+In **Witness**, select **USB FS** or **RMII**. Change the reply byte and
+choose **Rebuild reply**. The compiler recalculates line encoding and
+checksum, then measures the combined store occupancy. Some RMII payloads
+exceed 64 rows. Change the reply or shorten its run count. **Flip a bit**
+tests the observed request separately from the stored reply. See
+[the timing and framing limits](links.md#two-clock-aligned-exchanges).
+
 ## Inspect pin traces
 
-**Pin traces** holds 12 measured windows from all eight RTL tests.
+**Pin traces** holds 14 simulated windows from all nine release tests.
 Choose **Ethernet · frame turnaround** to measure carrier fall to TX
 enable, or **I²C · reply timing** to measure an eight-clock marker.
 Select A or B with its slider. Click the plot to place it, choose a

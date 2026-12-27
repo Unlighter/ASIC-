@@ -1,0 +1,9 @@
+https://github.com/Unlighter/ASIC-/actions/runs/51987658873/job/160738366545
+864004768d7255ff9898588d46f44c3b1b6a387c729d8252ba26a126e9e7d6bb asic.v
+4f271eb14ba30346a7df7c86c9e9a82fa1594c7c63047645196aafc85c8a11ef asic.spef
+PDK e73adb4045731ddec21634146d536380057f6a26
+Internal max/min slacks at 20 ns 7.32 0.90
+816173.20ns INFO     cocotb.tb                          usb-fs PASS, 45 rows, 108 request and 135 response clocks, 6 idle
+1567993.20ns INFO     cocotb.tb                          rmii PASS, 63 rows, 288 request and 288 response clocks, 48 idle
+                                                         ** TESTS=2 PASS=2 FAIL=0 SKIP=0            1567993.20         457.23       3429.37  **
+Measured MISO 696 transitions at 2.696..2.792 ns

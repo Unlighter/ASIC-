@@ -26,6 +26,10 @@ For USB and Ethernet, use digital fixtures and an appropriate external
 front end. See [link modes](links.md) for the independent hardware
 engines, their pin assignments and electrical boundaries.
 
+Relay uses UI3–7 for P0–4 and UO1–4 for Q0–3. See [the three-program
+wiring example](relay.md#load-a-board) before enabling it. The same
+digital pins have different functions in each mode.
+
 ## First five minutes
 
 1. Select the design. Assert reset with CS high and the clock running for
@@ -104,6 +108,7 @@ except for the scratch output P3 noted below.
 | ws2812 | P0 envelope, P3 scratch | One MSB-first byte. Prequeue three bytes with STOP then PUSH ×3 then load with fresh=False for one pixel. Leave low for latch time |
 | manchester | P0 line, P3 scratch | 500 kbit/s payload in bursts. One rises at center. No Ethernet framing |
 | counter_uart, counter_spi | 40 MHz. Serial exchange or 16 SPI clocks under one CS | Same [stateful service](studio.md), generated from JSON. No host work per request |
+| spi0_write | P0 MOSI, P1 SCK, P3 active-low CS | Mode 0, 24 clocks per bit. No RX result. Use with an autonomous sender |
 | uart_transform | 40 MHz. P0 RX, P1 TX, 115200 baud | Mask off bit 7, add one, log that byte and transmit it XOR A5. Drain results before the queue fills |
 | spi_register | P3 CS, P2 MISO, P1 SCK, P0 MOSI | Mode 0. Simultaneously return prior register and sample command. Bit 7 clear writes, one reads. Drain logged commands |
 | smbus_pec | TX byte stream, no wire activity | Running cumulative CRC-8. Feed address too. Start a new message with a fresh image |

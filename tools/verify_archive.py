@@ -16,7 +16,7 @@ def verify(data, digest, name):
 expected_tests = {
     "load_exchange_and_isolation", "live_exchange", "loopback_and_crc",
     "witness_round_trip", "witness_limits", "i2c_fixture",
-    "usb_enumeration", "manchester_filter",
+    "usb_enumeration", "manchester_filter", "autonomous_bridge",
 }
 
 
@@ -26,7 +26,7 @@ def check_log(name, run):
     passed = re.findall(r"\*\* test\.(\w+)\s+PASS\s", "\n".join(lines))
     if (lines[0] != run["url"] or passed != run["passed"] or
             len(passed) != len(expected_tests) or set(passed) != expected_tests or
-            not any("TESTS=8 PASS=8 FAIL=0 SKIP=0" in line for line in lines)):
+            not any("TESTS=9 PASS=9 FAIL=0 SKIP=0" in line for line in lines)):
         raise ValueError(f"incomplete {name} replay")
     return lines
 
@@ -101,6 +101,16 @@ with ZipFile(filename) as archive:
                 sim["sinks"] < 10000 or sim["outputs"] != 24 or sim["arcs"] < 10000 or
                 not 0.1 < sim["min_ns"] <= sim["max_ns"] < 12.5):
             raise ValueError(f"incomplete timed replay at {corner}")
+        burst = Path(f"evidence/logs/bursts-{corner}.txt").read_text().splitlines()
+        expected = {f'{replay["netlist_sha256"]} asic.v', f'{replay["spef_sha256"]} asic.spef',
+                    f'PDK {replay["pdk"]}'}
+        if (not expected.issubset(burst) or not any("TESTS=2 PASS=2 FAIL=0 SKIP=0" in row for row in burst)
+                or not any("usb-fs PASS, 45 rows, 108 request and 135 response clocks, 6 idle" in row for row in burst)
+                or not any("rmii PASS, 63 rows, 288 request and 288 response clocks, 48 idle" in row for row in burst)):
+            raise ValueError(f"invalid burst replay at {corner}")
+        margins = [row.split()[-2:] for row in burst if row.startswith("Internal max/min slacks at 20 ns")]
+        if len(margins)!=1 or not all(math.isfinite(float(x)) and float(x)>=0 for x in margins[0]):
+            raise ValueError(f"invalid burst clock check at {corner}")
     stats = json.loads(read_one("metrics.json"))
     for name, value in record["physical"].items():
         if stats[name] != value:

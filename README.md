@@ -1,23 +1,51 @@
 # Rivet
 
-**Run the same stateful device on two buses. Check a third exchange to the clock.**
+**Listen on UART. Check the packet. Answer on SPI. Leave the host idle.**
 
-Rivet fits two programmable transaction engines and an independent
-waveform recorder into 8×4 Tiny Tapeout tiles. A host can replace one
-program while the other runs. The lanes compute replies from incoming
-data and saved state. The shared port can instead serve a low-speed
-USB HID device or check and answer Manchester Ethernet frames.
+Rivet runs three programs at once on an 8×4 Tiny Tapeout ASIC.
+Two lanes handle wire timing. An eight-register processor called
+[Relay](docs/relay.md) moves bytes between them, branches on live data
+and drives four more outputs. Change the packet rule or either bus
+without resynthesizing the chip.
+
+The same storage can record an unknown exchange and answer only when
+a later request matches it to the clock. The shared digital port also
+supports autonomous low-speed USB HID and Manchester Ethernet.
 
 [![Checks](https://github.com/Unlighter/ASIC-/actions/workflows/verify.yml/badge.svg)](https://github.com/Unlighter/ASIC-/actions/workflows/verify.yml)
 [![UART](https://github.com/Unlighter/ASIC-/actions/workflows/parrot.yml/badge.svg)](https://github.com/Unlighter/ASIC-/actions/workflows/parrot.yml)
 
 [Download the offline bench](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet.html) · [Experiment guide](docs/witness.md) · [Physical results](docs/physical.md)
 
-[GDS and reports](evidence/Rivet-CMOS5L.zip) · [10 prechecks](https://github.com/Unlighter/ASIC-/actions/runs/51913623466) · [Eight gate tests](https://github.com/Unlighter/ASIC-/actions/runs/51923943142) · [Three timed replays](https://github.com/Unlighter/ASIC-/actions/runs/51923943135)
+[GDS and reports](evidence/Rivet-CMOS5L.zip) · [10 prechecks](https://github.com/Unlighter/ASIC-/actions/runs/51951201238) · [Nine gate tests](https://github.com/Unlighter/ASIC-/actions/runs/51986784208) · [Three timed replays](https://github.com/Unlighter/ASIC-/actions/runs/51986784275)
 
-[Architecture and ISA](docs/architecture.md) · [Board guide and firmware](docs/bench.md) · [Verification](docs/verification.md) · [Datasheet](docs/info.md)
+[Relay programming](docs/relay.md) · [Protocol catalogue](docs/protocols.md) · [Architecture and ISA](docs/architecture.md) · [Board guide and firmware](docs/bench.md) · [Verification](docs/verification.md) · [Datasheet](docs/info.md)
 
-## See it run
+## Try three programs together
+
+Open [Rivet.html](lab/Rivet.html) locally and select **Relay**. The UART
+sends three records. Relay rejects one checksum and the SPI controller
+sends **43 B2**. Change the middle check byte from 83 to 82 and press
+**Run**. The new stream is **43 84 B2**. Choose **First SPI frame** to
+check the bits, or **Pin traces → Relay · silent host** to inspect the
+RTL recording.
+
+![Relay program, processor registers and first SPI transfer](docs/bridge.png)
+
+Try **hysteresis** for continuous output. Its [structured source](programs/hysteresis.rpy)
+compiles to 16 words. Edit the thresholds in the browser and open
+**Instructions & breakpoints** to inspect the generated assembly. The [sustained test](test/sustained.py)
+drives 80 back-to-back UART bytes and observes 20 SPI writes without
+a host drain. The [catalogue](docs/protocols.md) distinguishes complete
+wire transfers, byte-level parsers, variants and individual fields
+across 39 lane and 77 Relay images.
+
+```sh
+python3 tools/structured.py programs/hysteresis.rpy > sensor.rr
+python3 tools/relay.py sensor.rr -o sensor.relay
+```
+
+## Run one device on two buses
 
 [Watch the 48-second walkthrough](docs/Rivet-demo.mp4) ·
 [Open the IDE guide](docs/studio.md) · [USB and Ethernet](docs/links.md)
@@ -33,12 +61,16 @@ python3 tools/endpoint.py examples/counter.json spi > responder.rv
 python3 tools/rivet.py responder.rv -o responder.bin
 ```
 
-The [verification record](docs/verification.md) includes an independent
-browser model, 1,066,870 lane clocks, 2,500 waveform windows,
-[367 single-site mutations](evidence/mutations.csv) and 14 recorder
-regressions. Sixteen Lean properties use gates extracted by Yosys from
-the submitted RTL. The build also changes an Ethernet CRC tap and
-requires Lean to find a counterexample.
+The [verification record](docs/verification.md) includes 1,133,894
+lane cycles, 3,052,185 Relay cycles, 3,226 waveform windows and
+[external decodes](test/decode.py) of simulated pin activity. Two mutation
+campaigns cover [367 lane and link edits](evidence/mutations.csv) and
+[44 Relay edits](evidence/relay-mutations.csv), plus 14 targeted recorder
+checks. [Lean checks every finite trace](docs/verification.md#relay-in-lean)
+of the synthesized Relay processor against its instruction model.
+Other checks include separate
+queue and ownership proofs and a [stream invariant](formal/bridge.vh)
+for the assembled bridge.
 
 ### Follow a lost USB acknowledgment
 
@@ -46,7 +78,7 @@ Choose **Pin traces** and select **USB · lost interrupt ACK**. The host
 changes the report pins between polls. The waveform shows the device
 repeating the original packet. Drag the cursors to measure the interval
 or download the trace as VCD. These are samples from a passing RTL
-simulation. All 12 windows can be regenerated with `make captures`.
+simulation. All 14 windows can be regenerated with `make captures`.
 
 ![Two identical USB interrupt responses with a changing report input](docs/retry.png)
 
@@ -126,7 +158,7 @@ sampling uncertainty.
   both lanes run. Program exchange uses a one-clock release interval.
   Queued results carry an image tag.
 
-The [38 lane images](firmware/) include four SPI modes, UART transmit
+The [39 lane images](firmware/) include four SPI modes, UART transmit
 and receive, I²C controller and target, 1-Wire, LIN protected identifiers,
 a running SMBus PEC and LED waveforms. The [catalogue](docs/bench.md)
 distinguishes complete transactions from field and byte primitives.
@@ -136,7 +168,7 @@ answers a digital low-speed HID enumeration sequence with no SPI
 intervention. The [Ethernet engine](src/ethernet.v) runs at 40 MHz.
 It checks Manchester transitions, frame boundaries, CRC and a masked
 field before queuing a stored reply. They share the digital port and
-require an external front end. The [eight Witness experiments](docs/witness.md)
+require an external front end. The [ten Witness experiments](docs/witness.md)
 are separate waveform tests.
 
 ## Build and reproduce
@@ -151,18 +183,26 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -r test/requirements.txt
 make check
+make bench      # also needs Chrome, builds single-file IDE and checks generated assets
+make sustained  # three programs at the pins, no host drain
+make bursts     # externally aligned USB FS and RMII examples
+make decode     # independent pin decodes with sigrok-cli 0.7.2
 make windows    # browser predictions against Verilog
-make captures   # check all 12 stored pin traces against Icarus
+make captures   # check all 14 stored pin traces against Icarus
 make mutate     # 14 negative controls
-make campaign   # extended peers and 367 single-site operator changes
+make campaign   # extended peers and 411 single-site operator changes
 make generic    # run pin tests on a Yosys netlist
 make proof      # Yosys and Lean 4.19.0, selected by lean-toolchain
+make processor  # complete Relay gate trace in Lean, Yosys 0.52
 make formal     # SymbiYosys and ABC
+make refinement # state transition, arbitrary records, USB bounds and synthesis
+make equivalence # generic synthesis, retained encodings
+make encoded    # generic synthesis with one-hot recoding, Yosys 0.52
 make fpga       # Yosys and nextpnr-ecp5, feasibility only
 ```
 
 The [verification workflow](.github/workflows/verify.yml) builds
-`digital` with 65-byte images, the standalone HTML bench, trace data,
+`digital` with 65-byte and 128-byte images, the standalone HTML bench, trace data,
 synthesis log, cocotb results and a waveform. [The Parrot job](.github/workflows/parrot.yml)
 runs the separate UART oracle. See [verification](docs/verification.md)
 for the proof boundaries and reproduction notes.
@@ -174,9 +214,9 @@ The [physical workflow](.github/workflows/gds.yaml) runs hardening,
 precheck and gate simulation. Match the clock to the selected firmware.
 The original UART pair uses 25 MHz and the native pair uses 40 MHz.
 Use 24 MHz for the USB device and 40 MHz for Ethernet.
-The [routed design](https://github.com/Unlighter/ASIC-/actions/runs/51913623466)
-uses 46.80% of the core area. Worst setup and hold slack are +10.370 ns
-and +0.105 ns. All eight pin-level tests passed on the routed netlist
+The [routed design](https://github.com/Unlighter/ASIC-/actions/runs/51951201238)
+uses 48.63% of the core area. Worst setup and hold slack are +10.577 ns
+and +0.110 ns. All nine pin-level tests passed on the routed netlist
 and at each of three simulated delay corners. These are digital results.
 No silicon or board measurements are available.
 

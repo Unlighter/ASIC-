@@ -15,6 +15,11 @@ flowchart LR
   A --> mux["Status / reply"]
   B --> mux
   W --> mux
+  packet --> R["Relay · 8 byte registers"]
+  W -->|64 instruction words| R
+  A <-->|queues| R
+  B <-->|queues| R
+  R --> mux
   packet --> L["USB or Ethernet"]
   data --> L
   W -->|Ethernet frame words| L
@@ -22,6 +27,12 @@ flowchart LR
   mux --> out["UO1–4"]
   packet --> miso["UO0 · pipelined read"]
 ```
+
+[Relay](relay.md) turns the recorder store into a third program memory.
+It drives UO1–4 and issues one push or pop at a time on the lane request
+bus. A valid host commit takes priority. The stalled operation retries at
+the next available clock. Fetch, computation and direct pad writes can
+continue during host traffic. Release the lease before recording.
 
 The [digital link engines](links.md) can replace the waveform output.
 Both lanes remain available. Ethernet takes a read-only lease on the
@@ -202,7 +213,7 @@ Command bytes 20–2F hex select [Witness](witness.md#on-the-wire) instead.
 MISO returns the previous response in bits 31..16 followed by zeros.
 Send a status command to retrieve a pending response. MISO remains driven
 when deselected. First response is 5249 hex. UO[7] indicates a malformed
-last host frame. Unless Witness or a link owns UO[4:1], UO[6:5] are B,A fault, [4:3] B,A RX nonempty, [2:1] B,A
+last host frame. Unless Witness, Relay or a link owns UO[4:1], UO[6:5] are B,A fault, [4:3] B,A RX nonempty, [2:1] B,A
 running (including waiting at gate), [0] MISO.
 
 | Op | Request | 16-bit response, hex unless stated |
