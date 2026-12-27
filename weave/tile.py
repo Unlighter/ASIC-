@@ -1,5 +1,7 @@
 """Materialize a separate 8x4 SRAM candidate under build/weave-tile for Tiny Tapeout."""
 from pathlib import Path
+from hashlib import sha256
+from grid import generate
 import json
 import shutil
 import subprocess
@@ -18,7 +20,7 @@ config = json.loads(Path("src/config.json").read_text())
 macros = {}
 connections = []
 obstructions = []
-for i,(x,y) in enumerate(((48.48,34.02),(1217.28,34.02),(48.48,555.66),(1217.28,555.66))):
+for i,(x,y) in enumerate(((362.88,34.02),(1127.52,34.02),(362.88,555.66),(1127.52,555.66))):
     macros[f"stations[{i}].core.store.mem"] = dict(location=[x,y],orientation="FS" if i<2 else "N")
     pattern = fr"stations\\?\[{i}\\?\]\.core\.store\.mem"
     # Leave the inward facing signal pin row accessible.
@@ -35,7 +37,14 @@ for pvt in ("typ_1p20V_25C","fast_1p32V_m40C","slow_1p08V_125C"):
 macro = dict(instances=macros,lib=lib,lef=[base+"lef/"+name+".lef"],
              gds=[base+"gds/"+name+".gds"],spice=[base+"cdl/"+name+".cdl"],
              nl=["dir::macros/"+name+".v"])
-shutil.copyfile("reach/supply.tcl",src/"supply.tcl")
+lef = Path("build/reach")/(name+".lef")
+rev = "e73adb4045731ddec21634146d536380057f6a26"
+url = f"https://raw.githubusercontent.com/IHP-GmbH/IHP-Open-PDK/{rev}/ihp-sg13g2/libs.ref/sg13g2_sram/lef/{name}.lef"
+if not lef.exists():
+    subprocess.run(["curl","--retry","4","-fsSL",url,"-o",lef],check=True)
+if sha256(lef.read_bytes()).hexdigest() != "2f1e886f5c363d743da550c5d255b9f31dd62569dda1405a64e2c90b2278127f":
+    raise ValueError("SRAM abstract changed")
+(src/"supply.tcl").write_text(generate(lef.read_text(),macros))
 config.update(ROUTING_OBSTRUCTIONS=obstructions,PDN_CFG="dir::supply.tcl",CLOCK_PERIOD=25,SYNTH_STRATEGY="AREA 0",PL_TARGET_DENSITY_PCT=56,
               STA_MACRO_PRIORITIZE_NL=False,MACROS={name:macro},
               PDN_MACRO_CONNECTIONS=connections,PDN_VPITCH=44.96,
