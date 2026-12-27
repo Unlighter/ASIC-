@@ -1,0 +1,31 @@
+name: Relay recovery
+on:
+  workflow_dispatch:
+  push:
+    paths: ['examples/recognize/**','tools/recognize*.py','test/recognize*','test/field.py','src/**','tools/relay.py','tools/rivet.py','firmware/uart40_rx.rv','firmware/spi0_write.rv','.github/workflows/recognize.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: tools
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: |
+          curl --retry 4 -fsSL https://deb.debian.org/debian/pool/main/y/yosys/yosys_0.52-2_amd64.deb -o yosys.deb
+          echo "c950e58a1f554546a91602e5124eb05019a92040e57b0aaa43cf33b032ee9c40  yosys.deb" | sha256sum -c -
+          dpkg-deb -x yosys.deb suite
+          echo "$PWD/suite/usr/bin" >> "$GITHUB_PATH"
+      - run: python3 tools/recognize_test.py
+      - run: python3 test/recognize_pins.py
+      - run: python3 test/recognize_pins.py --gates
+      - uses: actions/upload-artifact@v7
+        with:
+          name: recovery
+          path: |
+            build/*.log
+            build/*.sv
+            build/recognize-*/*.raw
