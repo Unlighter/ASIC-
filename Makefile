@@ -217,8 +217,9 @@ reach-fpga-test: reach-pipeline
 	python3 -m cocotb_tools.check_results build/pipeline.xml
 
 .PHONY: reach-proof die
-reach-proof: reach-src
+reach-proof: reach-src reach-pipeline
 	python3 reach/prove.py
+	python3 reach/certificate.py
 	python3 formal/extract.py build/reach --reach >build/High.lean
 	cat reach/High.lean >>build/High.lean
 	lean -DwarningAsError=true build/High.lean

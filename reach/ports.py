@@ -8,6 +8,7 @@ from cocotb.triggers import FallingEdge, ClockCycles
 
 from test import start, control, send, image, token, data_packet, nrzi
 from assemble import assemble, upload
+from language import compile_source
 import rivet
 
 base = Path(__file__).resolve().parent
@@ -81,17 +82,21 @@ async def ethernet(dut):
     assert (await control(dut,0x38))>>8 == 3
     # Change the predicate with the same digital link and reply template.
     await control(dut,0x30)
-    new = (base/"filter.rr").read_text().replace("approve r2","xori r2 1\napprove r2")
+    new = compile_source((base/"even.rpy").read_text(),policy=True)
     await load(dut,new,2)
     await control(dut,0x30,2)
-    await frame(0xa502,allow=True)
-    await frame(0xa503)
+    for length in range(60,69):
+        await frame(0xa502,length,allow=True)
+        await frame(0xa503,length)
+    # No grant arrives when the engine is stopped.
+    await control(dut,0x44)
+    await frame(0xa504)
 
 
 @cocotb.test()
 async def full_speed(dut):
     await start(dut,20834)
-    await load(dut,(base/"report.rr").read_text(),5)
+    await load(dut,compile_source((base/"report.rpy").read_text()),5)
     await send(dut,0x31,0xff7e)
     assert await control(dut,0x30,1)==0x5a30
     ack = b"\xd2"
@@ -255,3 +260,35 @@ async def calibrated_bridge(dut):
     task.cancel()
     assert await control(dut,0x86)==0xe006
     assert await control(dut,0x06)==0xe006
+
+
+@cocotb.test()
+async def controller(dut):
+    """Exercise the unmodified MicroPython driver at the SPI pins."""
+    from cocotb.task import bridge, resume
+    from host import Port
+    from loader import qualify
+    from sweep import program
+    from test import encode
+
+    await start(dut)
+    selected = False
+
+    def select(level):
+        nonlocal selected
+        selected = not level
+
+    class SPI:
+        @resume
+        async def write_readinto(self, tx, rx):
+            assert selected and len(tx)==4
+            data = int.from_bytes(tx[1:3],"big")
+            assert encode(tx[0],data)==int.from_bytes(tx,"big")
+            reply = await send(dut,tx[0],data)
+            rx[:2] = reply.to_bytes(2,"big")
+
+    device = Port(SPI(),select,lambda us: None)
+    blob = struct.pack(">1024I", *assemble(program()))
+    rows = await bridge(qualify)(device,blob)
+    assert rows==[(i*4,i^165) for i in range(256)]
+    assert not selected

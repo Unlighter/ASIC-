@@ -2,7 +2,7 @@ name: Reach
 on:
   workflow_dispatch:
   push:
-    paths: ['reach/**', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', '.github/workflows/reach.yml']
+    paths: ['reach/**', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/reach.yml']
 permissions:
   contents: read
 jobs:

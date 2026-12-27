@@ -102,3 +102,30 @@ The selected Tiny Tapeout action revision was
 `cb8b42247b1281559588339aa31dc0229e10a273`. A moving action branch
 can change. Keep the original run and digest in
 [selected.json](../evidence/selected.json) until a replacement has passed.
+
+## Which build?
+
+| Revision | What changed | Evidence |
+|---|---|---|
+| [Link](https://github.com/Unlighter/ASIC-/tree/aa547164bac9b8a97b56fbb97d9008164f2323b8) | Two lanes and a shared recorder, USB and Manchester port | 40 MHz layout, eight gate tests |
+| [Relay](https://github.com/Unlighter/ASIC-/tree/a86d66e31dee9a768b1681c43eee8747d68a8d22) | A third processor can borrow the recorder store to connect the lanes | Release layout above, nine gate tests, three timed replays |
+| [Reach](reach.md) | One 1,024-word store in four banks plus two lane engines, full-speed HID and Ethernet policy execution | Separate RTL, SRAM-model, proof, FPGA and CMOS5L workflows |
+
+The default Tiny Tapeout entry point uses Relay. Reach has its own generated
+source tree, top name and clock target. Use the documentation for that
+build when interpreting measurements.
+
+## Interconnect viewer
+
+[Open the offline viewer](../lab/Die.html) after downloading the file.
+It contains three windows into the archived Relay layout. The extractor
+checks the layout hash, clips Metal1…4 and Via1…3 drawing shapes and
+partitions them into rectangles. Counts describe rectangle fragments,
+not distinct nets. Height and thickness are illustrative. The viewer
+contains neither transistor models nor extracted resistance and capacitance.
+
+Run `make die` with gdstk 1.0.3 to regenerate all three windows and check
+byte equality. Pan with Shift and drag, or switch to plan view for exact
+in-plane proportions.
+
+![Interconnect viewer](interconnect.jpg)

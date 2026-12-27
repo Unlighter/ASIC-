@@ -17,6 +17,9 @@ def literal(node, low=0, high=255):
 
 
 class Compiler:
+    sources = SOURCES
+    actions = ()
+
     def __init__(self, module):
         # Allocate permanent variables first. Temps grow from the opposite end.
         names = sorted({n.id for n in ast.walk(module) if isinstance(n,ast.Name) and
@@ -80,7 +83,7 @@ class Compiler:
             case ast.Call(func=ast.Name(id=fn),args=args,keywords=[]):
                 if not args and fn in ("recv_a","recv_b"):
                     self.emit("recv",dst,fn[-1])
-                elif not args and fn in SOURCES:
+                elif not args and fn in self.sources:
                     self.emit("read",dst,fn)
                 elif len(args)==1 and fn in UNARY:
                     self.expr(args[0],dst,depth)
@@ -131,7 +134,9 @@ class Compiler:
                 case ast.Continue() | ast.Break() if loop:
                     self.emit("jump",loop[int(isinstance(node,ast.Break))])
                 case ast.Expr(value=ast.Call(func=ast.Name(id=fn),args=args,keywords=[])):
-                    if fn in ("send_a","send_b") and len(args)==1:
+                    if fn in self.actions and len(args)==1:
+                        self.emit(fn,self.operand(args[0],0))
+                    elif fn in ("send_a","send_b") and len(args)==1:
                         self.emit("send",self.operand(args[0],0),fn[-1])
                     elif fn=="drive" and len(args)==2:
                         self.emit("out",self.operand(args[0],0),literal(args[1],0,15))

@@ -21,6 +21,8 @@ supports autonomous low-speed USB HID and Manchester Ethernet.
 
 [Relay programming](docs/relay.md) · [Protocol catalogue](docs/protocols.md) · [Architecture and ISA](docs/architecture.md) · [Board guide and firmware](docs/bench.md) · [Verification](docs/verification.md) · [Datasheet](docs/info.md)
 
+[Explore the routed layers](lab/Die.html) · [Reach SRAM candidate](docs/reach.md) · [Compare builds](docs/physical.md#which-build)
+
 ## Try three programs together
 
 Open [Rivet.html](lab/Rivet.html) locally and select **Relay**. The UART
@@ -81,6 +83,27 @@ or download the trace as VCD. These are samples from a passing RTL
 simulation. All 14 windows can be regenerated with `make captures`.
 
 ![Two identical USB interrupt responses with a changing report input](docs/retry.png)
+
+## Program a longer response
+
+The separate [Reach build](docs/reach.md) puts four 256 × 32 SRAMs behind
+one program counter. A [775-word calibration program](reach/dispatch.py)
+checks UART records and forwards corrected readings over SPI. The same
+processor can compute a USB report or decide which Ethernet frames
+deserve a response. The [compiled rule](reach/even.rpy) takes at most
+42 of 48 clocks on the registered FPGA design while polling.
+
+Reach adds full-speed USB HID at 48 MHz and a 100 Mbit/s digital
+Ethernet interface at 50 MHz. The [release layout](docs/physical.md)
+uses Relay at 40 MHz. Each build has its own test commands and evidence.
+
+## Inspect a real route
+
+Save [Die.html](lab/Die.html) locally. Pick the clock pin, turn off
+Metal4 and rotate the lower layers. All three views come from the
+archived GDS. The vertical scale is adjustable for legibility.
+
+[![Metal and via geometry around the clock pin](docs/interconnect.jpg)](lab/Die.html)
 
 ## A 55 µs experiment
 
