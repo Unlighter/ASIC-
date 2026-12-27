@@ -227,3 +227,19 @@ reach-proof: reach-src reach-pipeline
 die:
 	python3 tools/die.py
 	cmp build/Die.html lab/Die.html
+
+.PHONY: field field-proof field-gates
+field-proof:
+	mkdir -p build
+	PYTHONPATH=tools python3 test/symbols_check.py
+	cmp build/decoder-edits.csv evidence/decoder-edits.csv
+	lean -DwarningAsError=true build/Symbols.lean
+
+field:
+	PYTHONPATH=tools python3 test/field.py
+	$(MAKE) -C test COCOTB_TEST_MODULES=reprogram,fault_injector SIM_BUILD=sim_build/field COCOTB_RESULTS_FILE=$(CURDIR)/build/field.xml
+	python3 -m cocotb_tools.check_results build/field.xml
+
+field-gates: field
+	PYTHONPATH=tools python3 test/field.py --gates
+	cmp build/field/pins.raw build/field-gl/pins.raw

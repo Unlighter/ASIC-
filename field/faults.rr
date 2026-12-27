@@ -1,0 +1,38 @@
+# Clocked fault injector. Edit the nonzero seed to replay another schedule.
+li r1 0x63
+li r2 0x1d
+idle: li r3 96
+low: read r0 probe
+bit r0 0 held
+jump arm
+held: djnz r3 low
+jump timeout
+
+arm: li r3 96
+high: read r0 probe
+bit r0 0 edge
+djnz r3 high
+timeout: addi r7 1
+set 8 15
+# Discard the remainder of a held-high strobe.
+wait 0 0
+jump arm
+
+edge: addi r5 1
+fold r1 r2
+andi r0 2
+mov r4 r1
+andi r4 7
+jnz r4 clean
+addi r6 1
+xori r0 6
+clean: out r0 15
+mov r4 r1
+swap r4
+andi r4 7
+jz r4 pulse
+jitter: djnz r4 jitter
+pulse: set 1 1
+delay 6
+set 0 1
+jump idle
