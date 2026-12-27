@@ -32,10 +32,11 @@ def generate(lef, instances):
                 assert grid.setdefault(x+c,net) == net
                 spans.append((net,x+c,y-1500,y+118780+1500))
     # Fill open regions, leaving all SRAM columns at their exact centers.
-    for x in range(9030,1720000,44960):
+    for x in range(9030,1710000,44960):
         if all(abs(col-x)>12000 for col in grid):
             grid[x],grid[x+5620] = "VPWR","VGND"
     xs = sorted(grid)
+    assert 2880+1050 <= min(xs) and max(xs)+1050 <= 1721280
     assert min(b-a for a,b in zip(xs,xs[1:])) >= 5000
     lines = Path("weave/grid.tcl").read_text()
     definitions = "\n".join(f"    {net} {x}" for x,net in sorted(grid.items()))

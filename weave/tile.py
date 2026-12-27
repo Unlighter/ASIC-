@@ -16,7 +16,7 @@ subprocess.run([sys.executable,"reach/pdk.py"],check=True)
 name = "RM_IHPSG13_1P_256x32_c2_bm_bist"
 base = "pdk_dir::libs.ref/sg13cmos5l_sram/"
 config = json.loads(Path("src/config.json").read_text())
-# SRAM signal pins face into the open center. Match Metal4 supply columns.
+# Face signal pins inwards and leave the TT pad fanout clear.
 macros = {}
 connections = []
 obstructions = []
