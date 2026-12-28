@@ -32,3 +32,12 @@ fpga: prepare
 .PHONY: check
 check: prepare
 	verilator --lint-only -Wall -Wno-DECLFILENAME --top-module tt_um_unlighter_rivet build/weave2/[a-z]*.v
+
+.PHONY: studio replay
+studio:
+	python3 weave/v2/wasm.py
+	python3 weave/v2/bundle.py
+
+replay: studio
+	python3 weave/v2/labtest.py
+	python3 weave/v2/decode.py

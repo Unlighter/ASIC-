@@ -2,7 +2,7 @@ name: Weave 2
 on:
   workflow_dispatch:
   push:
-    paths: ['weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
+    paths: ['lab/Weave.html', 'weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
 permissions:
   contents: read
 env:
@@ -72,3 +72,27 @@ jobs:
             build/Boot.lean
             build/weave2/*.log
             build/weave2/*.json
+  studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          curl --retry 4 -fsSL https://deb.debian.org/debian/pool/main/y/yosys/yosys_0.52-2_amd64.deb -o yosys.deb
+          echo "c950e58a1f554546a91602e5124eb05019a92040e57b0aaa43cf33b032ee9c40  yosys.deb" | sha256sum -c -
+          dpkg-deb -x yosys.deb suite
+          echo "$PWD/suite/usr/bin" >> "$GITHUB_PATH"
+      - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install playwright==1.55.0
+      - run: make -f weave/v2/Makefile replay
+      - run: python3 weave/v2/labtest.py lab/Weave.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: circuit-studio
+          path: |
+            build/weave2/Weave.html
+            build/weave2/*.raw
+            build/weave2/*.txt
