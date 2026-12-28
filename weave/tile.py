@@ -60,16 +60,17 @@ config.update(ROUTING_OBSTRUCTIONS=obstructions,PDN_CFG="dir::supply.tcl",CLOCK_
               RUN_MAGIC_DRC=False,ERROR_ON_ILLEGAL_OVERLAPS=False,
               RUN_KLAYOUT_DRC=True,KLAYOUT_DRC_RUNSET="pdk_dir::libs.tech/klayout/tech/drc/ihp-sg13cmos5l.drc")
 if fast:
-    # Shorter segments on the long peer-write buses. Allow extra headroom
-    # for post-route coupling and SRAM pin loads at the slow corner.
+    # The shared clock port also drives the macro clock tree. Avoid long
+    # cascades of repeaters on that trunk and on inter-engine uploads.
+    # The explicit SRAM data drivers below isolate the local pin loads.
     config.update(CLOCK_PERIOD=20,
-                  CTS_CLK_MAX_WIRE_LENGTH=110, CTS_OBSTRUCTION_AWARE=True,
-                  PL_RESIZER_HOLD_SLACK_MARGIN=0.20,
-                  GRT_RESIZER_HOLD_SLACK_MARGIN=0.20,
-                  DESIGN_REPAIR_MAX_WIRE_LENGTH=115,
+                  CTS_CLK_MAX_WIRE_LENGTH=270,
+                  PL_RESIZER_HOLD_SLACK_MARGIN=0.17,
+                  GRT_RESIZER_HOLD_SLACK_MARGIN=0.17,
+                  DESIGN_REPAIR_MAX_WIRE_LENGTH=205,
                   DESIGN_REPAIR_MAX_SLEW_PCT=62,
                   DESIGN_REPAIR_MAX_CAP_PCT=48,
-                  GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=115,
+                  GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=190,
                   GRT_DESIGN_REPAIR_MAX_SLEW_PCT=62,
                   GRT_DESIGN_REPAIR_MAX_CAP_PCT=48)
 (src/"config.json").write_text(json.dumps(config,indent=2)+"\n")
@@ -115,6 +116,8 @@ for port, names in [
 if fast:
     info = info.replace("40000000","50000000")
 (stage/"info.yaml").write_text(info+"\nyaml_version: 6\n")
+(stage/"docs").mkdir(exist_ok=True)
+shutil.copy("weave/info.md", stage/"docs/info.md")
 test = stage/"test"
 test.mkdir(exist_ok=True)
 for path in Path("build/reach").glob("RM_*.v"):
@@ -130,6 +133,7 @@ COMPILE_ARGS += -DFUNCTIONAL
 VERILOG_SOURCES += $(wildcard $(CURDIR)/RM_*.v)""")
 if fast:
     make = make.replace("export COCOTB_TEST_FILTER = peers[.][id]","export WEAVE_PERIOD_PS = 20000")
+    make = make.replace("COCOTB_TEST_MODULES = peers", "COCOTB_TEST_MODULES = peers,bus")
     # The staged RTL now instantiates the same IHP buffers as the netlist.
     cells = [line for line in make.splitlines() if "libs.ref/sg13cmos5l_stdcell/" in line]
     assert len(cells) == 2
