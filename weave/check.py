@@ -1,6 +1,7 @@
 """Host-side checks including both paths through every generated row."""
 from asm import assemble
 from driver import apply, load
+from read_register import source
 from stream import compile_table, check
 from symbols import NAMES, pair
 
@@ -44,3 +45,12 @@ writes = list(load(1,program))
 assert writes == [(17,0),(20,256),(18,69),(19,0x0b00),(18,0),(19,0)]
 apply(Loopback(),writes)
 print(f"{len(NAMES)*2} streaming images checked, {count} corrupted branch and action fields rejected")
+
+for args in [(7,0,1), (0x78,0,1), (8,256,1), (8,-1,1), (8,0,0), (8,0,5)]:
+    rejects(lambda: source(*args))
+for target in (8,0x52,0x77):
+    for length in range(1,5):
+        for forward in (True,False):
+            code = source(target,0xff,length,forward)
+            assert code.count("send ") == (length if forward else 0)
+            assert len(assemble(code).words) <= 256

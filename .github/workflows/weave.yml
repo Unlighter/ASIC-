@@ -68,6 +68,8 @@ jobs:
           name: weave-proof
           path: |
             build/Weave.lean
+            build/Drain.lean
+            build/register.w
             build/weave-engine.json
             build/weave/*.log
             build/*.log

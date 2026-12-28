@@ -58,6 +58,28 @@ For example, `sample 2 00 01 low high` mirrors input 2 to the low output, drives
 
 The [stream compiler](../weave/stream.py) consumes the same binary transition tables as Relay. A two-symbol arc uses one extra clock. No implicit wait separates rows. A blank symbol releases both pins. An error drives 10. UI7 arms the continuous stream. The first marker precedes the first symbol by one clock. Compile-time checks decode both paths of every row and reject all 315 altered fields in the test set. Pin simulations exercise a simultaneous Manchester encoder, NRZI encoder, bit stuffer and Manchester decoder.
 
+## Read an I²C register without publishing a partial response
+
+Connect SDA to UIO0 and SCL to UIO1. Both require external pull-ups to the board I/O voltage. Use level translation when needed. The [generator](../weave/read_register.py) supports a seven-bit target, an eight-bit register and one to four result bytes. The clock delays target operation below 400 kHz with a 40 or 50 MHz system clock. Check rise times on the actual board.
+
+```sh
+mkdir -p build
+python3 weave/read_register.py 0x52 0x37 4 --forward > build/register.w
+PYTHONPATH=tools python3 weave/driver.py build/register.w weave/examples/collect.w -o build/register.bin
+```
+
+This starts engines A and B. A writes A4 and 37 hex, issues a repeated START and writes A5. It receives four bytes, ACKs the first three, NACKs the fourth and sends STOP. Only after both lines return high does it set r6 to four and send the result to B. Read B's r6 with command 16 hex and argument 6. When the low byte is four, read arguments 0 through 3 to retrieve the bytes in order. A alone can read without forwarding by omitting `--forward` and the second program.
+
+On a NACK, A attempts STOP and reports cause 41 hex. Its r7 distinguishes the write address, pointer and read address as 1, 2 and 3. A line held low during a transmitted one trips the expected-level check (03). A clock wait that exceeds 4,096 attempts trips a deadline (8E). These faults release the pins. A host can restart just A after a failed read. B remains waiting for a valid result. Forwarding after STOP uses separately bounded byte transfers. A stalled consumer can receive a prefix, so check B's count before using its registers. The example assumes a single controller.
+
+The [pin test](../weave/bus.py) emulates an external open-drain target. It stretches a clock by 137 ticks, rejects each of the three address or pointer bytes in turn, forces a collision and holds SCL low. The sixth attempt delivers 80 00 FF 4B hex. Both engines expose valid counts only after the successful exchange.
+
+### A proof about the assembled program
+
+`make -f weave/Makefile proof` builds the [open-drain theorem](../weave/Drain.lean) against the extracted engine and the exact 201-word reader. Lean checks both arms of every conditional drive. Starting with cleared output data bits, any finite sequence of fetches from the verified image leaves both data bits zero at every observation and in the final state. The output enables can pull either wire low or release it. This property permits arbitrary timing, faults and sensor inputs. Four negative controls exercise immediate, indirect and conditional high drives.
+
+To check a modified image after the proof build, run `python3 weave/certify.py build/register.w > build/Custom.lean` followed by `LEAN_PATH=build lean -j2 -s 65536 -DwarningAsError=true build/Custom.lean`. Register-driven output is conservatively rejected. This argument requires correct instruction fetch and reset. It excludes the SRAM, external pulls, legal I²C sequencing and progress. Those last two behaviors are exercised in simulation.
+
 ## Two wire formats at once
 
 At a nominal 24.576 MHz the [S/PDIF generator](../weave/spdif.py) produces a 48 kHz stereo digital silence test block. Four clocks make a half bit. The spare instruction slots between transitions select preambles, maintain counters and set the channel status frequency code. A second engine [polls a 16-bit controller](../weave/examples/controller.w) over latch, clock and active-low data. A third engine accepts both bytes. The receiver test checks 192 stereo frames, parity, all midpoint transitions, channel status, the start of the following block, latch width and sixteen clock pulses. Simulation rounds the nominal clock period to 40,690 ps.
