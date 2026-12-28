@@ -27,7 +27,7 @@ proof: prepare
 
 fpga: prepare
 	yosys -ql build/weave2-synth.log -p 'read_verilog build/weave2/[a-z]*.v fpga/bridge.v; synth_ecp5 -top bridge -json build/weave2.json; check -assert'
-	nextpnr-ecp5 --25k --package CABGA381 --freq 50 --seed 17 --json build/weave2.json --report build/weave2-route.json --log build/weave2-route.log
+	nextpnr-ecp5 --25k --speed 8 --package CABGA381 --freq 50 --seed 17 --json build/weave2.json --report build/weave2-route.json --log build/weave2-route.log
 
 .PHONY: check
 check: prepare
