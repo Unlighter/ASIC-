@@ -2,7 +2,7 @@ name: Weave 2
 on:
   workflow_dispatch:
   push:
-    paths: ['lab/Weave.html', 'weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
+    paths: ['relay/**','programs/**','profiles/records.json','tools/record.py','lab/Weave.html', 'weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
 permissions:
   contents: read
 env:
@@ -96,3 +96,19 @@ jobs:
             build/weave2/Weave.html
             build/weave2/*.raw
             build/weave2/*.txt
+  peripherals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+      - run: make -f weave/v2/Makefile routes mutations
+      - uses: actions/upload-artifact@v7
+        with:
+          name: decoded-routes
+          path: |
+            build/weave2/route-*
+            build/weave2/routes.json

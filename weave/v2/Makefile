@@ -41,3 +41,15 @@ studio:
 replay: studio
 	python3 weave/v2/labtest.py
 	python3 weave/v2/decode.py
+
+.PHONY: routes mutations
+routes: prepare
+	PYTHONPATH=tools python3 test/protocols.py
+	PYTHONPATH=tools python3 test/structured_check.py
+	PYTHONPATH=tools python3 test/records.py
+	PYTHONPATH=weave:tools python3 weave/v2/routes.py
+	cmp build/weave2/routes.json weave/v2/routes.json
+	PYTHONPATH=weave:tools python3 weave/v2/challenge.py
+
+mutations:
+	python3 weave/v2/mutation.py --check

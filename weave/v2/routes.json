@@ -1,0 +1,305 @@
+{
+  "modbus_rtu": {
+    "input": 16,
+    "output": [
+      0,
+      255
+    ],
+    "clocks": 9241,
+    "spi_bytes": 916
+  },
+  "ubx": {
+    "input": 16,
+    "output": [
+      1,
+      7
+    ],
+    "clocks": 9241,
+    "spi_bytes": 748
+  },
+  "xbee": {
+    "input": 10,
+    "output": [
+      144
+    ],
+    "clocks": 5881,
+    "spi_bytes": 620
+  },
+  "crsf": {
+    "input": 8,
+    "output": [
+      22
+    ],
+    "clocks": 4921,
+    "spi_bytes": 716
+  },
+  "ant": {
+    "input": 8,
+    "output": [
+      78
+    ],
+    "clocks": 4921,
+    "spi_bytes": 628
+  },
+  "msp": {
+    "input": 12,
+    "output": [
+      101
+    ],
+    "clocks": 6841,
+    "spi_bytes": 668
+  },
+  "tfmini": {
+    "input": 18,
+    "output": [
+      243,
+      161
+    ],
+    "clocks": 10201,
+    "spi_bytes": 660
+  },
+  "sbus": {
+    "input": 75,
+    "output": [
+      52,
+      3
+    ],
+    "clocks": 37561,
+    "spi_bytes": 628
+  },
+  "nmea": {
+    "input": 36,
+    "output": [
+      123
+    ],
+    "clocks": 18361,
+    "spi_bytes": 780
+  },
+  "bridge": {
+    "input": 9,
+    "output": [
+      67,
+      178
+    ],
+    "clocks": 5881,
+    "spi_bytes": 604
+  },
+  "slip": {
+    "input": 6,
+    "output": [
+      2
+    ],
+    "clocks": 3961,
+    "spi_bytes": 716
+  },
+  "midi": {
+    "input": 12,
+    "output": [
+      60,
+      81,
+      62,
+      0,
+      64,
+      0
+    ],
+    "clocks": 9241,
+    "spi_bytes": 692
+  },
+  "cobs": {
+    "input": 8,
+    "output": [
+      41,
+      0,
+      42,
+      43
+    ],
+    "clocks": 6361,
+    "spi_bytes": 652
+  },
+  "pms5003": {
+    "input": 64,
+    "output": [
+      213,
+      73
+    ],
+    "clocks": 32281,
+    "spi_bytes": 788
+  },
+  "ds18b20": {
+    "input": 18,
+    "output": [
+      14,
+      134
+    ],
+    "clocks": 10201,
+    "spi_bytes": 684
+  },
+  "lin": {
+    "input": 8,
+    "output": [
+      14,
+      134
+    ],
+    "clocks": 5401,
+    "spi_bytes": 828
+  },
+  "hdlc": {
+    "input": 20,
+    "output": [
+      255,
+      3
+    ],
+    "clocks": 11161,
+    "spi_bytes": 884
+  },
+  "xmodem": {
+    "input": 397,
+    "output": [
+      6,
+      6,
+      6,
+      6
+    ],
+    "clocks": 193081,
+    "spi_bytes": 924
+  },
+  "pelco_d": {
+    "input": 21,
+    "output": [
+      54
+    ],
+    "clocks": 11161,
+    "spi_bytes": 684
+  },
+  "ibus": {
+    "input": 64,
+    "output": [
+      9
+    ],
+    "clocks": 31801,
+    "spi_bytes": 764
+  },
+  "dallas_rom": {
+    "input": 16,
+    "output": [
+      40
+    ],
+    "clocks": 8761,
+    "spi_bytes": 692
+  },
+  "hysteresis": {
+    "input": 86,
+    "output": [
+      192,
+      192,
+      227,
+      194,
+      214,
+      229,
+      222,
+      218,
+      219,
+      238,
+      223,
+      255,
+      202
+    ],
+    "clocks": 48121,
+    "spi_bytes": 628
+  },
+  "dle": {
+    "input": 32,
+    "output": [
+      16,
+      2,
+      16,
+      3,
+      228,
+      219,
+      217,
+      78,
+      210,
+      119,
+      207,
+      31,
+      66,
+      50,
+      114,
+      19,
+      162,
+      1,
+      32,
+      41,
+      208,
+      99,
+      83,
+      86
+    ],
+    "clocks": 27481,
+    "spi_bytes": 652
+  },
+  "sht3x": {
+    "input": 6,
+    "output": [
+      177
+    ],
+    "clocks": 3961,
+    "spi_bytes": 676
+  },
+  "j1850": {
+    "input": 12,
+    "output": [
+      91
+    ],
+    "clocks": 6841,
+    "spi_bytes": 676
+  },
+  "sds011": {
+    "input": 20,
+    "output": [
+      0
+    ],
+    "clocks": 10681,
+    "spi_bytes": 716
+  },
+  "mhz19": {
+    "input": 18,
+    "output": [
+      166
+    ],
+    "clocks": 9721,
+    "spi_bytes": 668
+  },
+  "smbus_read": {
+    "input": 12,
+    "output": [
+      70
+    ],
+    "clocks": 6841,
+    "spi_bytes": 676
+  },
+  "ubus_delta": {
+    "input": 774,
+    "output": [
+      30
+    ],
+    "clocks": 372601,
+    "spi_bytes": 788
+  },
+  "temperature_sum": {
+    "input": 10,
+    "output": [
+      110
+    ],
+    "clocks": 5881,
+    "spi_bytes": 660
+  },
+  "reverse_path": {
+    "input": 12,
+    "output": [
+      177
+    ],
+    "clocks": 6841,
+    "spi_bytes": 692
+  }
+}

@@ -1,0 +1,776 @@
+{
+  "flash": [
+    {
+      "line": 25,
+      "column": 27,
+      "before": "==",
+      "after": "!=",
+      "difference": 1094
+    },
+    {
+      "line": 25,
+      "column": 31,
+      "before": "&&",
+      "after": "||",
+      "difference": 23507
+    },
+    {
+      "line": 25,
+      "column": 41,
+      "before": ">=",
+      "after": "<",
+      "difference": 1094
+    },
+    {
+      "line": 25,
+      "column": 45,
+      "before": "&&",
+      "after": "||",
+      "difference": 23507
+    },
+    {
+      "line": 26,
+      "column": 25,
+      "before": "!=",
+      "after": "==",
+      "difference": 1
+    },
+    {
+      "line": 27,
+      "column": 25,
+      "before": "==",
+      "after": "!=",
+      "difference": 1
+    },
+    {
+      "line": 27,
+      "column": 31,
+      "before": "||",
+      "after": "&&",
+      "difference": 1
+    },
+    {
+      "line": 27,
+      "column": 39,
+      "before": "==",
+      "after": "!=",
+      "difference": 2
+    },
+    {
+      "line": 27,
+      "column": 46,
+      "before": "||",
+      "after": "&&",
+      "difference": 6
+    },
+    {
+      "line": 27,
+      "column": 54,
+      "before": "==",
+      "after": "!=",
+      "difference": 2
+    },
+    {
+      "line": 28,
+      "column": 30,
+      "before": ">=",
+      "after": "<",
+      "difference": 1
+    },
+    {
+      "line": 28,
+      "column": 40,
+      "before": "&&",
+      "after": "||",
+      "difference": 1
+    },
+    {
+      "line": 29,
+      "column": 24,
+      "before": "==",
+      "after": "!=",
+      "difference": 118
+    },
+    {
+      "line": 29,
+      "column": 34,
+      "before": "&&",
+      "after": "||",
+      "difference": 70
+    },
+    {
+      "line": 30,
+      "column": 27,
+      "before": "||",
+      "after": "&&",
+      "difference": 1094
+    },
+    {
+      "line": 30,
+      "column": 35,
+      "before": "==",
+      "after": "!=",
+      "difference": 1
+    },
+    {
+      "line": 31,
+      "column": 27,
+      "before": "==",
+      "after": "!=",
+      "difference": 1094
+    },
+    {
+      "line": 32,
+      "column": 25,
+      "before": "==",
+      "after": "!=",
+      "difference": 1350
+    },
+    {
+      "line": 50,
+      "column": 29,
+      "before": "&&",
+      "after": "||",
+      "difference": 1095
+    },
+    {
+      "line": 59,
+      "column": 29,
+      "before": "+",
+      "after": "-",
+      "difference": 8
+    },
+    {
+      "line": 71,
+      "column": 31,
+      "before": "+",
+      "after": "-",
+      "difference": 72
+    },
+    {
+      "line": 74,
+      "column": 30,
+      "before": "&&",
+      "after": "||",
+      "difference": 94
+    },
+    {
+      "line": 74,
+      "column": 38,
+      "before": "!=",
+      "after": "==",
+      "difference": 94
+    },
+    {
+      "line": 76,
+      "column": 34,
+      "before": "!=",
+      "after": "==",
+      "difference": 2374
+    },
+    {
+      "line": 77,
+      "column": 53,
+      "before": "^",
+      "after": "|",
+      "difference": 2374
+    },
+    {
+      "line": 77,
+      "column": 63,
+      "before": "^",
+      "after": "|",
+      "difference": 2374
+    },
+    {
+      "line": 78,
+      "column": 34,
+      "before": "==",
+      "after": "!=",
+      "difference": 1094
+    },
+    {
+      "line": 79,
+      "column": 60,
+      "before": "^",
+      "after": "|",
+      "difference": 1094
+    },
+    {
+      "line": 79,
+      "column": 73,
+      "before": "^",
+      "after": "|",
+      "difference": 1094
+    },
+    {
+      "line": 82,
+      "column": 34,
+      "before": "==",
+      "after": "!=",
+      "difference": 118
+    },
+    {
+      "line": 83,
+      "column": 39,
+      "before": "+",
+      "after": "-",
+      "difference": 118
+    },
+    {
+      "line": 86,
+      "column": 51,
+      "before": "==",
+      "after": "!=",
+      "difference": 582
+    },
+    {
+      "line": 89,
+      "column": 47,
+      "before": ">=",
+      "after": "<",
+      "difference": 838
+    },
+    {
+      "line": 89,
+      "column": 51,
+      "before": "&&",
+      "after": "||",
+      "difference": 20808
+    },
+    {
+      "line": 92,
+      "column": 45,
+      "before": "-",
+      "after": "+",
+      "difference": 2118
+    },
+    {
+      "line": 93,
+      "column": 44,
+      "before": "!=",
+      "after": "==",
+      "difference": 1094
+    },
+    {
+      "line": 94,
+      "column": 46,
+      "before": "==",
+      "after": "!=",
+      "difference": 1094
+    },
+    {
+      "line": 96,
+      "column": 58,
+      "before": "==",
+      "after": "!=",
+      "difference": 2118
+    },
+    {
+      "line": 96,
+      "column": 70,
+      "before": "&&",
+      "after": "||",
+      "difference": 32628
+    },
+    {
+      "line": 100,
+      "column": 50,
+      "before": "==",
+      "after": "!=",
+      "difference": 2374
+    }
+  ],
+  "wire": [
+    {
+      "line": 7,
+      "column": 42,
+      "before": "^",
+      "after": "|",
+      "difference": 2938
+    },
+    {
+      "line": 7,
+      "column": 55,
+      "before": "^",
+      "after": "|",
+      "difference": 2957
+    },
+    {
+      "line": 8,
+      "column": 40,
+      "before": "^",
+      "after": "|",
+      "difference": 2938
+    },
+    {
+      "line": 8,
+      "column": 55,
+      "before": "^",
+      "after": "|",
+      "difference": 3076
+    },
+    {
+      "line": 35,
+      "column": 27,
+      "before": "&&",
+      "after": "||",
+      "difference": 84
+    },
+    {
+      "line": 36,
+      "column": 24,
+      "before": "||",
+      "after": "&&",
+      "difference": 2934
+    },
+    {
+      "line": 37,
+      "column": 38,
+      "before": "==",
+      "after": "!=",
+      "difference": 7
+    },
+    {
+      "line": 38,
+      "column": 30,
+      "before": "&&",
+      "after": "||",
+      "difference": 1
+    },
+    {
+      "line": 38,
+      "column": 44,
+      "before": "==",
+      "after": "!=",
+      "difference": 1
+    },
+    {
+      "line": 42,
+      "column": 34,
+      "before": "||",
+      "after": "&&",
+      "difference": 2933
+    },
+    {
+      "line": 42,
+      "column": 42,
+      "before": "==",
+      "after": "!=",
+      "difference": 1
+    },
+    {
+      "line": 43,
+      "column": 39,
+      "before": "&&",
+      "after": "||",
+      "difference": 2
+    },
+    {
+      "line": 43,
+      "column": 54,
+      "before": "==",
+      "after": "!=",
+      "difference": 2
+    },
+    {
+      "line": 50,
+      "column": 40,
+      "before": "&&",
+      "after": "||",
+      "difference": 6
+    },
+    {
+      "line": 50,
+      "column": 52,
+      "before": "&&",
+      "after": "||",
+      "difference": 6
+    },
+    {
+      "line": 50,
+      "column": 66,
+      "before": "==",
+      "after": "!=",
+      "difference": 6
+    },
+    {
+      "line": 53,
+      "column": 29,
+      "before": "&&",
+      "after": "||",
+      "difference": 2
+    },
+    {
+      "line": 53,
+      "column": 37,
+      "before": "==",
+      "after": "!=",
+      "difference": 2
+    },
+    {
+      "line": 53,
+      "column": 43,
+      "before": "&&",
+      "after": "||",
+      "difference": 2
+    },
+    {
+      "line": 53,
+      "column": 61,
+      "before": "||",
+      "after": "&&",
+      "difference": 2934
+    },
+    {
+      "line": 75,
+      "column": 25,
+      "before": "&&",
+      "after": "||",
+      "difference": 3338
+    },
+    {
+      "line": 75,
+      "column": 33,
+      "before": "==",
+      "after": "!=",
+      "difference": 23051
+    },
+    {
+      "line": 75,
+      "column": 48,
+      "before": "&&",
+      "after": "||",
+      "difference": 2954
+    },
+    {
+      "line": 76,
+      "column": 30,
+      "before": "^",
+      "after": "|",
+      "difference": 29074
+    },
+    {
+      "line": 78,
+      "column": 29,
+      "before": "&&",
+      "after": "||",
+      "difference": 2936
+    },
+    {
+      "line": 78,
+      "column": 37,
+      "before": "<",
+      "after": ">=",
+      "difference": 8699
+    },
+    {
+      "line": 79,
+      "column": 32,
+      "before": "&&",
+      "after": "||",
+      "difference": 2936
+    },
+    {
+      "line": 79,
+      "column": 41,
+      "before": "!=",
+      "after": "==",
+      "difference": 8774
+    },
+    {
+      "line": 79,
+      "column": 49,
+      "before": "==",
+      "after": "!=",
+      "difference": 8774
+    },
+    {
+      "line": 80,
+      "column": 29,
+      "before": "==",
+      "after": "!=",
+      "difference": 12051
+    },
+    {
+      "line": 82,
+      "column": 30,
+      "before": "&&",
+      "after": "||",
+      "difference": 4618
+    },
+    {
+      "line": 82,
+      "column": 46,
+      "before": "||",
+      "after": "&&",
+      "difference": 13231
+    },
+    {
+      "line": 82,
+      "column": 58,
+      "before": "!=",
+      "after": "==",
+      "difference": 12051
+    },
+    {
+      "line": 82,
+      "column": 63,
+      "before": "&&",
+      "after": "||",
+      "difference": 2955
+    },
+    {
+      "line": 82,
+      "column": 72,
+      "before": "!=",
+      "after": "==",
+      "difference": 12051
+    },
+    {
+      "line": 86,
+      "column": 28,
+      "before": "&&",
+      "after": "||",
+      "difference": 2955
+    },
+    {
+      "line": 86,
+      "column": 46,
+      "before": "||",
+      "after": "&&",
+      "difference": 2936
+    },
+    {
+      "line": 86,
+      "column": 58,
+      "before": "!=",
+      "after": "==",
+      "difference": 11862
+    },
+    {
+      "line": 87,
+      "column": 18,
+      "before": "&&",
+      "after": "||",
+      "difference": 2936
+    },
+    {
+      "line": 87,
+      "column": 24,
+      "before": "!=",
+      "after": "==",
+      "difference": 11568
+    },
+    {
+      "line": 87,
+      "column": 44,
+      "before": "!=",
+      "after": "==",
+      "difference": 2955
+    },
+    {
+      "line": 87,
+      "column": 48,
+      "before": "&&",
+      "after": "||",
+      "difference": 2936
+    },
+    {
+      "line": 87,
+      "column": 56,
+      "before": "!=",
+      "after": "==",
+      "difference": 2936
+    },
+    {
+      "line": 87,
+      "column": 72,
+      "before": "&&",
+      "after": "||",
+      "difference": 2936
+    },
+    {
+      "line": 87,
+      "column": 80,
+      "before": "<",
+      "after": ">=",
+      "difference": 8697
+    },
+    {
+      "line": 94,
+      "column": 19,
+      "before": "||",
+      "after": "&&",
+      "difference": 3
+    },
+    {
+      "line": 94,
+      "column": 30,
+      "before": "||",
+      "after": "&&",
+      "difference": 3
+    },
+    {
+      "line": 94,
+      "column": 44,
+      "before": "&&",
+      "after": "||",
+      "difference": 2935
+    },
+    {
+      "line": 94,
+      "column": 54,
+      "before": "==",
+      "after": "!=",
+      "difference": 29082
+    },
+    {
+      "line": 104,
+      "column": 42,
+      "before": "+",
+      "after": "-",
+      "difference": 2936
+    },
+    {
+      "line": 105,
+      "column": 48,
+      "before": "&&",
+      "after": "||",
+      "difference": 3032
+    },
+    {
+      "line": 107,
+      "column": 32,
+      "before": "&&",
+      "after": "||",
+      "difference": 17309
+    },
+    {
+      "line": 108,
+      "column": 30,
+      "before": "&&",
+      "after": "||",
+      "difference": 2954
+    },
+    {
+      "line": 110,
+      "column": 29,
+      "before": "||",
+      "after": "&&",
+      "difference": 11862
+    },
+    {
+      "line": 110,
+      "column": 41,
+      "before": "!=",
+      "after": "==",
+      "difference": 12051
+    },
+    {
+      "line": 112,
+      "column": 60,
+      "before": "-",
+      "after": "+",
+      "difference": 12051
+    },
+    {
+      "line": 115,
+      "column": 19,
+      "before": "||",
+      "after": "&&",
+      "difference": 84
+    },
+    {
+      "line": 115,
+      "column": 33,
+      "before": "&&",
+      "after": "||",
+      "difference": 2936
+    },
+    {
+      "line": 115,
+      "column": 43,
+      "before": "==",
+      "after": "!=",
+      "difference": 29082
+    },
+    {
+      "line": 122,
+      "column": 27,
+      "before": "&&",
+      "after": "||",
+      "difference": 2
+    },
+    {
+      "line": 127,
+      "column": 30,
+      "before": "==",
+      "after": "!=",
+      "difference": 2936
+    },
+    {
+      "line": 128,
+      "column": 30,
+      "before": "!=",
+      "after": "==",
+      "difference": 2936
+    },
+    {
+      "line": 129,
+      "column": 24,
+      "before": "==",
+      "after": "!=",
+      "difference": 2940
+    },
+    {
+      "line": 129,
+      "column": 28,
+      "before": "&&",
+      "after": "||",
+      "difference": 2940
+    },
+    {
+      "line": 129,
+      "column": 35,
+      "before": "!=",
+      "after": "==",
+      "difference": 4031
+    },
+    {
+      "line": 129,
+      "column": 54,
+      "before": "+",
+      "after": "-",
+      "difference": 4031
+    },
+    {
+      "line": 130,
+      "column": 24,
+      "before": "!=",
+      "after": "==",
+      "difference": 2940
+    },
+    {
+      "line": 130,
+      "column": 28,
+      "before": "&&",
+      "after": "||",
+      "difference": 4031
+    },
+    {
+      "line": 130,
+      "column": 37,
+      "before": "!=",
+      "after": "==",
+      "difference": 2940
+    },
+    {
+      "line": 130,
+      "column": 60,
+      "before": "+",
+      "after": "-",
+      "difference": 2940
+    }
+  ]
+}
