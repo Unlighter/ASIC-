@@ -1,0 +1,36 @@
+name: Weave 2 SRAM tile
+on:
+  workflow_dispatch:
+  push:
+    branches: [forge]
+    paths: ["weave/v2/build.py", ".github/workflows/weave-v2.yml"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gds:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Stage the independent SRAM design in this disposable checkout
+        run: |
+          python3 weave/v2/build.py --tile
+          cp -r build/weave-tile/. .
+      - uses: TinyTapeout/tt-gds-action@ttihp27a
+        with:
+          pdk: ihp-sg13cmos5l
+  precheck:
+    needs: gds
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: TinyTapeout/tt-gds-action/precheck@ttihp27a
+  gl_test:
+    needs: gds
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Stage matching testbench and pinned IHP models
+        run: |
+          python3 weave/v2/build.py --tile
+          cp -r build/weave-tile/. .
+      - uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a

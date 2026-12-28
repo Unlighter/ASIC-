@@ -1,0 +1,22 @@
+# Invoke from the repository root with make -f weave/v2/Makefile.
+.PHONY: prepare pins ihp proof fpga
+prepare:
+	python3 weave/v2/build.py
+
+ihp: prepare
+	mkdir -p build/reach
+	python3 reach/pdk.py
+	cp build/reach/RM_*.v build/weave2/
+	$(MAKE) -f weave/v2/Makefile pins MODEL=ihp
+
+MODEL ?= inferred
+DIR := $(CURDIR)/build/weave2
+SIMDIR := sim_build/weave2-$(MODEL)
+ifeq ($(MODEL),ihp)
+MODELS := RM_IHPSG13_1P_core_behavioral_bm_bist.v RM_IHPSG13_1P_256x32_c2_bm_bist.v
+FLAGS := -DREACH_IHP -DFUNCTIONAL
+endif
+pins: prepare
+	PYTHONPATH=$(CURDIR)/boot:$(CURDIR)/weave/v2:$(CURDIR)/weave:$(CURDIR)/tools:$$PYTHONPATH $(MAKE) -C test SRC_DIR=$(DIR) PROJECT_SOURCES='top.v flash.v wire.v station.v engine.v control.v primitives.v $(MODELS)' COMPILE_ARGS='-f $(CURDIR)/test/$(SIMDIR)/cmds.f $(FLAGS)' SIM_BUILD=$(SIMDIR) COCOTB_TEST_MODULES=peers,bus,links COCOTB_RESULTS_FILE=$(DIR)/$(MODEL).xml
+	python3 -m cocotb_tools.check_results $(DIR)/$(MODEL).xml
+
