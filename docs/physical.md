@@ -110,10 +110,11 @@ can change. Keep the original run and digest in
 | [Link](https://github.com/Unlighter/ASIC-/tree/aa547164bac9b8a97b56fbb97d9008164f2323b8) | Two lanes and a shared recorder, USB and Manchester port | 40 MHz layout, eight gate tests |
 | [Relay](https://github.com/Unlighter/ASIC-/tree/a86d66e31dee9a768b1681c43eee8747d68a8d22) | A third processor can borrow the recorder store to connect the lanes | Release layout above, nine gate tests, three timed replays |
 | [Reach](reach.md) | One 1,024-word store in four banks plus two lane engines, full-speed HID and Ethernet policy execution | Separate RTL, SRAM-model, proof, FPGA and CMOS5L workflows |
+| [Weave](weave.md) | Four processors with private 256×32 SRAMs, exception handling and ring transfers | Separate [50 MHz CMOS5L build](https://github.com/Unlighter/ASIC-/actions/runs/52228688615) and [engine proofs](https://github.com/Unlighter/ASIC-/actions/runs/52228688631) |
 
-The default Tiny Tapeout entry point uses Relay. Reach has its own generated
-source tree, top name and clock target. Use the documentation for that
-build when interpreting measurements.
+The default Tiny Tapeout entry point uses Relay. Reach and Weave each have
+their own generated source tree, top name and clock target. Use the matching
+documentation when interpreting measurements.
 
 ## Interconnect viewer
 

@@ -1,11 +1,16 @@
 """Render a silent camera tour from the layout browser with ffmpeg and Chromium."""
 from pathlib import Path
+from argparse import ArgumentParser
 from base64 import b64decode
 import shutil
 import subprocess
 from playwright.sync_api import sync_playwright
 
-work = Path("build/layout")
+cli = ArgumentParser(description=__doc__)
+cli.add_argument("--weave", action="store_true", help="tour the SRAM layout")
+weave = cli.parse_args().weave
+name = "Weave" if weave else "Rivet"
+work = Path("build/layout/weave" if weave else "build/layout")
 fps = 24
 frames = 6*fps
 setup = """
@@ -39,15 +44,19 @@ window.capture=(i,n,frames)=>{
   return film.toDataURL("image/jpeg",.94).split(",")[1]
 }
 """
+if weave:
+    setup = setup.replace("R I V E T    /", "R I V E T   W E A V E    /")
+    setup = setup.replace('["Clock input","Power rails","Signal paths","North-east corner"][i]',
+                          'document.querySelectorAll("#sites button")[i].textContent')
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(viewport={"width":1800,"height":1200})
-    page.set_content((work/"Rivet-Layout.html").read_text())
+    page.set_content((work/(name+"-Layout.html")).read_text())
     page.wait_for_function('document.querySelector("#origin").textContent.length > 0')
     page.evaluate(setup+";void 0")
     encoder = subprocess.Popen(["ffmpeg","-y","-loglevel","error","-f","image2pipe","-vcodec","mjpeg",
         "-framerate",str(fps),"-i","-","-an","-c:v","libx264","-crf","19","-threads","2",
-        "-pix_fmt","yuv420p","-movflags","+faststart",work/"Rivet-Tour.mp4"],stdin=subprocess.PIPE)
+        "-pix_fmt","yuv420p","-movflags","+faststart",work/(name+"-Tour.mp4")],stdin=subprocess.PIPE)
     try:
         for i in range(4):
             for n in range(frames):

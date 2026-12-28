@@ -1,5 +1,6 @@
 """Extract all metal and via drawing layers from the archived Rivet layout."""
 from base64 import b64encode
+from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
 import struct
@@ -16,11 +17,19 @@ names = ["Metal1","Via1","Metal2","Via2","Metal3","Via3","Metal4"]
 colors = ["34618b","8bbde3","1cb29b","97ecdd","d7723f","ffd29e","edb642"]
 
 
-def extract():
-    with ZipFile("evidence/Rivet-CMOS5L.zip") as z:
-        data = z.read("tt_submission/tt_submission/tt_um_unlighter_rivet.gds")
+def extract(weave=False):
+    if weave:
+        filename = "weave/Weave-CMOS5L.zip"
+        member = "tt_submission/tt_um_unlighter_weave.gds"
+        expected = json.loads(Path("weave/receipt.json").read_text())["files"][member]
+    else:
+        filename = "evidence/Rivet-CMOS5L.zip"
+        member = "tt_submission/tt_submission/tt_um_unlighter_rivet.gds"
+        expected = json.loads(Path("evidence/selected.json").read_text())["gds_sha256"]
+    with ZipFile(filename) as z:
+        data = z.read(member)
     digest = sha256(data).hexdigest()
-    assert digest==json.loads(Path("evidence/selected.json").read_text())["gds_sha256"]
+    assert digest==expected
     (out/"chip.gds").write_bytes(data)
     top, = gdstk.read_gds(out/"chip.gds").top_level()
     assert top.bounding_box()==((0.,0.),(1724.16,710.64))
@@ -44,7 +53,7 @@ def extract():
     return digest,result
 
 
-def archive(digest,arrays):
+def archive(digest,arrays,name="Rivet"):
     slices = []
     for boxes in arrays:
         a = boxes.copy()
@@ -72,13 +81,20 @@ def archive(digest,arrays):
     projection = "const $="+script.split("const $=",1)[1].split("</script>")[0]
     projection = projection.replace("region=r;","region=r;locator(r);")
     viewer = Path("lab/layout-map.js").read_text().replace("/*PROJECTION*/",projection)
+    if name == "Weave":
+        page = page.replace("Rivet", "Rivet Weave").replace("Explore the full die","Explore the SRAM tile")
+        viewer = viewer.replace('windowAt("Clock input",187,698,32,23)', 'windowAt("Clock input",187,699.14,32,23)')
+        viewer = viewer.replace('windowAt("Rails",864,351)', 'windowAt("Supply trunks",866,351)')
+        viewer = viewer.replace('windowAt("Signal paths",540,426)', 'windowAt("Array power",392,673)')
+        viewer = viewer.replace('windowAt("Corner",1640,630)', 'windowAt("SRAM edge",1190,153)')
+        viewer = viewer.replace('link.download="rivet-', 'link.download="weave-')
     template = page+"<script>\n"+viewer+"\n</script></html>\n"
 
     assert template.count("/*LAYOUT*/null")==1
-    (out/"Rivet-Layout.html").write_text(template.replace("/*LAYOUT*/null",json.dumps(payload)))
+    (out/(name+"-Layout.html")).write_text(template.replace("/*LAYOUT*/null",json.dumps(payload)))
 
 
-def glb(digest,arrays):
+def glb(digest,arrays,name="Rivet"):
     # One reusable outward-facing unit cube. glTF meters are display units.
     doc = {"asset":{"version":"2.0","generator":"Rivet","extras":{"sha256":digest}},
            "scene":0,"scenes":[{"nodes":list(range(7))}],"nodes":[],"meshes":[],
@@ -124,7 +140,7 @@ def glb(digest,arrays):
     desc = json.dumps(doc,separators=(",",":")).encode()
     desc += b" "*(-len(desc)%4)
     header = struct.pack("<4sIIII",b"glTF",2,len(desc)+len(binary)+28,len(desc),0x4e4f534a)
-    with (out/"Rivet.glb").open("wb") as f:
+    with (out/(name+".glb")).open("wb") as f:
         f.write(header)
         f.write(desc)
         f.write(struct.pack("<I4s",len(binary),b"BIN\0"))
@@ -132,6 +148,13 @@ def glb(digest,arrays):
 
 
 if __name__=="__main__":
-    digest,arrays = extract()
-    glb(digest,arrays)
-    archive(digest,arrays)
+    cli = ArgumentParser(description=__doc__)
+    cli.add_argument("--weave", action="store_true", help="inspect the separate four-SRAM layout")
+    args = cli.parse_args()
+    name = "Weave" if args.weave else "Rivet"
+    if args.weave:
+        out = out/"weave"
+        out.mkdir(exist_ok=True)
+    digest,arrays = extract(args.weave)
+    glb(digest,arrays,name)
+    archive(digest,arrays,name)

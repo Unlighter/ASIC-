@@ -2,7 +2,7 @@ name: Offline workbench
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/workbench.yml','lab/Frame.html','lab/ether.js','lab/frame-view.html','lab/layout-map.js','lab/die-view.html','tools/frame.py','tools/wirelab.py','tools/layout.py','tools/die.py','test/frame*','test/wire_mcp.py','src/**','boot/**','weave/*.v','weave/asm.py','weave/driver.py','tools/recognize*.py']
+    paths: ['.github/workflows/workbench.yml','lab/Frame.html','lab/ether.js','lab/frame-view.html','lab/layout-map.js','lab/die-view.html','tools/frame.py','tools/wirelab.py','tools/layout.py','tools/die.py','test/frame*','test/wire_mcp.py','test/layout_check.py','src/**','boot/**','weave/*.v','weave/asm.py','weave/driver.py','weave/contacts.py','weave/archive.py','weave/receipt.json','weave/Weave-CMOS5L.zip','tools/recognize*.py']
 permissions:
   contents: read
 jobs:
@@ -44,13 +44,20 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install gdstk==1.0.3 numpy
-      - run: python3 tools/layout.py
+      - run: |
+          python3 tools/layout.py
+          python3 test/layout_check.py
+          python3 weave/archive.py
+          python3 tools/layout.py --weave
+          python3 test/layout_check.py --weave
       - uses: actions/upload-artifact@v7
         with:
           name: interconnect
           path: |
             build/layout/Rivet-Layout.html
             build/layout/Rivet.glb
+            build/layout/weave/Weave-Layout.html
+            build/layout/weave/Weave.glb
   carrier:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

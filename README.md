@@ -35,9 +35,20 @@ it. The inspector evaluates the synthesized Ethernet block on every clock.
 and check it against the routed chip. The same guide covers two-slot startup
 from an external FPGA, the text and MCP interfaces, and a full-die 3D export.
 
-[Weave](docs/weave.md) is a separate four-processor research target with
-private program memories, exception handlers and ring transfers. The
-[released GDS](docs/physical.md) implements Relay.
+## Try four programs on a second layout
+
+[Weave](docs/weave.md) fits four independent 256-word processors and
+four private SRAMs on a separate 8×4 layout. It closes at 50 MHz in the
+[Tiny Tapeout flow](https://github.com/Unlighter/ASIC-/actions/runs/52228688615).
+Its [layout and reports](weave/Weave-CMOS5L.zip) include ten passing
+prechecks and eight passing functional gate tests.
+Run a UART-to-SPI bridge, replace its transform without stopping the
+receiver, or [read an I²C register](docs/weave.md#read-an-i²c-register-without-publishing-a-partial-response)
+and prove that the program never drives either wire high.
+
+The Tiny Tapeout entry point at the repository root selects [Relay](docs/physical.md).
+Weave has its own pinout, instruction set and [build workflow](.github/workflows/weave-tile.yml).
+The dedicated USB, Ethernet and waveform recorder blocks belong to Relay.
 
 ## Put the released chip to a new test
 
