@@ -17,14 +17,16 @@ if physical:
     dest = stage/"src"
     top = "tt_um_unlighter_weave2"
     config = json.loads((dest/"config.json").read_text())
-    config.update(CLOCK_PERIOD=16.666, PL_TARGET_DENSITY_PCT=58,
-                  DESIGN_REPAIR_MAX_WIRE_LENGTH=285, GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=265,
+    # Spread the local table muxes and the host bus. The boot and MAC
+    # test rates use 50 MHz as the highest external reference.
+    config.update(CLOCK_PERIOD=20, PL_TARGET_DENSITY_PCT=44,
+                  DESIGN_REPAIR_MAX_WIRE_LENGTH=235, GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=220,
                   PL_RESIZER_HOLD_SLACK_MARGIN=0.13, GRT_RESIZER_HOLD_SLACK_MARGIN=0.13)
     (dest/"config.json").write_text(json.dumps(config, indent=2)+"\n")
     info = (stage/"info.yaml").read_text()
     for before, after in (
         ("tt_um_unlighter_weave", top), ("Rivet Weave", "Rivet Weave 2"),
-        ("50000000", "60000000"), ('    - "top.v"', '    - "top.v"\n    - "flash.v"\n    - "wire.v"'),
+        ('    - "top.v"', '    - "top.v"\n    - "flash.v"\n    - "wire.v"'),
         ('"MOSI"', '"MOSI or boot"'), ('"probe0"', '"probe0 or flash MISO"'),
         ('"marker0"', '"marker0 or flash clock"'), ('"marker1"', '"marker1 or flash MOSI"'),
         ('"bad_frame"', '"bad frame or flash CS_n"'), ('"marker3"', '"marker3 or symbol output"'),
