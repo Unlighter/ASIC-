@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [weave]
-    paths: ['.github/workflows/weave-tile.yml','weave/tile.py']
+    paths: ['.github/workflows/weave-tile.yml','weave/tile.py','weave/grid.tcl','weave/grid.py']
 permissions:
   contents: read
   actions: read

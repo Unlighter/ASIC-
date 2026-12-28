@@ -63,10 +63,13 @@ if fast:
     # Shorter segments on the long peer-write buses. Allow extra headroom
     # for post-route coupling and SRAM pin loads at the slow corner.
     config.update(CLOCK_PERIOD=20,
-                  DESIGN_REPAIR_MAX_WIRE_LENGTH=135,
+                  CTS_CLK_MAX_WIRE_LENGTH=110, CTS_OBSTRUCTION_AWARE=True,
+                  PL_RESIZER_HOLD_SLACK_MARGIN=0.20,
+                  GRT_RESIZER_HOLD_SLACK_MARGIN=0.20,
+                  DESIGN_REPAIR_MAX_WIRE_LENGTH=115,
                   DESIGN_REPAIR_MAX_SLEW_PCT=62,
                   DESIGN_REPAIR_MAX_CAP_PCT=48,
-                  GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=145,
+                  GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=115,
                   GRT_DESIGN_REPAIR_MAX_SLEW_PCT=62,
                   GRT_DESIGN_REPAIR_MAX_CAP_PCT=48)
 (src/"config.json").write_text(json.dumps(config,indent=2)+"\n")
@@ -82,6 +85,20 @@ for module in modules:
     text = Path("build/weave",module+".v").read_text()
     if module=="primitives":
         text = text.split("\x60ifdef REACH_IHP")[0]+text.split("\x60ifdef REACH_IHP")[1].split("\x60else")[0]+text.split("\x60endif")[1]
+        if fast:
+            # Isolate the macro from decoder fanout. Give the remote upload
+            # mux a dedicated final driver on each SRAM write-data bit.
+            port = ".A_DIN(data), .A_DOUT(result)"
+            assert text.count(port) == 1 and text.count(name+" mem(") == 1
+            drivers = """wire [31:0] din, dout;
+    genvar bit_index;
+    generate for (bit_index=0; bit_index<32; bit_index=bit_index+1) begin : port_buffers
+        (* keep *) sg13cmos5l_buf_4 wr(.A(data[bit_index]), .X(din[bit_index]));
+        (* keep *) sg13cmos5l_buf_4 rd(.A(dout[bit_index]), .X(result[bit_index]));
+    end endgenerate
+    """
+            text = text.replace(port,".A_DIN(din), .A_DOUT(dout)")
+            text = text.replace(name+" mem(",drivers+name+" mem(")
     (src/(module+".v")).write_text(text.replace("tt_um_unlighter_rivet","tt_um_unlighter_weave"))
 
 info = Path("info.yaml").read_text().split("  source_files:")[0]
@@ -113,4 +130,8 @@ COMPILE_ARGS += -DFUNCTIONAL
 VERILOG_SOURCES += $(wildcard $(CURDIR)/RM_*.v)""")
 if fast:
     make = make.replace("export COCOTB_TEST_FILTER = peers[.][id]","export WEAVE_PERIOD_PS = 20000")
+    # The staged RTL now instantiates the same IHP buffers as the netlist.
+    cells = [line for line in make.splitlines() if "libs.ref/sg13cmos5l_stdcell/" in line]
+    assert len(cells) == 2
+    make = make.replace("# RTL simulation:", "# RTL simulation:\n"+"\n".join(cells))
 (test/"Makefile").write_text(make)
