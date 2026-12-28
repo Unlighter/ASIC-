@@ -20,3 +20,15 @@ pins: prepare
 	PYTHONPATH=$(CURDIR)/boot:$(CURDIR)/weave/v2:$(CURDIR)/weave:$(CURDIR)/tools:$$PYTHONPATH $(MAKE) -C test SRC_DIR=$(DIR) PROJECT_SOURCES='top.v flash.v wire.v station.v engine.v control.v primitives.v $(MODELS)' COMPILE_ARGS='-f $(CURDIR)/test/$(SIMDIR)/cmds.f $(FLAGS)' SIM_BUILD=$(SIMDIR) COCOTB_TEST_MODULES=peers,bus,links COCOTB_RESULTS_FILE=$(DIR)/$(MODEL).xml
 	python3 -m cocotb_tools.check_results $(DIR)/$(MODEL).xml
 
+proof: prepare
+	python3 weave/v2/check.py
+	python3 weave/v2/extract.py > build/Boot.lean
+	lean -j2 -s 65536 -DwarningAsError=true build/Boot.lean
+
+fpga: prepare
+	yosys -ql build/weave2-synth.log -p 'read_verilog build/weave2/[a-z]*.v fpga/bridge.v; synth_ecp5 -top bridge -json build/weave2.json; check -assert'
+	nextpnr-ecp5 --25k --package CABGA381 --freq 50 --seed 17 --json build/weave2.json --report build/weave2-route.json --log build/weave2-route.log
+
+.PHONY: check
+check: prepare
+	verilator --lint-only -Wall -Wno-DECLFILENAME --top-module tt_um_unlighter_rivet build/weave2/[a-z]*.v
