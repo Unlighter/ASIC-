@@ -27,6 +27,9 @@ if physical:
             quiet.append([x,bottom,round(x+416.64,2),upper])
     config.update(CLOCK_PERIOD=20, PL_TARGET_DENSITY_PCT=44,
                   PL_SOFT_OBSTRUCTIONS=quiet, CTS_OBSTRUCTION_AWARE=True,
+                  # The smallest repeater missed the SRAM input transition limit
+                  # and overloaded two long data nets after detailed routing.
+                  EXTRA_EXCLUDED_CELLS=["sg13cmos5l_buf_1"],
                   # Leave hold headroom for routed cross-station mailbox nets.
                   DESIGN_REPAIR_MAX_WIRE_LENGTH=205, GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=190,
                   PL_RESIZER_HOLD_SLACK_MARGIN=0.15, GRT_RESIZER_HOLD_SLACK_MARGIN=0.17)
