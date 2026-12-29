@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 from diagrams import SHEETS
-from build import ASSET, OUTPUT, ROOT, V2, build
+from build import ASSET, OUTPUT, ROOT, EVIDENCE, build
 
 
 def anchors(doc):
@@ -20,7 +20,7 @@ def anchors(doc):
 
 
 def links():
-    for doc in (ROOT / "README.md", ROOT / "docs/history.md", ROOT / "docs/weave2.md"):
+    for doc in (ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             if link.startswith("https://"):
                 continue
@@ -142,7 +142,7 @@ def exercise(page):
     stream = studio.locator("body").evaluate("""() =>
         trace.map(s=>[s.uo,s.out,s.oe].map(b=>b.toString(16).padStart(2,"0")).join("")).join("\\n")+"\\n"
     """)
-    expected = json.loads((V2 / "captures.json").read_text())["bridge"]
+    expected = json.loads((EVIDENCE / "captures.json").read_text())["bridge"]
     assert sha256(stream.encode()).hexdigest() == expected
     print("Embedded bridge matches all 27,040 RTL samples")
 

@@ -4,7 +4,13 @@ A reprogrammable protocol emulator for the Jane Street ASIC competition. Four pr
 
 **[Run the demo](#run-the-bridge)** · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
 
-The [root project](info.yaml) builds **tt_um_unlighter_weave2** at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
+The [root project](info.yaml) builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
+
+| For reviewers | Start here |
+|---|---|
+| Chip and pins | [Top module](src/top.v) · [Pinout](docs/info.md) · [Instruction set](docs/weave.md#pins-and-instructions) |
+| Program a station | [Assembler](weave/asm.py) · [Four-station programs](weave/examples) · [Packet filters](examples/filters) |
+| Check the results | [Verification](docs/verification.md) · [Formal models](formal) · [Layout and reports](evidence/Weave2-CMOS5L.zip) · [Checksums](evidence/receipt.json) |
 
 ## Weave 2 architecture
 
@@ -133,7 +139,7 @@ flowchart LR
 
 | Check | Result | Evidence |
 |---|---|---|
-| Layout | Zero routing, KLayout DRC, LVS and antenna errors | [GDS and reports](weave/v2/Weave2-CMOS5L.zip) |
+| Layout | Zero routing, KLayout DRC, LVS and antenna errors | [GDS and reports](evidence/Weave2-CMOS5L.zip) |
 | Timing at 50 MHz | Worst setup +2.941 ns and hold +0.226 ns across three corners | [Timing table](docs/weave2.md#physical-evidence) |
 | Tiny Tapeout | 10/10 prechecks and 13/13 functional gate tests | [Precheck](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449522) · [Gate simulation](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449481) |
 | Serial bridge | All four SPI modes matched RTL in the studio across 170,040 samples. Mode 2 also matched the routed netlist across 27,040 samples. | [Live peers](weave/v2/adapter_test.py) · [Routed replay](weave/v2/gates.py) |
@@ -162,7 +168,7 @@ make ihp
 
 For the physical flow, run **Actions → gds → Run workflow** on `main`. The [pin guide](docs/info.md), [instruction set](docs/weave.md#pins-and-instructions), [assembler](weave/asm.py) and [examples](weave/examples) all describe this chip.
 
-The archived release check works offline once gdstk is installed. The [verification guide](docs/weave2.md#debug-and-reproduce) lists the additional tools for simulation and proofs.
+The archive check compares the root design with the delivered GDS inputs. It works offline once gdstk is installed. The [verification guide](docs/verification.md#reproduce-the-tests) lists the additional tools for simulation and proofs.
 
 ```sh
 python3 -m pip install gdstk==1.0.3

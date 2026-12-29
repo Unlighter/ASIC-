@@ -19,3 +19,5 @@ The early designs used specialized engines to recognize and reply to a request. 
 The earlier chips had different hardware. In particular, Witness recording, complete low-speed HID enumeration and a Manchester Ethernet interface belong to earlier layouts. The current examples demonstrate a programmable UART, SPI and I²C bridge, USB IN responses and a synchronous Ethernet data path with external interface requirements.
 
 The original [Weave 2 layout run](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) used a separate staging step. The current [Tiny Tapeout workflow](../.github/workflows/gds.yaml) reads the physical design directly from the root. No branch switch or copy step is needed.
+
+The flash utility retains the old slot identifiers for compatibility. Use `weave` for Weave 2 images. The `relay` format belongs to the archived two-lane design.

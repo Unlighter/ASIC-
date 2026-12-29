@@ -16,8 +16,8 @@ sys.path.insert(0,"weave")
 from contacts import contacts, interface, require
 import gdstk
 
-bundle = Path("weave/v2/Weave2-CMOS5L.zip")
-receipt = Path("weave/v2/receipt.json")
+bundle = Path("evidence/Weave2-CMOS5L.zip")
+receipt = Path("evidence/receipt.json")
 stage = Path("build/submission")
 project = "tt_um_unlighter_weave2"
 repo = "https://github.com/Unlighter/ASIC-"

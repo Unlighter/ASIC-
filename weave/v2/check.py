@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 
 out = Path("build/weave2")
-src = Path("weave/v2")
+src = Path("formal")
 
 
 def read(name):
@@ -44,6 +44,17 @@ abstract = """module rivet_bank(input clk,we,input [7:0] addr,input [31:0] data,
 endmodule
 """
 common = read("control") + read("engine") + abstract + "module rivet_register_op" + read("primitives").split("module rivet_register_op")[1]
+engine = read("control") + "module rivet_register_op" + read("primitives").split("module rivet_register_op")[1]
+proof("weave_engine", engine + add("engine"), [
+    ("late","age >= limit","age > limit"),
+    ("reenter","faulted && !handling","faulted"),
+    ("hold_pins","!running || faulted","!running"),
+    ("stale_epc","epc <= pc;","epc <= next_pc;"),
+    ("wrap","if (errors!=255)","if (1)"),
+    ("spurious_send","retire && op == 13","op == 13"),
+    ("no_rearm","retire && recover","1'b0"),
+    ("skip_delay","pause - 1'b1","pause - 2'd2"),
+])
 proof("weave_station", common+add("station"), [
     ("early","group_start || (pending_start && !stop)","group_start || (peer_launch && can_launch)"),
     ("swap","{value,low}","{low,value}"),

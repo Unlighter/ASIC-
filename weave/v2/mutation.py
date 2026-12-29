@@ -18,7 +18,7 @@ from patterns import table
 from rmii import ethernet, symbols
 from slots import slot
 
-src = Path("weave/v2")
+evidence = Path("evidence")
 out = Path("build/weave2/mutations")
 out.mkdir(exist_ok=True,parents=True)
 
@@ -190,7 +190,7 @@ if __name__=="__main__":
     cli.add_argument("--check",action="store_true")
     args = cli.parse_args()
     results = {name:campaign(name,gen()) for name,gen in [("flash",boot),("wire",wire)]}
-    path = src/"mutations.json"
+    path = evidence/"mutations.json"
     if args.check:
         assert results==json.loads(path.read_text())
     else:

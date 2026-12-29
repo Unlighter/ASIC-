@@ -68,7 +68,7 @@ def save_examples(name):
 if __name__ == "__main__":
     golden = [0xc000,0xc200,0xc400,0x5403,0x5423,0x940b,
               0x5021,0xd100,0x2601,0x760f,0x8100,0x2801,0x8100]
-    assert assemble(Path("relay/bridge.rr").read_text()) == golden
+    assert assemble(Path("examples/filters/bridge.rr").read_text()) == golden
     for bad in ["wait 5 0","li r8 1","in r5 0","send r0 z","jump lost","halt\n"*65,
                 "delay 2","loop: jump loop\nloop: halt","out r0 16","addi r0 -1"]:
         try:
@@ -98,11 +98,11 @@ if __name__ == "__main__":
         for _ in range(260):
             case.tick()
         assert case.cpu.pc == 0 and case.cpu.regs[3]==65
-        case = Fixture(stream, Path("relay/bridge.rr").read_text(),[1,2,3])
+        case = Fixture(stream, Path("examples/filters/bridge.rr").read_text(),[1,2,3])
         for n in range(100):
             case.tick(full=n<60,host=n%3==0)
             if n<60:
                 assert not any(case.tx)
         assert case.tx == [[],[3]]
-    for path in Path("relay").glob("*.rr"):
+    for path in Path("examples/filters").glob("*.rr"):
         Path("build",path.stem+".relay").write_bytes(image(path.read_text()))

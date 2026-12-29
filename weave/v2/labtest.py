@@ -66,7 +66,7 @@ def check_trace(page, project, index):
         assert line==wanted,(index,cycle,line,wanted)
     (work/f"capture{index}.txt").write_text("\n".join(lines)+"\n")
     digest = sha256((work/f"capture{index}.txt").read_bytes()).hexdigest()
-    assert digest==json.loads(Path("weave/v2/captures.json").read_text())[str(index)]
+    assert digest==json.loads(Path("evidence/captures.json").read_text())[str(index)]
     print(project["title"],len(samples),"matching pin observations",flush=True)
     return samples
 

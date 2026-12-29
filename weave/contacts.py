@@ -1,14 +1,10 @@
 """Physically cross-check the CMOS5L shuttle interface and SRAM contacts.
 
-Run from the repository root after installing gdstk. This is independent
+Called by weave/v2/release.py. This is independent
 of the OpenROAD power grid report and does not replace LVS or precheck.
 """
-import argparse
 from collections import Counter
-from pathlib import Path
 import re
-from tempfile import TemporaryDirectory
-from zipfile import ZipFile
 
 import gdstk
 
@@ -65,24 +61,3 @@ def interface(top, lef, columns):
     supply = [p for p in markers if p.area() > 10]
     require(not gdstk.boolean(ports, supply, "xor"), "LEF and GDS supply markers differ")
     print("36 continuous LEF ports backed by Metal4 and GDS pin markers")
-
-
-def inspect(path):
-    with ZipFile(path) as bundle, TemporaryDirectory() as tmp:
-        stem = "tt_submission/tt_um_unlighter_weave"
-        gds = Path(tmp)/"tile.gds"
-        gds.write_bytes(bundle.read(stem+".gds"))
-        top, = gdstk.read_gds(gds).top_level()
-        require(top.name == "tt_um_unlighter_weave", "unexpected layout")
-        require(top.bounding_box() == ((0.,0.),(1724.16,710.64)), "tile boundary")
-        grid = bundle.read("src/supply.tcl").decode()
-        columns = {int(x):net for net,x in re.findall(r"^    (VPWR|VGND) (\d+)$", grid, re.M)}
-        require(len(columns) == 180, "unexpected stripe count")
-        contacts(top, columns)
-        interface(top, bundle.read(stem+".lef").decode(), columns)
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", nargs="?", default="weave/Weave-CMOS5L.zip")
-    inspect(parser.parse_args().archive)

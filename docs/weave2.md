@@ -10,7 +10,7 @@ The [root project](../info.yaml) targets `tt_um_unlighter_weave2`. Each processo
 
 ### Physical evidence
 
-The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) produced an 8×4 IHP SG13CMOS5L layout with four SRAMs. [Download the archive](../weave/v2/Weave2-CMOS5L.zip) or [inspect the receipt](../weave/v2/receipt.json). The archive includes the exact generated project inputs, routed netlist, SPEF, GDS, OASIS, LEF, timing summaries, power connectivity and precheck and gate test reports.
+The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) produced an 8×4 IHP SG13CMOS5L layout with four SRAMs. [Download the archive](../evidence/Weave2-CMOS5L.zip) or [inspect the receipt](../evidence/receipt.json). The archive includes the exact generated project inputs, routed netlist, SPEF, GDS, OASIS, LEF, timing summaries, power connectivity and precheck and gate test reports.
 
 | Nominal interconnect, 20 ns clock | Worst setup slack | Worst hold slack |
 |---|---:|---:|
@@ -20,26 +20,25 @@ The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52
 
 The fast SRAM library uses −55 °C. The build reports zero final routing, KLayout DRC, LVS, antenna, power-grid, fanout, slew and capacitance violations. KLayout is the DRC engine for this build. The separate GDS check finds physical overlap at all 416 SRAM supply pins and verifies all 36 LEF supply trunks against Metal4 drawing and pin layers. All [ten prechecks](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449522) and [13 functional gate tests](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449481) passed. The latter include flash startup and fallback, USB at both speeds, Ethernet, the programmable receiver and the four-station capacity and isolation tests.
 
-The [additional replay](../weave/v2/gates.py) clocks the exact archived Verilog netlist with functional cell models. It serially uploads each of the eight built-in studio projects and the mode 2 serial bridge. It checks UO, UIO data and UIO enables against [RTL trace hashes](../weave/v2/captures.json) after each launch. For the bridge, all 27,040 observations of these pins agree with the closed-loop RTL test. These checks exclude propagation delays. The separate timing analysis above uses extracted parasitics.
+The [additional replay](../weave/v2/gates.py) clocks the exact archived Verilog netlist with functional cell models. It serially uploads each of the eight built-in studio projects and the mode 2 serial bridge. It checks UO, UIO data and UIO enables against [RTL trace hashes](../evidence/captures.json) after each launch. For the bridge, all 27,040 observations of these pins agree with the closed-loop RTL test. These checks exclude propagation delays. The separate timing analysis above uses extracted parasitics.
 
 [An earlier 60 MHz attempt](https://github.com/Unlighter/ASIC-/actions/runs/52316993818) failed setup by 2.87 ns and left routing and DRC errors. At 50 MHz a [previous revision](https://github.com/Unlighter/ASIC-/actions/runs/52499726072) passed precheck with one transition and two load violations. Excluding the weakest buffer fixed those electrical limits. Shorter clock trunks and extra hold margin resolved the remaining hold failure. The table describes the released layout only. Pad timing, board interoperability and fabricated silicon remain unmeasured.
 
-Run from the repository root with Python, gdstk 1.0.3 and NumPy. The first check works offline. The second also fetches pinned IHP models and rebuilds the exact inputs for comparison. The gate replay uses Icarus and sigrok-cli. The tour uses Chromium, Playwright and FFmpeg.
+Run from the repository root with Python, gdstk 1.0.3 and NumPy. The archive check compares the project inputs with the release and runs offline. The gate replay downloads two digest-checked IHP cell libraries. The gate replay uses Icarus and sigrok-cli. The tour uses Chromium, Playwright and FFmpeg.
 
 ```sh
 python3 weave/v2/release.py
-python3 weave/v2/release.py --rebuild
 python3 weave/v2/gates.py
-python3 tools/layout.py --weave2
-python3 test/layout_check.py --weave2
-python3 tools/layout_tour.py --weave2
+python3 tools/layout.py
+python3 test/layout_check.py
+python3 tools/layout_tour.py
 ```
 
 The last three commands create a standalone HTML viewer, an instanced GLB and a silent video in `build/layout/weave2`. The HTML and GLB contain the Metal1 through Metal4 and Via1 through Via3 drawing layers. The checker reconstructs all 4,440,009 rectangles in both exports and compares its in-plane coordinates with the GDS to the nearest nanometre. Layer thickness and spacing in the vertical direction are illustrative.
 
 ## Program the chip
 
-Use [the Weave instructions, register map and link protocol](weave.md#pins-and-instructions) with the following changes. An accepted write now passes through a local register before reaching the SRAM. Ready stays low until the last pending write completes. A delegated start is delayed one cycle so the SRAM can fetch its entry word. A stop cancels that start. The SPI host still waits at least six system clocks between commands.
+See the [station instructions and register map](weave.md#pins-and-instructions). An accepted write passes through a local register before reaching the SRAM. Ready stays low until the last pending write completes. A delegated start is delayed one cycle so the SRAM can fetch its entry word. A stop cancels that start. The SPI host waits at least six system clocks between commands.
 
 Each normal SPI command is a 32-bit mode-0 exchange. Send the command byte, a big-endian 16-bit value and a CRC-8 byte using polynomial 07, initial zero. Raise CS after each frame. The first 16 bits read back report the **previous** frame. Successful writes return 5A followed by the opcode. Keep SCK at or below one tenth of the system clock. Use [the host driver](../tools/host.py). Commands below are in hex.
 
@@ -118,7 +117,7 @@ All four programs use a 50 MHz reference. Use a common ground, compatible I/O le
 ```sh
 mkdir -p build
 PYTHONPATH=weave:tools python3 weave/v2/serial_bridge.py --mode 2 --baud 115200 --khz 400 --address 0x52 -o build/adapter.spi
-make -f weave/v2/Makefile adapter
+make adapter
 ```
 
 [The firmware generator](../weave/v2/serial_bridge.py) schedules UART samples relative to each detected start. [The live peer test](../weave/v2/adapter_test.py) responds to changes on the pins. It checks every SCK edge, measures SCL periods and rejects active-high drive on the open-drain wires. The studio and RTL agree on 170,040 samples across the four runs. The test runs modes 0 and 1 at 100 kHz I²C, modes 2 and 3 at 400 kHz, with UART rates of 57,600, 115,200, 115,200 and 230,400 baud respectively. [A separate decoder](../weave/v2/adapter_decode.py) uses sigrok to recover the simulated SPI, UART and I²C pin data. In the studio, the external inputs replay one recorded peer. Changing firmware there does not reschedule the target responses.
@@ -126,13 +125,13 @@ make -f weave/v2/Makefile adapter
 ## Compile a packet pipeline
 
 ```sh
-PYTHONPATH=weave:tools python3 weave/v2/pipeline.py relay/bridge.rr --data 311223 --json -o build/bridge.json
+PYTHONPATH=weave:tools python3 weave/v2/pipeline.py examples/filters/bridge.rr --data 311223 --json -o build/bridge.json
 PYTHONPATH=weave:tools python3 weave/v2/pipeline.py programs/dallas_rom.rpy -o build/dallas.spi
 ```
 
 Open `build/bridge.json` in the studio and run. A receives 31, 12, 23. The third byte is the XOR of the first two. B sends the sum 43 to C, which transmits it on UIO4. D counts C's marker pulses. Change the last byte to break the check. The CLI also accepts an individual record-rule JSON object and a subset of Relay assembly with one input route and one output route. The adapter maps four-bit diagnostic writes to marker pulses. It does not preserve Relay pin timing. At 40 MHz the examples transport bytes at 1 Mbaud, 8N1, with a twelve-bit input interval. Failed deadlines can halt a parser, so check processing time and restart policy when changing the stream.
 
-The [31 regression cases](../weave/v2/routes.json) include structured sources, assembly parsers and generated rules. The peer loads all four images through SPI, sends 1,824 UART bytes, then checks 86 reply bytes from 935,431 clock observations. Sigrok decodes the output UART. This tests the byte filters over a common transport. The count includes variants and synthetic records.
+The [31 regression cases](../evidence/routes.json) include structured sources, assembly parsers and generated rules. The peer loads all four images through SPI, sends 1,824 UART bytes, then checks 86 reply bytes from 935,431 clock observations. Sigrok decodes the output UART. This tests the byte filters over a common transport. The count includes variants and synthetic records.
 
 ## Debug and reproduce
 
@@ -143,17 +142,17 @@ Yosys lowers the complete digital top to 17,783 combinational operations and 2,0
 Use Python 3.11 or later with the [test requirements](../test/requirements.txt), Icarus, Verilator, Yosys 0.52, Lean 4.19.0, Chromium, Playwright and sigrok-cli. The [workflow](../.github/workflows/weave2.yml) specifies the tools used in CI.
 
 ```sh
-make -f weave/v2/Makefile check pins
-make -f weave/v2/Makefile ihp
-make -f weave/v2/Makefile proof
-make -f weave/v2/Makefile replay
-make -f weave/v2/Makefile routes mutations
+make check pins
+make ihp
+make proof
+make replay
+make routes mutations
 PYTHONPATH=weave:tools python3 weave/v2/challenge.py --seed 0x01234567 --count 20
 ```
 
-[The processor proof](weave.md#what-is-proved) applies to the unchanged engine. The new [Lean proof](../weave/v2/Boot.lean) compares all 111 loader state bits and 33 observable output bits with an independent specification. It proves that, from reset, every committed launch carries a nonempty mask and a matching trailer and that the two-bit CRC update agrees with serial folding on any list of pairs. Yosys SAT checks the station invariant and single-edge properties of the receiver and ring with arbitrary SRAM reads. Twenty-four targeted edits must each produce a counterexample. These proofs leave the external flash device, SRAM implementation, physical timing and complete system behavior outside their scope.
+[The processor proof](weave.md#what-is-proved) is extracted from the current engine. The [loader proof](../formal/Boot.lean) compares all 111 loader state bits and 33 observable output bits with an independent specification. It proves that, from reset, every committed launch carries a nonempty mask and a matching trailer and that the two-bit CRC update agrees with serial folding on any list of pairs. Yosys SAT checks the station invariant and single-edge properties of the receiver and ring with arbitrary SRAM reads. Thirty-two targeted edits across the engine, station, receiver and ring must each produce a counterexample. These proofs leave the external flash device, SRAM implementation, physical timing and complete system behavior outside their scope.
 
-[The separate mutation campaign](../weave/v2/mutations.json) records the first externally visible difference for 40 flash and 70 receiver edits. The operator list comes from [the shared generator](../test/mutations.py). Two structural reset-loop edits are excluded. One breaks loop termination in simulation. Two data-path changes survived the initial suite. A high-to-low injected bit and disabling reception while valid remains high now expose them. This measures observable differences from the baseline, including status changes. It does not imply complete error coverage.
+[The separate mutation campaign](../evidence/mutations.json) records the first externally visible difference for 40 flash and 70 receiver edits. The operator list comes from [the shared generator](../test/mutations.py). Two structural reset-loop edits are excluded. One breaks loop termination in simulation. Two data-path changes survived the initial suite. A high-to-low injected bit and disabling reception while valid remains high now expose them. This measures observable differences from the baseline, including status changes. It does not imply complete error coverage.
 
 The board-neutral [ECP5 route](https://github.com/Unlighter/ASIC-/actions/runs/52459575699/job/162284936109) used 7,148 of 24,288 combinational sites and four DP16KD blocks. An earlier build on the default speed grade missed the 50 MHz constraint at 46.42 MHz. With the revised permission logic and speed grade 8 the routed estimate reached 69.02 MHz. A physical board, pin constraints and a measured clock remain outstanding.
 

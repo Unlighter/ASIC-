@@ -1,8 +1,8 @@
-# Rivet Weave
+# Weave 2 instruction set
 
-[Architecture sources](../weave/) · [Pin tests, proofs and FPGA route](https://github.com/Unlighter/ASIC-/actions/runs/52228688631) · [50 MHz Tiny Tapeout build](https://github.com/Unlighter/ASIC-/actions/runs/52228688615) · [Relay release](physical.md)
+[Hardware](../src/) · [Program the chip](weave2.md#program-the-chip) · [Assembler](../weave/asm.py) · [Verification](verification.md)
 
-Weave trades the dedicated links and waveform recorder for four equal processors. It is an alternative target. The released Relay layout has its own instruction set. Loading a Weave image into Relay will not turn it into a four-engine machine.
+Four independent processors execute the same instruction set. Each station owns a pair of bidirectional pads. This guide describes the station programs and SPI commands. The [system guide](weave2.md) covers flash boot, receiver configuration and complete examples.
 
 ## Follow one byte
 
@@ -21,23 +21,21 @@ The four private 256 × 32 memories provide 1,024 instruction slots. Each progra
 
 ## Build and test
 
-Run from the repository root. Use Python 3.11 or later, the repository's cocotb requirements, Icarus, Verilator, Yosys 0.52 and Lean 4.19.0. The FPGA experiment also needs nextpnr-ecp5 and ECP5 synthesis libraries.
+Install the [test tools](verification.md#reproduce-the-tests) and run the following commands at the repository root.
 
-```sh
-make -f weave/Makefile check
-make -f weave/Makefile pins
-make -f weave/Makefile ihp
-make -f weave/Makefile proof
-make -f weave/Makefile fpga
-```
+~~~sh
+make test
+make ihp
+PYTHONPATH=tools python3 weave/driver.py weave/examples/uart.w weave/examples/filter.w weave/examples/spi.w weave/examples/receipt.w -o build/bridge.bin
+~~~
 
-The first target creates `build/weave/bridge.bin`. Each four-byte group is a separate mode 0 transfer with a CS-high interval. The IHP run downloads two functional models pinned by digest. The FPGA route uses the board-neutral wrapper, seed 17, ECP5-25K and CABGA381. The reported 49.42 MHz estimate at a 40 MHz target uses four DP16KD blocks and 1,154 flip-flops. Neither pin assignments nor board-level timing are qualified.
+Send each four-byte group of `build/bridge.bin` as a separate mode 0 transfer with at least six system clocks of CS high between frames. In the studio the corresponding preset is **UART → XOR → SPI**. This is a different program from the [full-duplex serial bridge](weave2.md#connect-uart-spi-and-ic-in-one-image).
 
 For an individual program, use `PYTHONPATH=tools python3 weave/driver.py weave/examples/uart.w -o build/uart.bin`. This starts only the receiver. It will eventually time out waiting for its peer. To check acknowledgments on a physical host, pass a `tools/host.py` Port to `driver.apply` with the writes yielded by `driver.load`. Then apply command 40 hex with the desired engine mask.
 
 ## Pins and instructions
 
-UI0–2 are MOSI, SCK and active-low CS. UO0 is MISO. UO1–4 are the four markers. UO5 means any engine active, UO6 any handler active and UO7 the last host packet failed framing or CRC. Engine n owns UIO[2n] and UIO[2n+1]. The two synchronized local inputs are numbered 0 and 1. Inputs 2–7 select UI[3+n], shared UI7, previous marker, incoming valid, outgoing free and shift MSB. External inputs pass through two sampling registers.
+During host control, UI0–2 are MOSI, SCK and active-low CS. UO0 is MISO. UO1–4 normally carry the four markers. UO5 means any engine active, UO6 any handler active and UO7 a framing or CRC error in host-only mode. After flash boot UO7 stays high. Engine n owns UIO[2n] and UIO[2n+1]. The two synchronized local inputs are numbered 0 and 1. Inputs 2–7 select UI[3+n], shared UI7, previous marker, incoming valid, outgoing free and shift MSB. External inputs pass through two sampling registers. When the [two-bit receiver](weave2.md#configure-the-receiver) is enabled, events replace input 2. Hardware masks the output enables on D and UO4 shows the table bit.
 
 The assembler accepts decimal or 0x-prefixed constants, labels, `#` comments, `.entry` and `.trap`. A pad literal gives the high pin first. Each digit is 0, 1 or z. Register-form drive uses bits 3–2 for enables and 1–0 for levels. Words use a five-bit opcode in 31–27, a register or pin number in 26–24, and fields specific to the operation. Immediate bytes occupy 7–0. A single branch target occupies 15–8.
 
@@ -56,7 +54,7 @@ The assembler accepts decimal or 0x-prefixed constants, labels, `#` comments, `.
 
 For example, `sample 2 00 01 low high` mirrors input 2 to the low output, drives the other low, shifts the input into the register, folds the bit into CRC and selects the successor in one clock. Edge instructions encode actions for zero and one at 23–20 and 19–16, with successors at 15–8 and 7–0. `edge` leaves shift and CRC unchanged. `transmit` folds the low output while shifting left. `shiftout` only shifts left. `.poly` and `.seed` take 32-bit literals and expand into four byte operations each. CRC feedback is MSB first. The CRC-32 test reverses the reflected Ethernet bit ordering and checks against zlib.
 
-The [stream compiler](../weave/stream.py) consumes the same binary transition tables as Relay. A two-symbol arc uses one extra clock. No implicit wait separates rows. A blank symbol releases both pins. An error drives 10. UI7 arms the continuous stream. The first marker precedes the first symbol by one clock. Compile-time checks decode both paths of every row and reject all 315 altered fields in the test set. Pin simulations exercise a simultaneous Manchester encoder, NRZI encoder, bit stuffer and Manchester decoder.
+The [stream compiler](../weave/stream.py) converts binary transition tables into station programs. A two-symbol arc uses one extra clock. No implicit wait separates rows. A blank symbol releases both pins. An error drives 10. UI7 arms the continuous stream. The first marker precedes the first symbol by one clock. Compile-time checks decode both paths of every row and reject all 315 altered fields in the test set. Pin simulations exercise a simultaneous Manchester encoder, NRZI encoder, bit stuffer and Manchester decoder.
 
 ## Read an I²C register without publishing a partial response
 
@@ -76,7 +74,7 @@ The [pin test](../weave/bus.py) emulates an external open-drain target. It stret
 
 ### A proof about the assembled program
 
-`make -f weave/Makefile proof` builds the [open-drain theorem](../weave/Drain.lean) against the extracted engine and the exact 201-word reader. Lean checks both arms of every conditional drive. Starting with cleared output data bits, any finite sequence of fetches from the verified image leaves both data bits zero at every observation and in the final state. The output enables can pull either wire low or release it. This property permits arbitrary timing, faults and sensor inputs. Four negative controls exercise immediate, indirect and conditional high drives.
+`make proof` builds the [open-drain theorem](../formal/Drain.lean) against the extracted engine and the exact 201-word reader. Lean checks both arms of every conditional drive. Starting with cleared output data bits, any finite sequence of fetches from the verified image leaves both data bits zero at every observation and in the final state. The output enables can pull either wire low or release it. This property permits arbitrary timing, faults and sensor inputs. Four negative controls exercise immediate, indirect and conditional high drives.
 
 To check a modified image after the proof build, run `python3 weave/certify.py build/register.w > build/Custom.lean` followed by `LEAN_PATH=build lean -j2 -s 65536 -DwarningAsError=true build/Custom.lean`. Register-driven output is conservatively rejected. This argument requires correct instruction fetch and reset. It excludes the SRAM, external pulls, legal I²C sequencing and progress. Those last two behaviors are exercised in simulation.
 
@@ -121,51 +119,6 @@ The producer stages r3:r2:r1:r0, most significant byte first in that notation. H
 
 ## What is proved
 
-[Lean source](../weave/Engine.lean) describes an independent instruction step. The [extractor](../formal/processor.py) checks the port list and accounts for every flop of the flattened engine. It translates Yosys gates to bit-vector functions. Lean checks all 199 state bits and 139 observable output bits with arbitrary 83-bit input words and arbitrary initial state. Function equality then gives identical outputs and final state for every finite input sequence. This includes illegal words, timeouts, stalls, priorities, byte registers, CRC and drive enables. The generated theorem prints its axioms, including Lean's native Boolean reduction.
+[Lean source](../formal/Engine.lean) describes an independent instruction step. The [extractor](../formal/processor.py) checks the port list and accounts for every flop of the flattened engine. It translates Yosys gates to bit-vector functions. Lean checks all 199 state bits and 139 observable output bits with arbitrary 83-bit input words and arbitrary initial state. Function equality then gives identical outputs and final state for every finite input sequence. This includes illegal words, timeouts, stalls, priorities, byte registers, CRC and drive enables. The generated theorem prints its axioms, including Lean's native Boolean reduction.
 
-[Separate SAT checks](../weave/prove.py) cover the fault paths, loader ownership, ring flow, group start, stop and host CRC. The station harness assumes legal top-level group control signals. SRAM read data is arbitrary. Eighteen deliberate faults must produce counterexamples. These checks do not prove the SRAM timing model, the compiler, the complete SPI link over all traces or physical timing.
-
-## Physical results at 50 MHz
-
-[Source for this layout](https://github.com/Unlighter/ASIC-/tree/21c9e94ddaab0648345197d7eee307588bb2451e) · [Build and checks](https://github.com/Unlighter/ASIC-/actions/runs/52228688615) · [Layout and reports](../weave/Weave-CMOS5L.zip) · [Receipt](../weave/receipt.json) · [Weave pin guide](../weave/info.md)
-
-All [ten prechecks](https://github.com/Unlighter/ASIC-/actions/runs/52228688615/job/161545851701) and [eight functional gate tests](https://github.com/Unlighter/ASIC-/actions/runs/52228688615/job/161545851587) passed without skips. Seven tests use a 20 ns clock. The S/PDIF and controller test uses 40,690 ps. The gate suite loads all four memories to capacity, checks isolation and delegated startup, switches a live bridge, exercises four simultaneous wire encodings, verifies CRC, decodes a complete digital audio block and tests I²C recovery.
-
-The [separate workflow](../.github/workflows/weave-tile.yml) runs `python3 weave/tile.py --fast` in a disposable checkout and uses the standard Tiny Tapeout ttihp27a action. The clock period is 20 ns. The 8×4 IHP SG13CMOS5L tile measures 1,724.16 × 710.64 µm. The flow reports 17,943 standard cells, 231,407 µm² of standard cells and 197,954 µm² of SRAM. The default project at the repository root still describes Relay.
-
-| Nominal interconnect corner | Worst setup | Worst hold |
-|---|---:|---:|
-| Slow, 1.08 V, 125 °C | +1.103 ns | +0.649 ns |
-| Typical, 1.20 V, 25 °C | +8.274 ns | +0.346 ns |
-| Fast, 1.32 V, −40 °C | +10.669 ns | +0.171 ns |
-
-The flow reported zero KLayout DRC, LVS, routing, antenna, slew, capacitance and fanout violations. Magic DRC is disabled for the SRAM layout. The checks use the template I/O constraints. These measurements describe the routed digital design. They do not characterize the package, asynchronous input reliability or the electrical performance of the board.
-
-### What changed during layout
-
-An earlier floorplan lost contact with the SRAM supplies. The [grid generator](../weave/grid.py) now aligns the Metal4 stripes with the SRAM pins. The [OpenROAD configuration](../weave/grid.tcl) extends the actual metal at PDN generation time, before routing. Separate contacts enter the array and periphery from opposite edges to avoid the central obstruction. Short local feeds stay internal. Eighteen continuous trunks on each rail are exposed to the shuttle. OpenROAD's final IR report confirms that all shapes on each supply are connected. Its estimated worst drops are 0.528 mV on VPWR and 0.506 mV on VGND at typical conditions. These estimates use the tile-level power model and omit the upstream supply network.
-
-The [geometry checker](../weave/contacts.py) compares the 36 external rectangles with both pin markers and drawn Metal4. It also walks the four transformed SRAM instances in the GDS. For each of 144 VSS, 144 VDD and 128 VDDARRAY ports, it checks the label, assigned column and at least 8.399 µm² of contact between top-level and internal Metal4. The checker rejects the earlier layout with short external power pins.
-
-At 50 MHz, a first attempt missed hold by 54 ps at the fast corner. Isolating the SRAM input and output loads with explicit drivers cleared electrical violations. Aggressive buffering then lengthened the shared clock path and a peer write path. Increasing the clock and signal segment lengths cleared the remaining timing violations without changing the clock period.
-
-## Reproduce the layout checks
-
-Install Python 3.11 or later and use an independently trusted Git revision. The [archive checker](../weave/archive.py) verifies the source hashes and build identity, checks the physical metrics, reads the actual JUnit records, then checks the GDS and LEF shapes. It works without network access once gdstk is installed.
-
-```sh
-python3 -m pip install gdstk==1.0.3 numpy
-python3 weave/archive.py
-python3 tools/layout.py --weave
-python3 test/layout_check.py --weave
-```
-
-Open `build/layout/weave/Weave-Layout.html` offline. Select **Array power** to inspect the upper edge of an SRAM or **SRAM edge** to see the routing at the inner face of a reflected macro. The matching `Weave.glb` uses EXT_mesh_gpu_instancing. Both files reproduce all 3,984,085 rectangle fragments from the four metal and three via drawing layers to the nearest nanometre. Heights and thicknesses are illustrative. With Playwright, Chromium and FFmpeg installed, run `python3 tools/layout_tour.py --weave` to render the silent 24-second tour.
-
-To repeat the I²C fault test on the archived netlist, install Icarus, Make, curl and the dependencies in `test/requirements.txt`, then run `python3 weave/replay.py`. This downloads digest-pinned IHP models and runs a functional simulation. Icarus does not implement the timing checks on delayed inputs in the cell models. The replay uses the direct inputs. It does not apply SDF or SPEF delays.
-
-For a fresh build of the archive from the four original GitHub artifacts, run the following from this checkout in a disposable directory. Supply the unmodified downloaded ZIPs in the order shown. The packer regenerates the physical inputs, compares them byte for byte with the submitted files and verifies the reports before replacing the local archive.
-
-```sh
-python3 weave/archive.py --pack tt_submission.zip precheck_reports.zip gatelevel_test_results.zip GDS_logs.zip
-```
+[Separate SAT checks](../weave/v2/check.py) exercise fault handling, station ownership, ring flow, group start and stop, the host CRC and the programmable receiver. The station harness assumes legal group control signals. SRAM read data is arbitrary. Each of 32 deliberate changes must produce a counterexample. See the [verification scope](verification.md#proof-boundaries) for the assumptions and negative controls.

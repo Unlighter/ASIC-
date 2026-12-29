@@ -62,7 +62,6 @@ def replay(path):
         require(digest(model.read_bytes()) == sha, "changed cell library")
         if part == "stdcell":
             # Icarus leaves specify timing-check arguments undriven.
-            # Follow the functional Relay replay in test/field.py.
             cells = re.sub(r"\bspecify\b.*?\bendspecify\b", "", model.read_text(), flags=re.S)
             model = work/"functional.v"
             model.write_text(re.sub(r"wire delayed_[^;]+;", "", cells).replace("delayed_", ""))
@@ -74,7 +73,7 @@ def replay(path):
     models.append(work/"tb.v")
     subprocess.run(["iverilog","-g2012","-DFUNCTIONAL","-DSIM","-DGL_TEST","-s","replay",
                     "-o",work/"reply",*models],check=True)
-    expected = json.loads(Path("weave/v2/captures.json").read_text())
+    expected = json.loads(Path("evidence/captures.json").read_text())
     cases = list(examples())
     require(set(expected) == {"bridge"} | {str(i) for i in range(len(cases))}, "capture list")
     for i,case in enumerate(cases):

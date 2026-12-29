@@ -5,18 +5,14 @@ on:
     branches: [main]
     paths:
       - README.md
-      - docs/history.md
-      - docs/verification.md
-      - docs/weave.md
-      - docs/weave2.md
-      - docs/weave2-map.svg
+      - docs/**
       - examples/weave2-bridge.json
       - lab/Rivet-Map.zip
       - lab/Weave.html
       - tools/map/**
-      - weave/v2/Weave2-CMOS5L.zip
-      - weave/v2/receipt.json
-      - weave/v2/captures.json
+      - evidence/Weave2-CMOS5L.zip
+      - evidence/receipt.json
+      - evidence/captures.json
       - .github/workflows/map.yml
 
 permissions:

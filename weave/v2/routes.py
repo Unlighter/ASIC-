@@ -53,7 +53,7 @@ if __name__=="__main__":
         for name,case in json.loads(Path("build",group+".json").read_text()).items():
             data = sum(case["input"],[])
             output = sum(case["output"],[])
-            source = compiled[name] if name in compiled else Path("relay",name+".rr").read_text()
+            source = compiled[name] if name in compiled else Path("examples/filters",name+".rr").read_text()
             assert data and output and name not in results
             results[name] = run(name,source,data,output)
     assert len(results)==31

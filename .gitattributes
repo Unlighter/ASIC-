@@ -1,2 +1,3 @@
 src/macros/RM_*.v -text -whitespace linguist-vendored
 test/RM_*.v -text -whitespace linguist-vendored
+evidence/*.oas binary

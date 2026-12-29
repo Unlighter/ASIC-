@@ -58,13 +58,6 @@ def check(work, name):
 
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
-    variant = cli.add_mutually_exclusive_group()
-    variant.add_argument("--weave", action="store_true")
-    variant.add_argument("--weave2", action="store_true")
-    args = cli.parse_args()
-    if args.weave2:
-        check(Path("build/layout/weave2"), "Weave2")
-    elif args.weave:
-        check(Path("build/layout/weave"), "Weave")
-    else:
-        check(Path("build/layout"), "Rivet")
+    cli.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
+    cli.parse_args()
+    check(Path("build/layout/weave2"), "Weave2")

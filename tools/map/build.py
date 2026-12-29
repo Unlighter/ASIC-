@@ -16,7 +16,7 @@ from diagrams import diagrams
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-V2 = ROOT / "weave/v2"
+EVIDENCE = ROOT / "evidence"
 ASSET = ROOT / "lab/Rivet-Map.zip"
 OUTPUT = ROOT / "build/map/Rivet-Map.html"
 
@@ -27,8 +27,8 @@ def require(condition, message):
 
 
 def read_evidence(svg):
-    receipt = json.loads((V2 / "receipt.json").read_bytes())
-    path = V2 / "Weave2-CMOS5L.zip"
+    receipt = json.loads((EVIDENCE / "receipt.json").read_bytes())
+    path = EVIDENCE / "Weave2-CMOS5L.zip"
     require(sha256(path.read_bytes()).hexdigest() == receipt["sha256"], "archive digest")
     stats = {}
     with ZipFile(path) as archive:

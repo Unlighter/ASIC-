@@ -13,7 +13,7 @@ trials = 0
 
 def program(name):
     seen.add(name)
-    return Path(f"relay/{name}.rr").read_text()
+    return Path(f"examples/filters/{name}.rr").read_text()
 
 
 def feed(name, data, expected, count=None):

@@ -3,7 +3,23 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['examples/weave2-bridge.json', 'tools/layout.py', 'tools/die.py', 'lab/layout-map.js', 'lab/die-view.html', 'relay/**','programs/**','profiles/records.json','tools/record.py','lab/Weave.html', 'weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
+    paths:
+      - "src/**"
+      - "info.yaml"
+      - "weave/**"
+      - "evidence/**"
+      - "lab/**"
+      - "tools/**"
+      - "examples/**"
+      - "programs/**"
+      - "profiles/**"
+      - "firmware/**"
+      - "test/**"
+      - "formal/**"
+      - "fpga/**"
+      - "boot/**"
+      - "Makefile"
+      - ".github/workflows/weave2.yml"
 permissions:
   contents: read
 env:
@@ -23,7 +39,7 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y iverilog verilator
       - run: pip install -r test/requirements.txt
-      - run: make -f weave/v2/Makefile check ${{ matrix.target }}
+      - run: make check ${{ matrix.target }}
       - uses: actions/upload-artifact@v7
         with:
           name: pin-replays-${{ matrix.target }}
@@ -40,7 +56,7 @@ jobs:
           echo "e03ee55dc14c2a23e9b7d215fbf03199ae9698ed29b80eef66c91125a3f38ad5  suite.tgz" | sha256sum -c -
           tar -xzf suite.tgz
           echo "$PWD/oss-cad-suite/bin" >> "$GITHUB_PATH"
-      - run: make -f weave/v2/Makefile fpga
+      - run: make fpga
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -65,12 +81,15 @@ jobs:
           dpkg-deb -x yosys.deb suite
           echo "$PWD/suite/usr/bin" >> "$GITHUB_PATH"
       - run: sudo apt-get update && sudo apt-get install -y verilator
-      - run: make -f weave/v2/Makefile proof
+      - run: make proof
       - uses: actions/upload-artifact@v7
         with:
           name: weave2-proof
           path: |
+            build/Weave.lean
+            build/Drain.lean
             build/Boot.lean
+            build/register.w
             build/weave2/*.log
             build/weave2/*.json
   studio:
@@ -88,9 +107,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install playwright==1.55.0 -r test/requirements.txt
-      - run: make -f weave/v2/Makefile replay
+      - run: make replay
       - run: python3 weave/v2/labtest.py lab/Weave.html
-      - run: make -f weave/v2/Makefile adapter
+      - run: make adapter
       - run: cmp build/weave2/adapter-2.json examples/weave2-bridge.json
       - uses: actions/upload-artifact@v7
         with:
@@ -109,7 +128,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
-      - run: make -f weave/v2/Makefile routes mutations
+      - run: make routes mutations
       - uses: actions/upload-artifact@v7
         with:
           name: decoded-routes
@@ -126,7 +145,7 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
       - run: pip install gdstk==1.0.3 numpy
-      - name: Regenerate the exact Tiny Tapeout inputs and replay the studio examples and bridge
+      - name: Match the archived inputs to the root, then replay the studio examples and bridge
         run: |
           python3 weave/v2/release.py --rebuild
           python3 weave/v2/gates.py

@@ -4,7 +4,7 @@ import sys
 from asm import assemble
 
 rom = assemble(Path(sys.argv[1]).read_text()).words
-print(Path("weave/Drain.lean").read_text())
+print(Path("formal/Drain.lean").read_text())
 print("namespace Processor\nnoncomputable section")
 print("def firmware : List (BitVec 32) := [")
 print(",\n".join("  "+", ".join(f"0x{w:08x}" for w in rom[i:i+8])

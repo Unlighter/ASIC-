@@ -1,11 +1,11 @@
-# Invoke from the repository root with make -f weave/v2/Makefile.
+# Included by the submission Makefile. Run all targets from the root.
 .PHONY: prepare pins ihp proof fpga
 prepare:
 	python3 weave/v2/build.py
 
 ihp: prepare
 	cp test/RM_*.v build/weave2/
-	$(MAKE) -f weave/v2/Makefile pins MODEL=ihp
+	$(MAKE) pins MODEL=ihp
 
 MODEL ?= inferred
 DIR := $(CURDIR)/build/weave2
@@ -23,6 +23,18 @@ proof: prepare
 	python3 weave/v2/check.py
 	python3 weave/v2/extract.py > build/Boot.lean
 	lean -j2 -s 65536 -DwarningAsError=true build/Boot.lean
+	python3 formal/processor.py > build/Weave.lean
+	lean -j2 -s 65536 -DwarningAsError=true -o build/Weave.olean build/Weave.lean
+	python3 weave/read_register.py 0x52 0x37 4 --forward > build/register.w
+	python3 weave/certify.py build/register.w > build/Drain.lean
+	LEAN_PATH=build lean -j2 -s 65536 -DwarningAsError=true build/Drain.lean
+	@set -e; for bad in 'drive z1' 'drive r2' 'shiftout 7 10 zz 0 0' 'edge 2 zz 01 0 0'; do \
+		echo "$$bad" > build/bad.w; \
+		python3 weave/certify.py build/bad.w > build/Bad.lean; \
+		if LEAN_PATH=build lean -j2 -s 65536 build/Bad.lean >build/bad.log 2>&1; then exit 1; fi; \
+		grep -q 'firmware.all safeWord = true' build/bad.log; \
+		grep -q '^is false' build/bad.log; echo "Rejected $$bad"; \
+	done
 
 fpga: prepare
 	yosys -ql build/weave2-synth.log -p 'read_verilog build/weave2/[a-z]*.v fpga/bridge.v; synth_ecp5 -top bridge -json build/weave2.json; check -assert'
@@ -30,6 +42,7 @@ fpga: prepare
 
 .PHONY: check
 check: prepare
+	PYTHONPATH=tools python3 weave/check.py
 	verilator --lint-only -Wall -Wno-DECLFILENAME --top-module tt_um_unlighter_weave2 build/weave2/[a-z]*.v
 
 .PHONY: studio replay
@@ -47,7 +60,7 @@ routes: prepare
 	PYTHONPATH=tools python3 test/structured_check.py
 	PYTHONPATH=tools python3 test/records.py
 	PYTHONPATH=weave:tools python3 weave/v2/routes.py
-	cmp build/weave2/routes.json weave/v2/routes.json
+	cmp build/weave2/routes.json evidence/routes.json
 	PYTHONPATH=weave:tools python3 weave/v2/challenge.py
 
 mutations:
@@ -55,5 +68,5 @@ mutations:
 
 .PHONY: adapter
 adapter:
-	$(MAKE) -f weave/v2/Makefile pins SUITE=adapter_test SUFFIX=-adapter
+	$(MAKE) pins SUITE=adapter_test SUFFIX=-adapter
 	python3 weave/v2/adapter_decode.py

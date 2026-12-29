@@ -16,7 +16,7 @@ def check(mode):
     project = json.loads((work/(tag+".json")).read_text())
     capture = (work/(tag+".txt")).read_bytes()
     if mode == 2:
-        expected = json.loads(Path("weave/v2/captures.json").read_text())["bridge"]
+        expected = json.loads(Path("evidence/captures.json").read_text())["bridge"]
         assert sha256(capture).hexdigest() == expected
     trace = [int(s,16) for s in capture.splitlines()]
     changes = {int(t):int(p,16) for t,p,_ in

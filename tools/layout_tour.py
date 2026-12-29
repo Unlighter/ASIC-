@@ -7,13 +7,10 @@ import subprocess
 from playwright.sync_api import sync_playwright
 
 cli = ArgumentParser(description=__doc__)
-variant = cli.add_mutually_exclusive_group()
-variant.add_argument("--weave2", action="store_true", help="tour the flash-capable layout")
-variant.add_argument("--weave", action="store_true", help="tour the SRAM layout")
-args = cli.parse_args()
-weave = args.weave or args.weave2
-name = "Weave2" if args.weave2 else "Weave" if weave else "Rivet"
-work = Path("build/layout") / (name.lower() if weave else "")
+cli.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
+cli.parse_args()
+name = "Weave2"
+work = Path("build/layout/weave2")
 fps = 24
 frames = 6*fps
 setup = """
@@ -33,9 +30,9 @@ window.capture=(i,n,frames)=>{
   ctx.fillStyle="#08141cee";ctx.fillRect(0,0,1280,98);
   ctx.fillRect(0,632,1280,88);
   ctx.fillStyle="#acefd2";ctx.font="bold 20px monospace";
-  ctx.fillText("R I V E T    /    IHP SG13CMOS5L",38,37);
+  ctx.fillText("R I V E T   W E A V E   2    /    IHP SG13CMOS5L",38,37);
   ctx.font="bold 31px sans-serif";ctx.fillStyle="#f3f6f4";
-  ctx.fillText(["Clock input","Power rails","Signal paths","North-east corner"][i],38,78);
+  ctx.fillText(document.querySelectorAll("#sites button")[i].textContent,38,78);
   ctx.drawImage(document.getElementById("map"),1024,4,217,89);
   ctx.fillStyle="#b5ccdc";ctx.font="19px monospace";
   ctx.fillText(document.getElementById("origin").textContent+"   ·   Layer spacing exaggerated",38,666);
@@ -47,12 +44,6 @@ window.capture=(i,n,frames)=>{
   return film.toDataURL("image/jpeg",.94).split(",")[1]
 }
 """
-if weave:
-    setup = setup.replace("R I V E T    /", "R I V E T   W E A V E    /")
-    setup = setup.replace('["Clock input","Power rails","Signal paths","North-east corner"][i]',
-                          'document.querySelectorAll("#sites button")[i].textContent')
-if args.weave2:
-    setup = setup.replace("W E A V E    /","W E A V E   2    /")
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(viewport={"width":1800,"height":1200})
