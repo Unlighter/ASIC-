@@ -20,6 +20,7 @@ pins: prepare
 	python3 -m cocotb_tools.check_results $(DIR)/$(MODEL)$(SUFFIX).xml
 
 proof: prepare
+	lean -j2 -DwarningAsError=true formal/Aperture.lean
 	python3 weave/v2/check.py
 	python3 weave/v2/extract.py > build/Boot.lean
 	lean -j2 -s 65536 -DwarningAsError=true build/Boot.lean

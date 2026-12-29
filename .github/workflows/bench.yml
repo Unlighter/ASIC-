@@ -1,0 +1,78 @@
+name: Released chip experiments
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'bench/**'
+      - 'src/**'
+      - 'info.yaml'
+      - 'weave/**'
+      - 'evidence/**'
+      - 'test/bank.v'
+      - 'lab/**'
+      - '.github/workflows/bench.yml'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check the public baseline and its exact physical inputs
+        run: |
+          base=4dfcbe14845bfae83ba1cf052544f3cdc612f21f
+          test "$(git rev-list -1 v2.0.0)" = "$base"
+          git diff --exit-code "$base" HEAD -- src info.yaml .github/workflows/gds.yaml \
+              weave/asm.py weave/driver.py weave/examples/uart.w weave/v2/replay.v \
+              test/bank.v tools/host.py evidence/{Weave2-CMOS5L.zip,Weave2.oas,receipt.json}
+          git diff --exit-code ed82cb9ae3ee892677b6134d812dc29196836eb4 HEAD -- docs/trial.md bench/draw.py
+          python3 bench/draw.py
+
+  compare:
+    needs: freeze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: portable
+            run: python3 bench/trial.py && python3 bench/margin.py
+          - suite: aperture
+            run: python3 bench/margin.py --gates
+          - suite: audio-pixel
+            run: python3 bench/trial.py --gates --only i2s rgb_led_ws281x
+          - suite: charging-keyboard
+            run: python3 bench/trial.py --gates --only qi ps2
+          - suite: lighting
+            run: python3 bench/trial.py --gates --only dali dmx512
+          - suite: infrared
+            run: python3 bench/trial.py --gates --only ir_nec ir_rc5
+          - suite: management
+            run: python3 bench/trial.py --gates --only cec mdio
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+      - run: python3 -m pip install gdstk==1.0.3 numpy
+      - name: Compare measured pins, timing and decoded fields
+        run: ${{ matrix.run }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pins-${{ matrix.suite }}
+          if-no-files-found: warn
+          path: |
+            build/bench/replay-*/*.trace
+            build/bench/replay-*/*.bin
+            build/bench/replay-*/*.json
+            build/bench/replay-*/*.txt
+            build/bench/replay-*/*.raw

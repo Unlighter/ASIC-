@@ -42,8 +42,7 @@ def run_capture(work,case,i,sha):
     print(case["title"],len(trace),digest(data),flush=True)
 
 
-def replay(path):
-    work = Path("build/weave2/routed").resolve()
+def models_for(path, work):
     work.mkdir(exist_ok=True, parents=True)
     with ZipFile(path) as archive:
         pdk = json.loads(archive.read("tt_submission/pdk.json"))["PDK_VERSION"]
@@ -68,6 +67,12 @@ def replay(path):
         models.append(model)
     models.extend(sorted(Path("test").resolve().glob("RM_*.v")))
     models.append(work/"chip.v")
+    return models
+
+
+def replay(path):
+    work = Path("build/weave2/routed").resolve()
+    models = models_for(path, work)
     tb = Path("weave/v2/replay.v").read_text()
     (work/"tb.v").write_text(tb)
     models.append(work/"tb.v")

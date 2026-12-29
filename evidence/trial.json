@@ -1,0 +1,186 @@
+{
+  "i2s": {
+    "drawn": true,
+    "payload": "8ec3c4",
+    "hz": 12288000,
+    "samples": 287,
+    "words": [
+      135,
+      9,
+      1,
+      1
+    ],
+    "decoder": "i2s:sck=1:ws=2:sd=0",
+    "fields": [
+      "Left channel: 00008ec4",
+      "Right channel: 0000c33b"
+    ],
+    "sha256": "85ff117f8face55e65bc1926588333c71b1ab523dbb01261429e56298df908be"
+  },
+  "rgb_led_ws281x": {
+    "drawn": true,
+    "payload": "b21dc7",
+    "hz": 20000000,
+    "samples": 13403,
+    "words": [
+      101,
+      1,
+      1,
+      1
+    ],
+    "decoder": "rgb_led_ws281x:din=0",
+    "fields": [
+      "#1db2c7",
+      "RESET"
+    ],
+    "sha256": "1ab3e591731a43dfb767973093c4301de736b0497afa26af430271702e034c11"
+  },
+  "qi": {
+    "drawn": true,
+    "payload": "7e82a0",
+    "hz": 200000,
+    "samples": 5353,
+    "words": [
+      171,
+      1,
+      1,
+      1
+    ],
+    "decoder": "qi:qi=0",
+    "fields": [
+      "Signal Strength: 126",
+      "Checksum OK"
+    ],
+    "sha256": "6560c22873804599192338013dd924ffcdaa9dc74fd75108cc711ebfaf511ea1"
+  },
+  "ps2": {
+    "drawn": true,
+    "payload": "fcedd2",
+    "hz": 1000000,
+    "samples": 2123,
+    "words": [
+      107,
+      1,
+      1,
+      1
+    ],
+    "decoder": "ps2:clk=1:data=0",
+    "fields": [
+      "Data: fc",
+      "Parity OK",
+      "Stop bit"
+    ],
+    "sha256": "0a1b46e69c0045655ca89580bf4cb22d9ed3da9de4636b6e0114f258590e96b3"
+  },
+  "dali": {
+    "drawn": false,
+    "payload": "c19eb7",
+    "hz": 240000,
+    "samples": 5803,
+    "words": [
+      59,
+      1,
+      1,
+      1
+    ],
+    "decoder": "dali:dali=0",
+    "fields": [
+      "Short address: 1",
+      "Arc Power Level: 158"
+    ],
+    "sha256": "4b988ec1c9f34082a64ca35a3ad8d0b643074bdcb84511b2480cc7ff0e57a651"
+  },
+  "ir_nec": {
+    "drawn": false,
+    "payload": "9e2e36",
+    "hz": 160000,
+    "samples": 13293,
+    "words": [
+      139,
+      1,
+      1,
+      1
+    ],
+    "decoder": "ir_nec:ir=0",
+    "fields": [
+      "Address: 0x9E",
+      "Command: 0x2E"
+    ],
+    "sha256": "b99e038c24d546a5f03c0c7818109b3a26a77e2502ad7f983198f914ab04ec9e"
+  },
+  "ir_rc5": {
+    "drawn": false,
+    "payload": "fa6626",
+    "hz": 180000,
+    "samples": 6183,
+    "words": [
+      39,
+      1,
+      1,
+      1
+    ],
+    "decoder": "ir_rc5:ir=0",
+    "fields": [
+      "Address: 26 ",
+      "Command: 38 "
+    ],
+    "sha256": "4a47a021e44747f21bdffb95366b77c76b90696663fa556ce58f03fe08624b09"
+  },
+  "dmx512": {
+    "drawn": false,
+    "payload": "e87e3d",
+    "hz": 4000000,
+    "samples": 5279,
+    "words": [
+      39,
+      1,
+      1,
+      1
+    ],
+    "decoder": "dmx512:dmx=0",
+    "fields": [
+      "Break",
+      "MAB",
+      "Start code",
+      "0 / 0x0",
+      "232 / 0xe8",
+      "126 / 0x7e",
+      "61 / 0x3d"
+    ],
+    "sha256": "b1fde96fc4bdc0d1d25cb750f86ba62d3edd0627b177c398e420186280e035bb"
+  },
+  "cec": {
+    "drawn": false,
+    "payload": "4cff61",
+    "hz": 100000,
+    "samples": 13253,
+    "words": [
+      167,
+      1,
+      1,
+      1
+    ],
+    "decoder": "cec:cec=0",
+    "fields": [
+      "4f:89:4c:ff"
+    ],
+    "sha256": "9b7ca40a12ac82f6f027b18bcaaf9d5d3a9418a3a69118c4e7fcdf2426032e11"
+  },
+  "mdio": {
+    "drawn": false,
+    "payload": "562450",
+    "hz": 2500000,
+    "samples": 147,
+    "words": [
+      133,
+      1,
+      1,
+      1
+    ],
+    "decoder": "mdio:mdc=1:mdio=0",
+    "fields": [
+      "WRITE: 5624 PHYAD: 01 REGAD: 16"
+    ],
+    "sha256": "20598330ce9d7b9f15037f95014d6e6737fe81d340fc4581c558c71a976700c2"
+  }
+}
