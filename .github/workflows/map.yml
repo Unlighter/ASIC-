@@ -1,0 +1,36 @@
+name: Project map
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - README.md
+      - docs/experiments.md
+      - docs/weave2-map.svg
+      - examples/weave2-bridge.json
+      - lab/Rivet-Map.zip
+      - lab/Weave.html
+      - tools/map/**
+      - weave/v2/Weave2-CMOS5L.zip
+      - weave/v2/receipt.json
+      - weave/v2/captures.json
+      - .github/workflows/map.yml
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install playwright==1.55.0
+      - name: Check the release data, README links, navigation and bridge trace
+        run: python3 tools/map/check.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rivet-Map
+          path: build/map/Rivet-Map.html
