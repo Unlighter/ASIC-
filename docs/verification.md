@@ -56,6 +56,10 @@ python3 weave/v2/release.py --pack tt_submission.zip precheck_reports.zip gatele
 
 The local simulation wrapper substitutes [test/bank.v](../test/bank.v) for the physical macro and its port buffers. The hardware build uses [src/primitives.v](../src/primitives.v) and the foundry macro. Gate replay uses functional cells without propagation delays. Static timing analysis covers the three reported corners. Neither a board nor a fabricated chip has been measured.
 
+### Preparing a GitHub release
+
+Create a draft targeting the full commit ID at the tip of `main`. Run [Attach verified release files](../.github/workflows/release.yml) on `main` with the draft tag. This workflow checks the archived layout and offline demo, renders the tour and attaches the files with SHA-256 checksums. It leaves publication to the maintainer. The [GDS workflow](../.github/workflows/gds.yaml) remains the only physical build.
+
 ## Development and attribution
 
 This is an AI-assisted design. OpenAI Codex developed the architecture, RTL, firmware, assembler, verification code, proofs, interactive bench and documentation from the project brief. Public designs were reviewed for architectural tradeoffs. No competing project's source, layout or measured results are included. Independent human review and hardware validation remain important before fabrication.

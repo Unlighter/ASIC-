@@ -1,0 +1,73 @@
+name: Attach verified release files
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Draft release tag, for example v2.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Verify the layout, pin results and offline map
+        run: |
+          python3 -m pip install gdstk==1.0.3 numpy playwright==1.55.0
+          make archive map
+          python3 tools/map/check.py
+          python3 tools/layout.py
+          python3 test/layout_check.py
+      - name: Render the layer tour and prepare checksums
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          mkdir -p "$RUNNER_TEMP/bin" dist
+          ln -s "$(command -v google-chrome)" "$RUNNER_TEMP/bin/chromium"
+          PATH="$RUNNER_TEMP/bin:$PATH" python3 tools/layout_tour.py
+          cp lab/Rivet-Map.zip evidence/{Weave2-CMOS5L.zip,Weave2.oas,receipt.json} dist/
+          cp build/layout/weave2/{Weave2-Layout.html,Weave2-Tour.mp4,Weave2.glb} dist/
+          cd dist
+          sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verified-files
+          path: dist/
+          if-no-files-found: error
+
+  attach:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: verified-files
+          path: dist
+      - name: Attach only to a draft for this commit
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$VERSION" --json isDraft,targetCommitish |
+            jq -e '.isDraft and .targetCommitish == env.GITHUB_SHA'
+          sha256sum -c SHA256SUMS
+          gh release upload "$VERSION" ./*
