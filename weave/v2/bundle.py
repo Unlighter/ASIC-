@@ -68,6 +68,14 @@ halt"""
                note="Select Markers & events. Pattern 313 emits even when hits overlap. Pattern 320 rejects the frame. B records each rejected frame.")
 
 
+def reference_code(project, index):
+    source = project["code"][:]
+    if index==5:
+        # Independent 50/3 schedule with nearest-cycle boundaries.
+        source[0] = "drive z1\ndelay 16\ndrive z0\ndelay 15\ndrive z1\ndelay 16\ndrive z0\ndelay 16\ndrive zz\nhalt"
+    return source
+
+
 def build():
     html = (src/"editor.html").read_text()
     app = "\n".join((src/(name+".js")).read_text() for name in ["compiler","sim","editor"])

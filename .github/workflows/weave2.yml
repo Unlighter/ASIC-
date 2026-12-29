@@ -2,7 +2,7 @@ name: Weave 2
 on:
   workflow_dispatch:
   push:
-    paths: ['relay/**','programs/**','profiles/records.json','tools/record.py','lab/Weave.html', 'weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
+    paths: ['examples/weave2-bridge.json', 'tools/layout.py', 'tools/die.py', 'lab/layout-map.js', 'lab/die-view.html', 'relay/**','programs/**','profiles/records.json','tools/record.py','lab/Weave.html', 'weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
 permissions:
   contents: read
 env:
@@ -86,14 +86,17 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - run: pip install playwright==1.55.0
+      - run: pip install playwright==1.55.0 -r test/requirements.txt
       - run: make -f weave/v2/Makefile replay
       - run: python3 weave/v2/labtest.py lab/Weave.html
+      - run: make -f weave/v2/Makefile adapter
+      - run: cmp build/weave2/adapter-2.json examples/weave2-bridge.json
       - uses: actions/upload-artifact@v7
         with:
           name: circuit-studio
           path: |
             build/weave2/Weave.html
+            build/weave2/adapter-*.json
             build/weave2/*.raw
             build/weave2/*.txt
   peripherals:
@@ -112,3 +115,28 @@ jobs:
           path: |
             build/weave2/route-*
             build/weave2/routes.json
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+      - run: pip install gdstk==1.0.3 numpy
+      - name: Regenerate the exact Tiny Tapeout inputs and replay the studio examples and bridge
+        run: |
+          python3 weave/v2/release.py --rebuild
+          python3 weave/v2/gates.py
+      - name: Check the offline viewer and 3D model against the routed geometry
+        run: |
+          python3 tools/layout.py --weave2
+          python3 test/layout_check.py --weave2
+      - uses: actions/upload-artifact@v7
+        with:
+          name: weave2-layout
+          path: |
+            build/layout/weave2/Weave2-Layout.html
+            build/layout/weave2/Weave2.glb
+            build/weave2/routed/capture*.txt

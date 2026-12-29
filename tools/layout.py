@@ -17,8 +17,12 @@ names = ["Metal1","Via1","Metal2","Via2","Metal3","Via3","Metal4"]
 colors = ["34618b","8bbde3","1cb29b","97ecdd","d7723f","ffd29e","edb642"]
 
 
-def extract(weave=False):
-    if weave:
+def extract(weave=False, weave2=False):
+    if weave2:
+        filename = "weave/v2/Weave2-CMOS5L.zip"
+        member = "tt_submission/tt_um_unlighter_weave2.gds"
+        expected = json.loads(Path("weave/v2/receipt.json").read_text())["files"][member]
+    elif weave:
         filename = "weave/Weave-CMOS5L.zip"
         member = "tt_submission/tt_um_unlighter_weave.gds"
         expected = json.loads(Path("weave/receipt.json").read_text())["files"][member]
@@ -81,13 +85,16 @@ def archive(digest,arrays,name="Rivet"):
     projection = "const $="+script.split("const $=",1)[1].split("</script>")[0]
     projection = projection.replace("region=r;","region=r;locator(r);")
     viewer = Path("lab/layout-map.js").read_text().replace("/*PROJECTION*/",projection)
-    if name == "Weave":
+    if name in ("Weave","Weave2"):
         page = page.replace("Rivet", "Rivet Weave").replace("Explore the full die","Explore the SRAM tile")
         viewer = viewer.replace('windowAt("Clock input",187,698,32,23)', 'windowAt("Clock input",187,699.14,32,23)')
         viewer = viewer.replace('windowAt("Rails",864,351)', 'windowAt("Supply trunks",866,351)')
         viewer = viewer.replace('windowAt("Signal paths",540,426)', 'windowAt("Array power",392,673)')
         viewer = viewer.replace('windowAt("Corner",1640,630)', 'windowAt("SRAM edge",1190,153)')
         viewer = viewer.replace('link.download="rivet-', 'link.download="weave-')
+    if name == "Weave2":
+        page = page.replace("Rivet Weave","Rivet Weave 2")
+        viewer = viewer.replace('link.download="weave-', 'link.download="weave2-')
     template = page+"<script>\n"+viewer+"\n</script></html>\n"
 
     assert template.count("/*LAYOUT*/null")==1
@@ -149,12 +156,14 @@ def glb(digest,arrays,name="Rivet"):
 
 if __name__=="__main__":
     cli = ArgumentParser(description=__doc__)
-    cli.add_argument("--weave", action="store_true", help="inspect the separate four-SRAM layout")
+    variant = cli.add_mutually_exclusive_group()
+    variant.add_argument("--weave2", action="store_true", help="inspect the flash-capable layout")
+    variant.add_argument("--weave", action="store_true", help="inspect the separate four-SRAM layout")
     args = cli.parse_args()
-    name = "Weave" if args.weave else "Rivet"
-    if args.weave:
-        out = out/"weave"
+    name = "Weave2" if args.weave2 else "Weave" if args.weave else "Rivet"
+    if args.weave or args.weave2:
+        out = out/name.lower()
         out.mkdir(exist_ok=True)
-    digest,arrays = extract(args.weave)
+    digest,arrays = extract(args.weave,args.weave2)
     glb(digest,arrays,name)
     archive(digest,arrays,name)

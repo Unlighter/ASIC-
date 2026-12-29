@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from playwright.sync_api import sync_playwright
-from bundle import examples, work
+from bundle import examples, work, reference_code
 from patterns import configure
 sys.path[:0] = ["tools","boot"]
 from asm import assemble, Program
@@ -28,10 +28,7 @@ def check_trace(page, project, index):
     assert not page.locator("#status.bad").count(), page.locator("#status").inner_text()
     samples = page.evaluate("trace")
     programs = page.evaluate("images")
-    source = project["code"][:]
-    if index==5:
-        # Independent 50/3 schedule with nearest-cycle boundaries.
-        source[0] = "drive z1\ndelay 16\ndrive z0\ndelay 15\ndrive z1\ndelay 16\ndrive z0\ndelay 16\ndrive zz\nhalt"
+    source = reference_code(project, index)
     p, data = expected(source)
     for a,b in zip(p,programs):
         assert a==Program(tuple(b["words"]),b["entry"],b["vector"])

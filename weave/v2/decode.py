@@ -9,11 +9,13 @@ def capture(n):
     return [int(x,16) for x in (work/f"capture{n}.txt").read_text().splitlines()]
 
 
-def sigrok(name, raw, hz, decoder):
+def sigrok(name, raw, hz, decoder, annotations=None):
     path = work/f"{name}.raw"
     path.write_bytes(raw+raw[-1:]*200)
-    r = subprocess.run(["sigrok-cli","-i",path,"-I",f"binary:numchannels=8:samplerate={hz}",
-                        "-P",decoder],check=True,capture_output=True,text=True,timeout=20)
+    args = ["sigrok-cli","-i",path,"-I",f"binary:numchannels=8:samplerate={hz}","-P",decoder]
+    if annotations:
+        args.extend(["-A",annotations])
+    r = subprocess.run(args,check=True,capture_output=True,text=True,timeout=20)
     assert "Traceback" not in r.stderr
     (work/f"{name}.txt").write_text(r.stdout)
     return [s.split(": ",1)[-1] for s in r.stdout.splitlines()]

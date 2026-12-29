@@ -1,16 +1,28 @@
 # Rivet
 
-**Listen on UART. Check the packet. Answer on SPI. Leave the host idle.**
+**Program the wires, check the request, and reply without a host.**
 
-Rivet runs three programs at once on an 8×4 Tiny Tapeout ASIC.
-Two lanes handle wire timing. An eight-register processor called
-[Relay](docs/relay.md) moves bytes between them, branches on live data
-and drives four more outputs. Change the packet rule or either bus
-without resynthesizing the chip.
+Rivet has two programmable architectures for an 8×4 Tiny Tapeout tile.
+Pick a build before choosing a pinout or loading firmware.
 
-The same storage can record an unknown exchange and answer only when
-a later request matches it to the clock. The shared digital port also
-supports autonomous low-speed USB HID and Manchester Ethernet.
+| Build | Programs running together | Start here |
+|---|---|---|
+| [Weave 2](docs/weave2.md) | Four 256-word processors, dual-slot SPI flash startup and a programmable two-bit receiver | [Download the offline studio](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Weave.html) |
+| [Weave](docs/weave.md) | Four 256-word processors with independent SRAMs and a byte ring | [50 MHz layout and reports](weave/Weave-CMOS5L.zip) |
+| [Relay](docs/relay.md) | Two wire-timing lanes and one byte processor, with waveform matching, autonomous USB HID and Manchester Ethernet | [Root Tiny Tapeout project](info.yaml) |
+
+**Try a fault in Weave 2.** Open the downloaded studio and run
+**Ethernet · clean FCS**. Station A replies on UIO1:0. Run
+**Ethernet · injected error**. This time B records the rejection and
+A stays silent. The simulator executes logic extracted from the RTL.
+The [guide](docs/weave2.md) covers USB IN firmware, timing schedules,
+31 packet pipelines and the limits of each test.
+
+[Weave 2 layout and reports](weave/v2/Weave2-CMOS5L.zip) · [50 MHz · 10 prechecks · 13 gate tests](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) · [Four-station UART, SPI and I²C demo](docs/weave2.md#connect-uart-spi-and-i²c-in-one-image)
+
+[![Routed Metal4 supply contacts at a Weave 2 SRAM](docs/weave2-sram.jpg)](docs/weave2.md#physical-evidence)
+
+## Relay tools and evidence
 
 [![Checks](https://github.com/Unlighter/ASIC-/actions/workflows/verify.yml/badge.svg)](https://github.com/Unlighter/ASIC-/actions/workflows/verify.yml)
 [![UART](https://github.com/Unlighter/ASIC-/actions/workflows/parrot.yml/badge.svg)](https://github.com/Unlighter/ASIC-/actions/workflows/parrot.yml)
@@ -23,7 +35,7 @@ supports autonomous low-speed USB HID and Manchester Ethernet.
 
 [Explore the routed layers](lab/Die.html) · [Reach SRAM candidate](docs/reach.md) · [Compare builds](docs/physical.md#which-build)
 
-## Change a bit and follow the reply
+## Change a bit and follow Relay’s reply
 
 [Download the offline Ethernet inspector](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Frame.html).
 Choose **Bad FCS** and **Recompute FCS**. Flip the low bit of byte 14
@@ -35,7 +47,7 @@ it. The inspector evaluates the synthesized Ethernet block on every clock.
 and check it against the routed chip. The same guide covers two-slot startup
 from an external FPGA, the text and MCP interfaces, and a full-die 3D export.
 
-## Try four programs on a second layout
+## Try the original Weave layout
 
 [Weave](docs/weave.md) fits four independent 256-word processors and
 four private SRAMs on a separate 8×4 layout. It closes at 50 MHz in the
@@ -48,7 +60,7 @@ and prove that the program never drives either wire high.
 
 The Tiny Tapeout entry point at the repository root selects [Relay](docs/physical.md).
 Weave has its own pinout, instruction set and [build workflow](.github/workflows/weave-tile.yml).
-The dedicated USB, Ethernet and waveform recorder blocks belong to Relay.
+The dedicated HID, Manchester and waveform recorder blocks belong to Relay.
 
 ## Put the released chip to a new test
 
@@ -267,7 +279,7 @@ synthesis log, cocotb results and a waveform. [The Parrot job](.github/workflows
 runs the separate UART oracle. See [verification](docs/verification.md)
 for the proof boundaries and reproduction notes.
 
-## Hardware target
+## Relay hardware target
 
 Tiny Tapeout IHP SG13CMOS5L, 8×4 tiles, 40 MHz system clock.
 The [physical workflow](.github/workflows/gds.yaml) runs hardening,

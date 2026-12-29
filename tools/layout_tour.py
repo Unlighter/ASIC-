@@ -7,10 +7,13 @@ import subprocess
 from playwright.sync_api import sync_playwright
 
 cli = ArgumentParser(description=__doc__)
-cli.add_argument("--weave", action="store_true", help="tour the SRAM layout")
-weave = cli.parse_args().weave
-name = "Weave" if weave else "Rivet"
-work = Path("build/layout/weave" if weave else "build/layout")
+variant = cli.add_mutually_exclusive_group()
+variant.add_argument("--weave2", action="store_true", help="tour the flash-capable layout")
+variant.add_argument("--weave", action="store_true", help="tour the SRAM layout")
+args = cli.parse_args()
+weave = args.weave or args.weave2
+name = "Weave2" if args.weave2 else "Weave" if weave else "Rivet"
+work = Path("build/layout") / (name.lower() if weave else "")
 fps = 24
 frames = 6*fps
 setup = """
@@ -48,6 +51,8 @@ if weave:
     setup = setup.replace("R I V E T    /", "R I V E T   W E A V E    /")
     setup = setup.replace('["Clock input","Power rails","Signal paths","North-east corner"][i]',
                           'document.querySelectorAll("#sites button")[i].textContent')
+if args.weave2:
+    setup = setup.replace("W E A V E    /","W E A V E   2    /")
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page(viewport={"width":1800,"height":1200})

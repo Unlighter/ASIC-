@@ -111,8 +111,9 @@ can change. Keep the original run and digest in
 | [Relay](https://github.com/Unlighter/ASIC-/tree/a86d66e31dee9a768b1681c43eee8747d68a8d22) | A third processor can borrow the recorder store to connect the lanes | Release layout above, nine gate tests, three timed replays |
 | [Reach](reach.md) | One 1,024-word store in four banks plus two lane engines, full-speed HID and Ethernet policy execution | Separate RTL, SRAM-model, proof, FPGA and CMOS5L workflows |
 | [Weave](weave.md) | Four processors with private 256×32 SRAMs, exception handling and ring transfers | Separate [50 MHz CMOS5L build](https://github.com/Unlighter/ASIC-/actions/runs/52228688615) and [engine proofs](https://github.com/Unlighter/ASIC-/actions/runs/52228688631) |
+| [Weave 2](weave2.md) | Four processors, integrated flash startup, programmable two-bit receiver and a timed serial bridge | Separate [50 MHz CMOS5L build](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) and [release evidence](../weave/v2/receipt.json) |
 
-The default Tiny Tapeout entry point uses Relay. Reach and Weave each have
+The default Tiny Tapeout entry point uses Relay. Reach, Weave and Weave 2 each have
 their own generated source tree, top name and clock target. Use the matching
 documentation when interpreting measurements.
 

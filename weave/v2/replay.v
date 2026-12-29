@@ -10,10 +10,12 @@ module replay;
     reg [31:0] packet;
     integer i, f, s, k, r;
     reg [15:0] stimulus;
+    realtime half_period;
     task tick;
-        begin #5; clk=1; #5; clk=0; end
+        begin #(half_period); clk=1; #(half_period); clk=0; end
     endtask
     initial begin
+        if (!$value$plusargs("half=%f",half_period)) half_period = 5.0;
         f=$fopen("stim.txt","r");
         r=$fscanf(f,"%h",pins);
         repeat(16) tick;
