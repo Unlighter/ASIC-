@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "bench/**"
       - "info.yaml"
       - "weave/**"
       - "evidence/**"
@@ -109,6 +110,7 @@ jobs:
       - run: pip install playwright==1.55.0 -r test/requirements.txt
       - run: make replay
       - run: python3 weave/v2/labtest.py lab/Weave.html
+      - run: python3 bench/gallery.py
       - run: make adapter
       - run: cmp build/weave2/adapter-2.json examples/weave2-bridge.json
       - uses: actions/upload-artifact@v7

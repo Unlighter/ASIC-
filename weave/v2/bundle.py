@@ -77,10 +77,12 @@ def reference_code(project, index):
 
 
 def build():
+    sys.path.insert(0, "bench")
+    from gallery import presets
     html = (src/"editor.html").read_text()
     app = "\n".join((src/(name+".js")).read_text() for name in ["compiler","sim","editor"])
     html = html.replace("/*APP*/",app).replace("/*NET*/",(work/"model.json").read_text())
-    html = html.replace("/*DEMOS*/",json.dumps(list(examples()),ensure_ascii=False))
+    html = html.replace("/*DEMOS*/",json.dumps([*examples(), *(p for p,_ in presets())],ensure_ascii=False))
     (work/"Weave.html").write_text(html)
     print(work/"Weave.html",len(html),"characters")
 

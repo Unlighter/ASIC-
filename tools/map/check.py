@@ -154,7 +154,11 @@ def exercise(page):
     assert "Station A" in studio.locator("#pc").inner_text()
     studio.locator('[data-index="3"]').click()
     assert studio.locator("#code").input_value().endswith("# unsaved edit")
-    assert studio.locator("#presets option").count() == 9
+    presets = studio.locator("#presets option").all_text_contents()
+    assert len(set(presets)) == len(presets) == 21
+    assert sum(s.startswith("Draw · ") for s in presets) == 4
+    assert sum(s.startswith("Extra · ") for s in presets) == 6
+    assert sum(s.startswith("Modbus · ") for s in presets) == 2
     page.click("#show-map")
 
     for w in (320,390,768,980,990,1024,1360):

@@ -8,3 +8,16 @@ map:
 	python3 tools/map/build.py --check
 
 include weave/v2/Makefile
+
+.PHONY: bench bench-gates
+bench:
+	python3 bench/draw.py
+	python3 bench/trial.py
+	python3 bench/margin.py
+	python3 bench/modbus.py
+	python3 bench/gallery.py
+
+bench-gates:
+	python3 bench/trial.py --gates
+	python3 bench/margin.py --gates
+	python3 bench/modbus.py --gates
