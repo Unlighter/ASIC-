@@ -20,7 +20,7 @@ def anchors(doc):
 
 
 def links():
-    for doc in (ROOT / "README.md", ROOT / "docs/experiments.md"):
+    for doc in (ROOT / "README.md", ROOT / "docs/history.md", ROOT / "docs/weave2.md"):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             if link.startswith("https://"):
                 continue

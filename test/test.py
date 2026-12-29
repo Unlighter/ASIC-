@@ -42,3 +42,42 @@ async def send(dut, op, arg=0, flip=0, length=32):
     dut.ui_in.value = 4
     await ClockCycles(dut.clk, 6)
     return result >> 16
+
+
+def crc_field(bits, width, polynomial):
+    mask = (1 << width) - 1
+    reg = mask
+    for bit in bits:
+        reg = (reg >> 1) ^ (polynomial if (reg ^ bit) & 1 else 0)
+    return reg ^ mask
+
+
+def serial_octets(data):
+    return [byte >> i & 1 for byte in data for i in range(8)]
+
+
+def token(pid, addr, ep=0):
+    field = addr + 128*ep
+    check = crc_field(serial_octets(field.to_bytes(2, "little"))[:11], 5, 20)
+    return bytes([pid]) + (field + check*2048).to_bytes(2, "little")
+
+
+def data_packet(data=b"", odd=True):
+    check = crc_field(serial_octets(data), 16, 0xa001)
+    return bytes([0x4b if odd else 0xc3]) + data + check.to_bytes(2, "little")
+
+
+def nrzi(packet, stuff=True):
+    out, state, ones = [], 1, 0
+    for bit in serial_octets(b"\x80" + packet):
+        if bit:
+            ones += 1
+        else:
+            state ^= 3
+            ones = 0
+        out.extend([state]*16)
+        if ones == 6 and stuff:
+            state ^= 3
+            ones = 0
+            out.extend([state]*16)
+    return out + [0]*32 + [1]*16

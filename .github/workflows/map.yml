@@ -5,12 +5,10 @@ on:
     branches: [main]
     paths:
       - README.md
-      - docs/experiments.md
-      - docs/physical.md
+      - docs/history.md
       - docs/verification.md
       - docs/weave.md
       - docs/weave2.md
-      - docs/workbench.md
       - docs/weave2-map.svg
       - examples/weave2-bridge.json
       - lab/Rivet-Map.zip
