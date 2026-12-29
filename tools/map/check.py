@@ -8,6 +8,7 @@ from zipfile import ZipFile
 
 from playwright.sync_api import sync_playwright
 
+from diagrams import SHEETS
 from build import ASSET, OUTPUT, ROOT, V2, build
 
 
@@ -31,31 +32,82 @@ def links():
     print("Local links and headings OK")
 
 
+def inspect_sheets(page):
+    geometry = """svg => {
+        const errors = [];
+        const boxes = [...svg.querySelectorAll('[data-node] rect')].map(rect=>rect.getBBox());
+        const paths = [...svg.querySelectorAll('[data-from]')];
+        const touches = (a,b) => a.x < b.x+b.width && a.x+a.width > b.x &&
+                                 a.y < b.y+b.height && a.y+a.height > b.y;
+        for (const [i,g] of [...svg.querySelectorAll('[data-node]')].entries()) {
+            const rect=boxes[i];
+            if (boxes.some(b => b!==rect && touches(b,rect))) errors.push(g.dataset.node);
+            for (const text of g.querySelectorAll('text')) {
+                const t=text.getBBox();
+                if (t.x<rect.x+3 || t.x+t.width>rect.x+rect.width-3 ||
+                    t.y<rect.y || t.y+t.height>rect.y+rect.height) errors.push(text.textContent);
+            }
+        }
+        for (const t of svg.querySelectorAll(':scope > text')) {
+            if(boxes.some(box=>touches(box,t.getBBox()))) errors.push(t.textContent);
+        }
+        for (const p of paths) {
+            const length = p.getTotalLength();
+            for(let i=0; i<=length; i+=3) {
+                const pt = p.getPointAtLength(i);
+                if(boxes.some(b=>pt.x>=b.x && pt.x<=b.x+b.width && pt.y>=b.y && pt.y<=b.y+b.height)) {
+                    errors.push(p.dataset.from+" to "+p.dataset.to);
+                    break;
+                }
+            }
+        }
+        return errors;
+    }"""
+    checked = 0
+    for name in SHEETS:
+        page.select_option("#sheet", name)
+        svg = page.locator("#canvas svg")
+        problems = svg.evaluate(geometry)
+        assert not problems, (name, problems)
+        assert svg.get_attribute("data-sheet") == name
+        original = svg.get_attribute("viewBox")
+        keys = svg.locator("[data-node]").evaluate_all("els => els.map(el=>el.dataset.node)")
+        assert set(keys) == set(SHEETS[name][1])
+        doc = "weave.md" if name == "station" else "weave2.md"
+        targets = anchors(ROOT / "docs" / doc)
+        for i, key in enumerate(keys):
+            page.select_option("#jump", str(i))
+            assert page.locator(f'[data-node="{key}"]').get_attribute("aria-pressed") == "true"
+            assert page.locator(".connected").count() > 0
+            assert page.inner_text("#detail").strip() not in ("", "undefined")
+            url, fragment = page.locator("#reference").get_attribute("href").split("#")
+            assert url == "https://github.com/Unlighter/ASIC-/blob/main/docs/" + doc
+            assert fragment in targets, (key, fragment)
+        checked += len(keys)
+        page.click("#focus")
+        with page.expect_download() as download:
+            page.click("#svg")
+        root = ET.parse(download.value.path()).getroot()
+        assert root.attrib["viewBox"] == original
+        assert sum("data-node" in el.attrib for el in root.iter()) == len(keys)
+    print(f"Checked {checked} blocks, all guide links, SVG exports and wire clearances")
+
+
 def exercise(page):
     with ZipFile(ASSET) as z:
         page.set_content(z.read(OUTPUT.name).decode())
     canvas = page.locator("#canvas")
-    assert page.locator("[data-node]").count() == 11
+    inspect_sheets(page)
+    page.click("#fit")
     for key, count in (("gates",13), ("precheck",10), ("timing",3), ("layout",7)):
         page.locator(f'[data-node="{key}"]').click()
         assert page.locator("#detail li, #detail tbody tr").count() == count, key
-        assert page.locator("#action").is_hidden()
-    targets = anchors(ROOT / "docs/weave2.md")
-    for i in range(11):
-        page.select_option("#jump", str(i))
-        url, fragment = page.locator("#reference").get_attribute("href").split("#")
-        assert url == "https://github.com/Unlighter/ASIC-/blob/main/docs/weave2.md"
-        assert fragment in targets, (i, fragment)
-    page.select_option("#jump","4")
-    assert "Transmit SPI" in page.inner_text("#title")
+        assert page.locator("#inspect").is_hidden()
+    page.select_option("#sheet","chip")
+    page.locator('[data-node="b"]').press("Enter")
+    assert "Station B" in page.inner_text("#title")
     page.click("#focus")
     assert page.inner_text("#scale") == "310%"
-    with page.expect_download() as download:
-        page.click("#svg")
-    root = ET.parse(download.value.path()).getroot()
-    assert root.attrib["viewBox"] == "0 0 1120 746"
-    assert sum("data-node" in el.attrib for el in root.iter()) == 11
-
     box = canvas.bounding_box()
     x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
     def origin():
@@ -65,7 +117,7 @@ def exercise(page):
     page.mouse.down()
     page.mouse.move(x-90,y,steps=5)
     page.mouse.up()
-    assert origin() > before and page.input_value("#jump") == "4"
+    assert origin() > before and "Station B" in page.inner_text("#title")
     canvas.press("ArrowLeft")
     assert origin() < before + 1
     canvas.press("0")
@@ -74,7 +126,12 @@ def exercise(page):
     assert page.inner_text("#scale") == "135%"
     page.click("#minus")
     assert page.inner_text("#scale") == "100%"
-    page.locator('[data-node="studio"]').press("Enter")
+    page.click("#plus")
+    current = origin()
+    page.click("#left")
+    assert origin() < current
+    page.click("#right")
+    page.click("#fit")
     assert page.inner_text("#action") == "Run the bridge"
     page.click("#action")
     studio = page.frame_locator("#studio")
@@ -93,27 +150,38 @@ def exercise(page):
     studio.locator("#code").fill(original+"\n# unsaved edit")
     page.click("#show-map")
     page.click('[data-node="a"]')
-    page.click("#action")
+    page.click("#inspect")
     assert "Station A" in studio.locator("#pc").inner_text()
     studio.locator('[data-index="3"]').click()
     assert studio.locator("#code").input_value().endswith("# unsaved edit")
     assert studio.locator("#presets option").count() == 9
     page.click("#show-map")
 
-    for w in (320,390,768,1024):
+    for w in (320,390,768,980,990,1024,1360):
         page.set_viewport_size(dict(width=w,height=820))
-        for i in range(11):
-            page.select_option("#jump",str(i))
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (w,i)
-        if page.is_enabled("#fit"):
-            page.click("#fit")
+        for sheet in SHEETS:
+            page.select_option("#sheet",sheet)
+            issues = page.evaluate("""() => {
+                const chart = document.getElementById("canvas").getBoundingClientRect();
+                const controls = document.getElementById("controls").getBoundingClientRect();
+                if (controls.left < chart.right && controls.top < chart.bottom) return "covered";
+                const selector = document.getElementById("jump");
+                for(let i=0;i<selector.options.length;i++) {
+                    selector.selectedIndex=i;
+                    selector.dispatchEvent(new Event("change"));
+                    if(document.documentElement.scrollWidth>innerWidth) return "overflow at "+i;
+                }
+                return null;
+            }""")
+            assert not issues, (sheet,w,issues)
     page.set_viewport_size(dict(width=390,height=820))
+    page.select_option("#sheet","bridge")
     page.locator('[data-node="d"]').tap()
-    assert page.input_value("#jump") == "6" and page.inner_text("#scale")!="100%"
+    assert "D · I²C" in page.inner_text("#title") and page.inner_text("#scale")!="100%"
     page.click("#next")
-    assert "Timing" in page.inner_text("#title")
+    assert "SDA / SCL" in page.inner_text("#title")
     page.click("#previous")
-    assert "Write over" in page.inner_text("#title")
+    assert "I²C write" in page.inner_text("#title")
     page.click("#show-studio")
     assert studio.locator("body").evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
     print("Pan, zoom, keyboard, touch, SVG export and edit preservation OK")

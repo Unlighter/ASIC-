@@ -2,17 +2,106 @@
 
 Rivet is a reprogrammable protocol emulator for Tiny Tapeout. On **Weave 2**, four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
 
-**[Download the interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip)** · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
+[Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
 
-[![Weave 2 project map. Open the studio, load the serial bridge and follow a byte through four processors. The 50 MHz layout passed three timing corners, ten prechecks and thirteen gate tests.](docs/weave2-map.svg)](docs/weave2-map.svg)
+## Weave 2 architecture
+
+```mermaid
+flowchart LR
+  spi["UI0–2 · Host SPI"] --> frame["32-bit frame<br/>CRC-8 · UO7 flag"]
+  frame --> reply["16-bit reply<br/>Next SPI frame"]
+  reply --> miso["UO0 · MISO"]
+  frame --> cmd["Command select<br/>8-bit op · 16-bit data"]
+  flash["UI0 · Boot strap<br/>UI3 · Flash MISO"] --> loader["Flash loader<br/>2 × 32 KiB slots<br/>UO7 · UO1 · UO2"]
+  loader --> cmd
+  cmd --> a["Station A<br/>256 × 32 SRAM"]
+  cmd --> b["Station B<br/>256 × 32 SRAM"]
+  cmd --> c["Station C<br/>256 × 32 SRAM"]
+  cmd --> d["Station D<br/>256 × 32 SRAM"]
+  a <--> pa["UIO0–1"]
+  b <--> pb["UIO2–3"]
+  c <--> pc["UIO4–5"]
+  d <--> pd["UIO6–7"]
+  a ---> out["Markers and status<br/>UO1–6"]
+  b ---> out
+  c ---> out
+  d ---> out
+  cmd --> rx["Two-bit receiver<br/>Field · FCS · Table"]
+  sym["UI7 · Valid<br/>UIO6–7 · Pair"] --> rx
+  rx --> evt["Events A–D<br/>Table bit on UO4"]
+```
+
+Each station owns two pins and a 256-word instruction SRAM. The stations pass bytes, timing markers and program updates around a ring, **A → B → C → D → A**. The optional receiver disables D’s output drivers. During flash boot, UO7, UO1 and UO2 carry chip select, clock and data. In host-only mode UO7 reports a bad frame.
+
+<details>
+<summary>Inside one station · program memory, mailboxes and fault handling</summary>
+
+```mermaid
+flowchart LR
+  host["Host or flash<br/>Two 16-bit halves"] --> write["Write register<br/>Stopped only"]
+  prev["Previous station"] -->|granted patch| write
+  write --> mem["Private SRAM<br/>256 × 32 bits"]
+  mem --> core["Instruction decode<br/>8 × 8-bit registers"]
+  prev --> inbox["One-byte inbox<br/>Full / empty"]
+  inbox --> core
+  pins["Two local pads<br/>UI3–6 · UI7"] --> sample["Two input stages"]
+  sample --> inputs["Input select<br/>Probe or event"]
+  prev -->|marker| inputs
+  inputs --> core
+  core --> drive["Data and enables"]
+  drive --> pads["Two local pads"]
+  core <--> math["Byte ALU<br/>Shift · 32-bit CRC"]
+  core --> trap["Timeout or fault<br/>Save cause and PC"]
+  trap --> recover["Handler<br/>Recover or halt"]
+  core --> link["Byte · Marker<br/>Patch · Handoff"]
+  link --> peer["Next station"]
+```
+
+A station can patch its successor only when the host has granted a bounded upload and the successor is stopped. A full inbox blocks the sender. If a wait expires, the handler can recover without restarting the other three stations.
+
+</details>
+
+<details>
+<summary>Startup · host programming, flash fallback and synchronous launch</summary>
+
+```mermaid
+flowchart LR
+  reset["Reset release<br/>Sample UI0"] -->|high| primary["Flash slot 0<br/>0x0000"]
+  primary --> check["Prepare stations<br/>CRC-8 and CRC-32"]
+  check -->|reject| backup["Clear and retry<br/>Slot 1 · 0x8000"]
+  backup -->|reject| manual["Clear stations<br/>Return to host"]
+  check -->|valid| launch["Group launch · 0x40<br/>Check ready mask"]
+  backup -->|valid| launch
+  reset -->|low| upload["Host SPI<br/>Load stopped stations"]
+  upload --> launch
+  launch -->|ready| run["Start selected<br/>stations together"]
+```
+
+Both flash slots use the same checks. The loader streams writes into stopped stations and withholds launch until the final checksum matches. See the [boot procedure](docs/weave2.md#start-without-a-host) for the wiring and image format.
+
+</details>
 
 ## Run the bridge
+
+```mermaid
+flowchart LR
+  serial["UART · UIO0<br/>115,200 baud"] --> a["A · UART RX<br/>Check 8N1"]
+  a -->|mailbox| b["B · SPI TX<br/>2.5 MHz"]
+  b --> target["SPI target · Mode 2<br/>MOSI · UIO2<br/>SCK · UIO3<br/>Select · UO2"]
+  target -->|UIO4| c["C · SPI RX<br/>Read MISO"]
+  b -->|marker| c
+  c --> tx["UART TX · UIO5<br/>C2 · 55 · 8E"]
+  c -->|mailbox| d["D · I²C write<br/>0x52 · 400 kHz"]
+  d <--> bus["SDA / SCL · UIO6–7<br/>ACK · NACK · ACK"]
+```
+
+The marker from B tells C **when** to sample. C reads the reply from the SPI target on UIO4. The target returns `C2 55 8E` for the UART requests `35 81 0F`.
 
 1. Extract [Rivet-Map.zip](lab/Rivet-Map.zip) and open **Rivet-Map.html** in Chromium. It works offline.
 2. Choose **Run the bridge**. The studio runs the four programs with recorded target inputs and opens station D.
 3. Look for **R5 = 02** and **R6 = 01**. Two I²C writes succeeded. The target rejected the middle address, and D recovered without a reset.
 
-Return to **Map** and select any station to inspect it. Use **Focus** to zoom in and **Fit** to see the whole route. Select **Precheck** or **Gate tests** for the individual results.
+Select **Back to map** and pick any block to trace its connections. Drag to pan, scroll or pinch to zoom and press **0** to reset. In **Verification**, select a result to see the individual tests or timing margins. The ZIP includes all five diagrams as standalone SVGs.
 
 | Try another experiment | What to look for |
 |---|---|
@@ -23,6 +112,22 @@ Return to **Map** and select any station to inspect it. Use **Focus** to zoom in
 ## What passed
 
 These results belong to the **Weave 2** layout on an 8 × 4 IHP SG13CMOS5L tile. The [Tiny Tapeout build](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) used the standard `ttihp27a` flow.
+
+```mermaid
+flowchart LR
+  rtl["Weave 2 RTL"] --> proof["Lean and Yosys SAT"]
+  rtl --> tb["Live bridge simulation"]
+  tb --> compare["Mode 2 pin comparison<br/>27,040 samples match"]
+  studio["Browser studio"] --> compare
+  rtl --> flow["Tiny Tapeout<br/>ttihp27a · 50 MHz"]
+  flow --> net["Routed netlist"]
+  net --> compare
+  net --> gates["13/13 gate tests"]
+  flow --> route["GDS and reports"]
+  route --> precheck["10/10 prechecks"]
+  route --> layout["DRC and LVS<br/>0 errors"]
+  route --> timing["Setup and hold<br/>3/3 corners"]
+```
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -65,6 +170,6 @@ python3 -m pip install gdstk==1.0.3
 python3 weave/v2/release.py
 ```
 
-To regenerate the interactive map, run `python3 tools/map/build.py` from the repository root. It checks the SVG against the archived results and bundles the [studio](lab/Weave.html) with the [bridge project](examples/weave2-bridge.json).
+To regenerate the interactive map, run `python3 tools/map/build.py` from the repository root. It reads the five Mermaid diagrams above, checks the reported results against the archive and bundles the [studio](lab/Weave.html) with the [bridge project](examples/weave2-bridge.json).
 
 [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Development and AI use](docs/verification.md#development-and-attribution) · [Apache 2.0](LICENSE)

@@ -1,4 +1,4 @@
-"""Bundle the README's SVG, the Weave studio and its archived test results.
+"""Bundle the README diagrams, the Weave studio and its archived test results.
 
 Run from the repository root. Only the Python standard library is required.
 """
@@ -11,6 +11,8 @@ from math import isfinite
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZipInfo
+
+from diagrams import diagrams
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -38,7 +40,8 @@ def read_evidence(svg):
                     f"{key} contains unsuccessful cases")
             count = len(names)
             require(count == len(set(names)) and count > 0, f"{key} test inventory")
-            require(f"{count}/{count} passed" in svg[key], f"refresh {key} in SVG")
+            description = "prechecks" if key == "precheck" else "gate tests"
+            require(svg[key].strip() == f"{count}/{count} {description}", f"refresh {key} in README")
             stats[key] = names
         files = archive.read("tt_submission/stats/metrics.csv").decode().splitlines()
         metrics = dict(csv.reader(files))
@@ -72,8 +75,8 @@ def read_evidence(svg):
     return stats
 
 
-def page():
-    svg = (ROOT / "docs/weave2-map.svg").read_text(encoding="utf8")
+def page(sheets):
+    svg = sheets["checks"]
     nodes = {el.attrib["data-node"]: "".join(el.itertext())
              for el in ET.fromstring(svg).iter() if "data-node" in el.attrib}
     reports = read_evidence(nodes)
@@ -98,26 +101,37 @@ def page():
         textarea,pre,#presets {background:#0c1923}
         button,select,input {background:#192d3a;border-color:var(--line)}
     </style></head>""")
+    templates = "".join(f'<template id="sheet-{key}">{drawing}</template>'
+                        for key, drawing in sheets.items())
     template = (HERE / "index.html").read_text(encoding="utf8")
-    return (template.replace("<!--MAP-->", svg)
+    return (template.replace("<!--MAP-->", templates)
             .replace("/*SCRIPT*/", (HERE / "map.js").read_text(encoding="utf8"))
             .replace("/*REPORTS*/", json.dumps(reports).replace("<", r"\u003c"))
             .replace("/*STUDIO*/", b64encode(studio.encode()).decode())).encode()
 
 
 def build(check=False):
-    html = page()
+    sheets = diagrams((ROOT / "README.md").read_text(encoding="utf8"))
+    html = page(sheets)
     OUTPUT.parent.mkdir(exist_ok=True, parents=True)
     OUTPUT.write_bytes(html)
+    for name, svg in sheets.items():
+        (OUTPUT.parent / f"{name}.svg").write_bytes(svg.encode())
+    overview = ROOT / "docs/weave2-map.svg"
+    files = {OUTPUT.name: html}
+    files.update({f"diagrams/{name}.svg": svg.encode() for name, svg in sheets.items()})
     if check:
+        require(overview.read_bytes() == sheets["chip"].encode(), "stale README SVG")
         with ZipFile(ASSET) as z:
-            require(z.namelist() == [OUTPUT.name] and z.read(OUTPUT.name) == html,
+            require(z.namelist() == list(files) and all(z.read(f) == v for f, v in files.items()),
                     "stale map, run python3 tools/map/build.py")
     else:
+        overview.write_bytes(sheets["chip"].encode())
         # Fixed timestamp and uncompressed member give identical bytes
         # across platforms without depending on a specific zlib build.
         with ZipFile(ASSET, "w") as z:
-            z.writestr(ZipInfo(OUTPUT.name), html)
+            for name, data in files.items():
+                z.writestr(ZipInfo(name), data)
     print(OUTPUT.name, len(html), "bytes", sha256(html).hexdigest())
 
 

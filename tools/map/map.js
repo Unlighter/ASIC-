@@ -3,10 +3,6 @@
 const $ = id => document.getElementById(id);
 const guide = "https://github.com/Unlighter/ASIC-/blob/main/docs/weave2.md";
 const canvas = $("canvas");
-const diagram = canvas.querySelector("svg");
-const source = new XMLSerializer().serializeToString(diagram);
-const blocks = Array.from(diagram.querySelectorAll("[data-node]"));
-
 function escapeText(value) {
     const span = document.createElement("span");
     span.textContent = value;
@@ -24,92 +20,96 @@ function results(names) {
     return "<ul>" + names.map(name => "<li>" + escapeText(name.replaceAll("_"," ")) + "</li>").join("") + "</ul>";
 }
 
-const exchanges = table(["UART in", "SPI reply", "I²C"], [
-    ["35","C2","Written"], ["81","55","NACK"], ["0F","8E","Written"]
-]);
-const bridgeGuide = "#connect-uart-spi-and-ic-in-one-image";
-const steps = {
-    studio: {
-        title: "Open the studio",
-        text: `<p>Follow one byte through four programmable processors on the same 50 MHz chip. The studio runs the bridge on first open.</p>
-               <p class="note"><strong>Try this first</strong><br>Select station D after the run. Look for <code>R5 = 02</code> and <code>R6 = 01</code>. Two writes succeeded and one address was rejected.</p>
-               <p>Switch back to Map to follow the signals. Your edits stay in the studio.</p>`,
-        action: "Run the bridge", station: 3, link: bridgeGuide
+
+const overview = {
+    chip: "Each station has private program memory. A passes data to B, B to C, C to D and D back to A.",
+    station: "All four processors use this circuit. The host grants permission before a neighbour can replace an idle program.",
+    boot: "Hold UI0 low for host programming or high for flash boot. Both flash slots use the same checks.",
+    bridge: "Run the bridge with recorded target inputs. At D, R5 = 02 counts two writes and R6 = 01 counts one rejected address.",
+    checks: "Select a result for the individual checks. Timing is calculated from the routed layout. Board and silicon tests are outstanding."
+};
+const sections = {
+    chip:"#program-the-chip", station:"#pins-and-instructions", boot:"#start-without-a-host",
+    bridge:"#connect-uart-spi-and-ic-in-one-image", checks:"#physical-evidence"
+};
+
+const notes = {
+    chip: {
+        spi:"UI0 carries MOSI, UI1 the clock and UI2 active-low select. Use mode 0 and keep SCK at or below one tenth of the system clock.",
+        frame:"Raising select commits exactly 32 bits with zero CRC-8 residue. A bad frame has no effect and returns E0FF. UO7 reports framing errors in host-only mode.",
+        reply:"The first 16 bits of the next transfer report the previous result. A successful write returns 5A followed by its opcode.",
+        miso:"Sample the most significant bit first. The initial reply is 5249 hex. Leave six system clocks between commands.",
+        flash:"UI0 is sampled at reset release. With flash connected, hold it high and keep host select high. UI3 receives the serial data.",
+        loader:"The loader drives select on UO7, clock on UO1 and MOSI on UO2. All eight bidirectional pads are released during boot.",
+        cmd:"Flash owns the command bus during startup. The host takes over afterwards. The high nibble 0, 1, 2 or 3 selects station A, B, C or D.",
+        a:"A receives from D and sends to B. In the bridge, A checks the UART start and stop bits before publishing a byte.",
+        b:"B receives from A and sends to C. In the bridge, B clocks the SPI request and uses its marker to synchronize C.",
+        c:"C receives from B and sends to D. In the bridge, C samples the external SPI reply, then forwards it to D and the UART.",
+        d:"D receives from C and sends to A. Keep D idle and release its pins before enabling the two-bit receiver.",
+        pa:"A owns UIO0 and UIO1. The bridge listens for UART on UIO0. The Ethernet example drives a pair on these pins.",
+        pb:"B owns UIO2 and UIO3. In the bridge they carry MOSI and the SPI clock. The active-high target select uses UO2.",
+        pc:"C owns UIO4 and UIO5. In the bridge UIO4 samples MISO and UIO5 sends the UART reply.",
+        pd:"D owns UIO6 and UIO7 unless the two-bit receiver is enabled. In the bridge they carry SDA and SCL. Both require pull-ups.",
+        out:"UO1–4 normally show the four markers. UO5 indicates any active station and UO6 any active handler. UO4 shows the table bit when the receiver is enabled.",
+        sym:"Each valid clock samples UIO6 first and UIO7 second. A sampled low on UI7 ends the frame. Use an external physical interface.",
+        rx:"The optional receiver checks a preamble, length, field and Ethernet FCS. A programmable transition table and pair-indexed bit flip are independently selectable.",
+        evt:"A sees acceptance, B rejection, C the table output and D each applied bit flip. These signals replace the four local probes on input 2."
+    },
+    station: {
+        host:"Command 2 stores the low half and command 3 completes a word. The station number occupies the upper nibble.",
+        prev:"The ring order is A → B → C → D → A. A marker carries one bit separately from the byte mailbox.",
+        pins:"Each station sees its own pad pair, one of UI3–6 and the shared UI7 input.",
+        write:"A local register holds the pending address and word. The host cannot write an active store. A peer must also have a grant.",
+        sample:"Two clocked registers sample the external pins. No instruction is clocked from an external signal.",
+        mem:"One 256-word program occupies 1 KiB. The four SRAMs hold 4 KiB in total. An entry address must point inside the loaded image.",
+        inbox:"Only one unread byte fits. A sender waits when the next inbox is full. A receiver waits while its inbox is empty.",
+        inputs:"The core selects a local pad, probe or receiver event, UI7, the previous marker, mailbox state or the shift register’s high bit.",
+        core:"Each 32-bit instruction has a five-bit opcode. The core can branch on a sampled input, drive pins, move a byte or wait for up to 4,096 clocks.",
+        drive:"A register drive assigns both output enables and both data bits in the same instruction.",
+        math:"The byte ALU supports arithmetic, comparisons and shifts. The program can set the polynomial and seed for the 32-bit CRC accumulator.",
+        trap:"A timed-out or failed instruction records the cause and program counter. A program can also raise an explicit alarm.",
+        link:"Send moves a byte. Mark changes a separate timing signal. Stage writes a granted word from R3 through R0 and handoff requests launch.",
+        pads:"Release an open-drain line by disabling the driver. Reset and flash ownership suppress all output enables.",
+        recover:"Recover jumps to a chosen address and rearms the handler. Halt stops execution and releases the pins.",
+        peer:"The next station accepts a patch only up to the granted length. A host command takes priority. Handoff waits for the final store write."
+    },
+    boot: {
+        reset:"Choose the boot source before releasing reset. For host-only operation, disconnect flash. When flash is attached, keep the strap high through every reset.",
+        primary:"The loader issues SPI command 03 with a 24-bit address. The first slot begins at byte zero. Its header starts with 52 56 02 01 hex.",
+        check:"A slot has 2–4,096 frames. Every frame needs a valid CRC-8. The final group launch waits for a CRC-32/MPEG-2 over the header, count and frames.",
+        backup:"A rejected image clears the station metadata. The second attempt starts 32 KiB later. Read bit 1 of command 44 hex to check whether it ran.",
+        manual:"After two failures the stations are empty and the host can load new programs. Command 44 reports failure in bit 2. Flash select stays high.",
+        upload:"Use mode 0. Clear the selected station, upload low and high instruction halves, then set the entry and trap addresses. Wait for all pending writes.",
+        launch:"Command 40 hex takes a nonzero four-bit mask. Every selected station must be ready. Command 43 hex returns the readiness bitmap in bits 7–4.",
+        run:"All selected stations start on the same clock edge. Command 41 hex stops a selected group. Command 42 flushes mailboxes when all stations are idle."
     },
     bridge: {
-        title: "Load the bridge",
-        text: `<p>The first preset connects UART, SPI mode 2 and I²C. Each station has a private 256-word program.</p>
-               <p>To run it again, choose <strong>Build &amp; reset</strong>, then <strong>Run</strong>. Change <strong>Preload SRAM</strong> to <strong>Serial upload</strong> to simulate the SPI loader.</p>
-               <p class="note">The peer inputs are recorded. The live peer test is available from the project guide.</p>`,
-        action: "View the programs", station: 0, link: bridgeGuide
+        serial:"The host programming bus is separate. The test injects a false start and an invalid stop before three valid 8N1 requests.",
+        a:"A checks the start bit at its midpoint. Two malformed requests are counted and discarded. The accepted bytes are 35, 81 and 0F hex.",
+        b:"B sends each accepted byte most significant bit first. Its marker drives active-high select on UO2 and gives C a timing reference.",
+        target:"The external target replies C2, 55 and 8E hex on UIO4. The studio replays recorded inputs. The RTL test instead responds to live clock edges.",
+        c:"C uses B’s marker to line up its samples. The data comes from UIO4. Each captured byte goes to D and to the UART transmitter.",
+        tx:"C sends all three replies on UIO5, even when the I²C device rejects its second address.",
+        d:"D waits for the clock to be released, then checks both acknowledgements. R5 = 02 counts successful writes and R6 = 01 counts the rejected address.",
+        bus:"Both wires need pull-ups. The target stretches the first transfer by 137 clocks and rejects the second address. D issues STOP and the third transaction succeeds."
     },
-    trace: {
-        title: "Run and inspect",
-        text: `<p>Compare the three exchanges at the pins. The I²C target rejects its second address. The next transfer succeeds without a reset.</p>${exchanges}
-               <p>The analyzer shows 27,040 samples, including the launch. Pick <strong>Output enables</strong> to see when D releases the wires. Use <strong>VCD</strong> to export the trace.</p>`,
-        action: "Inspect the trace", station: 3, trace: true, link: "#debug-and-reproduce"
-    },
-    a: {
-        title: "A · Receive UART",
-        text: `<p>Station A listens on <code>UIO0</code> at 115,200 baud. It checks the start and stop bits before passing a byte to B.</p>
-               <p class="note">A short pulse and a bad stop bit arrive first. Neither reaches the SPI bus. The first accepted byte is <code>35</code> hex.</p>
-               <p>Look for two errors in A’s inspector after the bridge finishes.</p>`,
-        action: "Inspect station A", station: 0, link: bridgeGuide
-    },
-    b: {
-        title: "B · Transmit SPI",
-        text: `<p>B clocks <code>35</code> out on <code>UIO2</code>, most significant bit first. <code>UIO3</code> supplies the 2.5 MHz clock. Select is active high on <code>UO2</code>.</p>
-               <p class="note">The dashed arrow carries timing. C takes its data from the external target’s MISO pin.</p>
-               <p>This project uses mode 2. The firmware generator also supports modes 0, 1 and 3.</p>`,
-        action: "Inspect station B", station: 1, link: bridgeGuide
-    },
-    c: {
-        title: "C · Capture the reply",
-        text: `<p>C synchronizes with B’s marker and samples <code>UIO4</code> while B transmits. The first target reply is <code>C2</code> hex.</p>
-               <p class="note">C forwards each byte to D and returns it over UART on <code>UIO5</code>. A rejected I²C address does not cancel the UART reply.</p>
-               <p>Watch the three replies <code>C2 55 8E</code> in the recorded exchange.</p>`,
-        action: "Inspect station C", station: 2, link: bridgeGuide
-    },
-    d: {
-        title: "D · Write over I²C",
-        text: `<p>D writes to address <code>0x52</code> at 400 kHz. SDA uses <code>UIO6</code> and SCL uses <code>UIO7</code>. Both require pull-ups on a physical board.</p>
-               ${exchanges}
-               <p>The first transfer stretches by 137 clocks. After a NACK on the second address, D sends STOP and handles the next byte.</p>`,
-        action: "Check D’s counters", station: 3, link: bridgeGuide
-    },
-    timing: {
-        title: "Timing margins",
-        text: `<p>All three corners have positive setup and hold slack at a 20 ns period. Values are in nanoseconds.</p>
-               ${table(["Corner", "Setup", "Hold"],reports.timing)}
-               <p class="note">The fast corner uses a −55 °C SRAM library. The results are static timing estimates for nominal interconnect.</p>
-               <p>The earlier 60 MHz attempt failed. This release targets 50 MHz.</p>`,
-        link: "#physical-evidence"
-    },
-    layout: {
-        title: "Layout checks",
-        text: `<p>KLayout checks the design rules. LVS checks whether the layout and netlist agree.</p>
-               ${table(["Final check","Errors"],Object.entries(reports.layout))}
-               <p>The geometry checker also confirms 416 SRAM supply contacts and 36 supply trunks.</p>`,
-        link: "#physical-evidence"
-    },
-    precheck: {
-        title: "Tiny Tapeout precheck",
-        text: `<p>All ${reports.precheck.length} prechecks passed for the Weave 2 submission package.</p>${results(reports.precheck)}`,
-        link: "#physical-evidence"
-    },
-    gates: {
-        title: "Functional gate tests",
-        text: `<p>All ${reports.gates.length} scenarios passed on the routed netlist. The test names come from the archived report.</p>
-               ${results(reports.gates)}
-               <p>The bridge replay adds a separate check of 27,040 samples. These simulations exclude physical delays.</p>`,
-        link: "#physical-evidence"
+    checks: {
+        rtl:"The verification target is Weave 2 at 50 MHz. The repository root selects a different chip called Relay.",
+        proof:"Lean checks processor traces, the loader launch condition and CRC folding. Yosys SAT checks station, receiver and ring properties. This covers specific invariants.",
+        tb:"The test peers react to live SPI, UART and I²C pins. The studio matches 170,040 RTL samples across all four SPI modes.",
+        studio:"The offline simulator runs the selected firmware with recorded target inputs. Select Run the bridge to inspect the counters and export the trace.",
+        flow:"The ttihp27a flow produced an 8 × 4 IHP SG13CMOS5L tile. The archived build contains the GDS, netlist, parasitics and timing reports.",
+        net:"Functional cell models replay the routed netlist. This checks logic without propagation delay. Timing is checked separately.",
+        route:"The archive digest and workflow identity are checked before the viewer is bundled. The geometry check covers 416 supply contacts and 36 supply trunks.",
+        compare:"All 27,040 mode 2 samples match for UO, UIO data and output enables. The first sample records launch.",
+        gates:results(reports.gates),
+        precheck:results(reports.precheck),
+        layout:table(["Layout check","Errors"],Object.entries(reports.layout)),
+        timing:table(["Corner","Setup (ns)","Hold (ns)"],reports.timing) +
+            "<p>At a 20 ns period all margins are positive. The fast corner uses a −55 °C SRAM library.</p>"
     }
 };
 
-let active = 0;
-const base = diagram.viewBox.baseVal;
-const width = base.width;
-const height = base.height;
 let zoom = 1;
 const clamp = (x,low,high) => Math.max(low, Math.min(high,x));
 
@@ -123,6 +123,10 @@ function frame(scale, x, y) {
     $("scale").textContent = Math.round(100*zoom)+"%";
     $("minus").disabled = $("fit").disabled = zoom === 1;
     $("plus").disabled = zoom === 5;
+    $("left").disabled = base.x<=0;
+    $("right").disabled = base.x+w>=width-.01;
+    $("up").disabled = base.y<=0;
+    $("down").disabled = base.y+h>=height-.01;
     canvas.classList.toggle("zoomed", zoom>1);
 }
 
@@ -143,57 +147,99 @@ function locate(scale) {
     magnify(scale, at, {x:.5,y:.5});
 }
 
+
+const defaultView = () => frame(1,0,0);
+let diagram, blocks, base, width, height, active, sheet;
+
+function sizeCanvas() {
+    canvas.style.setProperty("--ratio",width+"/"+height);
+    canvas.style.setProperty("--maxwidth",Math.max(480,innerHeight*.73*width/height)+"px");
+}
+
+function display(key) {
+    sheet = key;
+    diagram = $("sheet-"+key).content.firstElementChild.cloneNode(true);
+    canvas.replaceChildren(diagram);
+    base = diagram.viewBox.baseVal;
+    width = base.width;
+    height = base.height;
+    sizeCanvas();
+    defaultView();
+    blocks = Array.from(diagram.querySelectorAll("[data-node]"));
+    $("jump").replaceChildren(new Option("Select a block","-1"));
+    blocks.forEach((block,i)=>{
+        const label = [...block.querySelectorAll("text")].map(t=>t.textContent).join(" · ");
+        $("jump").add(new Option(label,i));
+        block.setAttribute("role","button");
+        block.setAttribute("aria-label",label);
+        block.setAttribute("tabindex","0");
+        block.onfocus = () => {
+            if (block.matches(":focus-visible") && zoom>1) choose(i,true);
+        };
+        block.onkeydown = event => {
+            if (event.key==="Enter" || event.key===" ") {
+                event.preventDefault();
+                choose(i,zoom>1 || canvas.clientWidth<700);
+            }
+        };
+    });
+    choose(-1);
+}
+
 function choose(index, focus=false) {
     active = index;
-    const step = steps[blocks[index].dataset.node];
+    const block = blocks[index];
+    const key = block?.dataset.node;
+    const station = ["a","b","c","d"].indexOf(key);
     $("jump").value = index;
-    $("chapter").textContent = ["01   /   Run the demo","02   /   Follow the byte",
-                                 "03   /   Verify the build"][index<3 ? 0 : index<7 ? 1 : 2];
-    $("title").textContent = step.title;
-    $("detail").innerHTML = step.text;
-    $("action").hidden = !step.action;
-    $("action").textContent = step.action || "";
-    $("reference").href = guide+step.link;
-    $("previous").disabled = index===0;
+    $("title").textContent = block ? block.getAttribute("aria-label") : $("sheet").selectedOptions[0].text;
+    $("detail").innerHTML = block ? notes[sheet][key] : overview[sheet];
+    $("inspect").hidden = station<0 || (sheet!=="bridge" && sheet!=="chip");
+    $("inspect").onclick = () => openStudio({station});
+    let anchor = sections[sheet];
+    if (sheet==="chip" && ["sym","evt","rx"].includes(key)) anchor = "#configure-the-receiver";
+    if (sheet==="checks" && ["proof","tb","studio","rtl"].includes(key)) anchor = "#debug-and-reproduce";
+    $("reference").href = (sheet==="station" ? guide.replace("weave2.md","weave.md") : guide) + anchor;
+    $("previous").disabled = index<=0;
     $("next").disabled = index===blocks.length-1;
+    $("focus").disabled = !block;
     blocks.forEach((b,i)=>b.setAttribute("aria-pressed",i===index));
-    if (focus) locate(zoom>1 ? zoom : 2.6);
+    for (const path of diagram.querySelectorAll("[data-from]")) {
+        path.classList.toggle("connected",path.dataset.from===key || path.dataset.to===key);
+    }
+    if (!block) defaultView();
+    else if (focus) locate(zoom>1 ? zoom : 3.1);
 }
 
 function focusBlock() {
-    locate(active<3 ? 2.45 : 3.1);
+    if (active>=0) locate(3.1);
 }
 
-$("jump").onchange = e => choose(+e.target.value, zoom>1 || canvas.clientWidth<600);
-$("previous").onclick = () => choose(active-1,zoom>1 || canvas.clientWidth<600);
-$("next").onclick = () => choose(active+1,zoom>1 || canvas.clientWidth<600);
+function move(dx,dy) {
+    frame(zoom,base.x+base.width*dx,base.y+base.height*dy);
+}
+
+$("sheet").onchange = e => display(e.target.value);
+window.addEventListener("resize",sizeCanvas);
+$("jump").onchange = e => choose(+e.target.value,zoom>1 || canvas.clientWidth<700);
+$("previous").onclick = () => choose(active-1,zoom>1 || canvas.clientWidth<700);
+$("next").onclick = () => choose(active+1,zoom>1 || canvas.clientWidth<700);
 $("focus").onclick = focusBlock;
-$("fit").onclick = () => frame(1,0,0);
+$("fit").onclick = defaultView;
 $("plus").onclick = () => magnify(zoom*1.35);
 $("minus").onclick = () => magnify(zoom/1.35);
+$("left").onclick = () => move(-.2,0);
+$("right").onclick = () => move(.2,0);
+$("up").onclick = () => move(0,-.2);
+$("down").onclick = () => move(0,.2);
 $("svg").onclick = () => {
     const a = document.createElement("a");
+    const source = new XMLSerializer().serializeToString($("sheet-"+sheet).content.firstElementChild);
     a.href = URL.createObjectURL(new Blob([source], {type:"image/svg+xml"}));
-    a.download = "Rivet-Weave2.svg";
+    a.download = "Rivet-"+sheet+".svg";
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
-blocks.forEach((block,i)=>{
-    const label = steps[block.dataset.node].title;
-    $("jump").add(new Option(label,i));
-    block.setAttribute("role","button");
-    block.setAttribute("aria-label",label);
-    block.setAttribute("tabindex","0");
-    block.onfocus = () => {
-        if (block.matches(":focus-visible") && zoom>1) choose(i,true);
-    };
-    block.onkeydown = event => {
-        if (event.key==="Enter" || event.key===" ") {
-            event.preventDefault();
-            choose(i,zoom>1 || canvas.clientWidth<600);
-        }
-    };
-});
 
 canvas.addEventListener("keydown",event=>{
     const keys = {
@@ -242,7 +288,7 @@ canvas.onpointermove = e=>{
     magnify(zoom*after.span/before.span,before.center,after.center);
 };
 canvas.onpointerup = e=>{
-    if (tap && tap.index>=0) choose(tap.index,canvas.clientWidth<600 && zoom===1);
+    if (tap && tap.index>=0) choose(tap.index,canvas.clientWidth<700 && zoom===1);
     endGesture(e);
 };
 function endGesture(e) {
@@ -257,8 +303,8 @@ const studio = $("studio");
 let ready = false, wanted;
 function toggle(open) {
     $("map").hidden = open;
-    $("show-map").setAttribute("aria-pressed",!open);
-    $("show-studio").setAttribute("aria-pressed",open);
+    $("show-map").hidden = !open;
+    $("show-studio").hidden = $("action").hidden = $("map-tools").hidden = open;
     studio.hidden = !open;
     $("load").hidden = !open || !!ready;
     window.scrollTo(0,0);
@@ -270,8 +316,7 @@ function inspect() {
         $("load").textContent = "The map follows the first preset. Save any edits before switching back to the bridge.";
     } else if (wanted) {
         doc.querySelectorAll("[data-index]")[wanted.station].click();
-        if (wanted.trace) doc.querySelector("#trace").scrollIntoView({block:"start"});
-        else doc.documentElement.scrollTop=0;
+        doc.documentElement.scrollTop=0;
     }
     studio.contentWindow.dispatchEvent(new Event("resize"));
     wanted = null;
@@ -293,8 +338,7 @@ function openStudio(step) {
             } else if (status.textContent.startsWith("Clock ")) {
                 ready = true;
                 $("load").hidden = true;
-                if (active===0) $("action").textContent = "Return to studio";
-                steps.studio.action = "Return to studio";
+                $("action").textContent = "Return to bridge";
                 observer.disconnect();
                 if (!studio.hidden) inspect();
             }
@@ -306,7 +350,6 @@ function openStudio(step) {
 }
 $("show-map").onclick = ()=>toggle(false);
 $("show-studio").onclick = ()=>openStudio(null);
-$("action").onclick = ()=>openStudio(steps[blocks[active].dataset.node]);
+$("action").onclick = () => openStudio({station:3});
 $("workflow").href = reports.url;
-frame(1,0,0);
-choose(0);
+display($("sheet").value);

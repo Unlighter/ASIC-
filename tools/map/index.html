@@ -3,160 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rivet · Weave 2 project map</title>
+<title>Rivet · Weave 2 diagrams</title>
 <style>
-:root{color-scheme:dark;--ink:#f2f7fa;--quiet:#a6bfcd;--teal:#81efd1;--line:#2a404d;--surface:#11202b;--gold:#ffb66b;--mono:ui-monospace,"Liberation Mono",monospace}
+:root{color-scheme:dark;--line:#30363d;--text:#d1d7de;--muted:#aeb6c0}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#09121a;color:var(--ink);font:15px/1.55 system-ui,sans-serif}
-main,header{max-width:1590px;margin:auto;padding:0 clamp(12px,2.5vw,42px)}
-header,.row,nav,.modes,.toolbar,footer{display:flex;align-items:center;gap:10px}
-header{height:72px;justify-content:space-between}
-header strong{letter-spacing:1px}
-header .brand{display:flex;align-items:center;gap:11px}
-header small,#hint{font:13px var(--mono);color:var(--quiet)}
-.modes{background:#101f2b;gap:4px;padding:3px;border:1px solid var(--line);border-radius:10px}
-button,a,select,input{font:inherit}
-button,select{cursor:pointer;font-size:14px;font-weight:580;color:var(--ink);background:#192d3a;border:1px solid #35505f;border-radius:7px;min-height:38px;padding:6px 12px}
-button:hover,select:hover{background:#284351}
-button:disabled{opacity:.4;cursor:default}
-button svg{display:block}
-button:focus-visible,select:focus-visible,a:focus-visible,#canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.modes button{background:none;border-color:transparent;min-height:33px;padding:5px 16px;color:var(--quiet)}
-.modes [aria-pressed=true]{color:var(--ink);background:#294451}
-.modes button:hover{color:white}
-a{color:var(--teal);text-underline-offset:4px}
+body{margin:0;background:#0d1117;color:var(--text);font:14px/1.5 system-ui,sans-serif}
+header,nav,footer,#info{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{min-height:54px;padding:8px 16px;border-bottom:1px solid var(--line)}
+header strong{font-weight:600;margin-right:12px}
+button,select{font:inherit;cursor:pointer;background:#212830;color:#e0e5ea;border:1px solid #3d444d;
+  border-radius:5px;padding:5px 10px;min-height:34px;max-width:100%}
+button:disabled{color:#868e98;cursor:default}
+button:enabled:hover,select:hover{border-color:#9ea7b1;background:#2d353e}
+button:focus-visible,select:focus-visible,a:focus-visible,#canvas:focus-visible{
+  outline:2px solid white;outline-offset:1px}
+a{color:var(--text);text-underline-offset:3px}
 a:hover{color:white}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(308px,25vw,375px);align-items:start;gap:18px}
-.board,aside{background:var(--surface);border:1px solid var(--line);border-radius:16px;min-width:0}
-.toolbar{padding:10px 14px;border-bottom:1px solid var(--line);justify-content:space-between}
-.toolbar .row{gap:5px}
-.toolbar button,#previous,#next{min-width:38px;padding:5px 10px}
-#scale{min-width:5ch;font:14px var(--mono);text-align:center;color:#cde0e8}
-#canvas{aspect-ratio:1120/746;overflow:hidden;user-select:none;background:#0c1923;touch-action:none}
+#map-tools{display:flex;gap:8px;align-items:center}
+#show-studio{margin-left:auto}
+#action{margin-left:auto}
+#action:not([hidden])+#show-studio{margin-left:0}
+#stage{position:relative;display:grid;place-items:center;padding:8px 136px 8px 12px;
+  min-height:clamp(300px,54vh,680px);border-bottom:1px solid var(--line)}
+#canvas{width:min(100%,var(--maxwidth));aspect-ratio:var(--ratio);user-select:none;
+  touch-action:none;overflow:hidden}
+#canvas>svg{width:100%;height:100%;display:block}
 #canvas.zoomed{cursor:grab}
 #canvas.dragging,#canvas.dragging [data-node]{cursor:grabbing}
-#canvas>svg{display:block;width:100%;height:100%}
 [data-node]{cursor:pointer;outline:none}
-[data-node]:hover .panel,[data-node]:focus-visible .panel{stroke:#fff;stroke-width:2.7}
-[data-node][aria-pressed=true] .panel{stroke:var(--teal);fill:#1a3840;stroke-width:3}
-[data-node]:focus-visible .panel{stroke:var(--gold)}
-#hint{font-size:12px;line-height:1.5;padding:11px 16px;border-top:1px solid var(--line)}
-nav{padding:14px;border-bottom:1px solid var(--line);gap:6px}
-select{flex:1;min-width:0;max-width:100%;background:#0c1923}
-#panel{padding:20px}
-#chapter{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:1.5px;color:var(--teal)}
-h1{font-size:clamp(23px,2.1vw,30px);line-height:1.2;letter-spacing:-.7px;margin:9px 0 15px}
-p{margin:0 0 14px;color:#cfdee6}
-#detail strong{color:white}
-#detail code{white-space:nowrap;font:14px var(--mono);color:#ffca8f}
-#detail ul{list-style:none;padding:0;margin:12px 0}
-#detail li{border-bottom:1px solid var(--line);padding:6px 0;display:flex;align-items:baseline;font-size:13px;overflow-wrap:anywhere}
-#detail li:before{content:"✓";color:var(--teal);margin-right:10px}
-.note{background:#0a1822;border-left:3px solid var(--gold);border-radius:2px 8px 8px 2px;padding:12px;font-size:14px}
-table{width:100%;border-collapse:collapse;font:13px/1.5 var(--mono);margin-bottom:16px}
-th,td{font-weight:normal;text-align:right;border-bottom:1px solid var(--line);padding:7px 1px}
-th{color:var(--quiet);font:600 12px system-ui,sans-serif}
-th:first-child,td:first-child{text-align:left}
-td:not(:first-child){color:var(--teal)}
-#action{width:100%;display:block;margin-top:16px;background:var(--teal);border-color:transparent;color:#0b2321;font-weight:680;font-size:15px;padding:10px}
-#action:hover{background:#b6ffe9}
-#reference{display:inline-block;margin-top:16px;font-size:14px}
-footer{padding:16px 0 25px;color:var(--quiet);font-size:13px;flex-wrap:wrap}
-footer a{margin-left:auto}
-#studio{border:0;display:block;width:100%;height:calc(100dvh - 72px);background:#10171b}
-#load{padding:12px 16px;background:var(--surface);font-size:14px}
-@media(max-width:1070px){
- .workspace{grid-template-columns:minmax(0,1fr) 295px;gap:12px}
- #panel{padding:15px}
- #hint{font-family:system-ui,sans-serif}
- header small{display:none}
+[data-node]:hover rect,[data-node][aria-pressed=true] rect,[data-node]:focus-visible rect{
+  stroke:white;stroke-width:2;fill:#34383c}
+[data-from].connected{stroke:white;stroke-width:2.4}
+#controls{position:absolute;bottom:10px;right:12px;display:grid;grid-template-columns:repeat(3,36px);gap:4px}
+#controls button{font:20px/1 Arial,sans-serif;width:36px;height:36px;padding:0;display:grid;place-items:center}
+#controls svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+#up{grid-column:2}
+#down{grid-column:2}
+#scale{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;min-width:5ch;text-align:right}
+#info,footer{padding:12px 18px}
+#jump{width:256px}
+#panel{flex:1 1 460px;padding-left:12px}
+h1,p{margin:0;font:inherit}
+h1{font-weight:600;color:white}
+#detail{color:#c1c8d0}
+#detail p+p,#detail table{margin-top:6px}
+#detail ul{padding:0 0 0 18px;margin:5px 0;columns:2;column-gap:32px}
+#detail li{break-inside:avoid;overflow-wrap:anywhere}
+#detail li::marker{color:#b7bdc4}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:2px 16px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+#inspect{margin-top:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);gap:16px}
+#hint{margin-right:auto}
+#studio{border:0;display:block;width:100%;height:calc(100dvh - 54px)}
+#load{padding:8px 16px}
+@media(max-width:980px){
+ #panel{flex-basis:100%;padding-left:0}
+ #stage{padding:8px 8px 54px;min-height:0}
+ #controls{grid-template-columns:repeat(7,36px);bottom:8px}
+ #up,#down{grid-column:auto}
+ #up{order:2}#down{order:3}#left{order:1}#right{order:4}
+ #fit{order:5}#minus{order:6}#plus{order:7}
 }
-@media(max-width:900px){
- .workspace{grid-template-columns:1fr}
- #panel{padding:16px 20px}
- #action{max-width:390px}
- header{height:62px}
- #studio{height:calc(100dvh - 62px)}
+@media(max-width:660px){
+ header{padding:7px 9px}
+ header strong{font-size:13px;margin:0}
+ button,select{font-size:13px;padding:5px 7px}
+ #map-tools{order:4;width:100%;justify-content:space-between}
+ #stage{padding:0 0 56px}
+ #info,footer{padding:10px}
+ #controls{right:8px}
+ #info nav{width:100%;flex-wrap:nowrap}
+ #jump{min-width:0;flex:1}
+ #detail ul{columns:1}
+ footer{gap:10px}
 }
-@media(max-width:560px){
- .toolbar{padding:8px;gap:4px}
- .toolbar button{font-size:13px;min-width:34px;padding:6px 7px}
- #scale{font-size:12px}
- .modes button{padding:5px 9px;font-size:13px}
- #hint{padding:8px 11px}
- #panel{padding:14px}
- nav{padding:10px}
- footer a{margin:0}
- header .brand{gap:6px}
- header strong{font-size:14px}
- a{overflow-wrap:anywhere}
-}
-@media(max-width:360px){.toolbar{flex-wrap:wrap}header .brand svg{display:none}}
+@media(max-width:360px){header strong{display:none}#action{margin-left:0}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">
-    <svg width="27" height="27" viewBox="0 0 50 50" aria-hidden="true">
-      <path d="M4 45V5h30l9 9v9l-9 9H18m10 0 13 13" fill="none" stroke="#81efd1" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="18" cy="19" r="4.5" fill="#ffb66b"/>
-    </svg>
-    <strong>WEAVE 2</strong><small> / Protocol emulator</small>
+  <strong>Rivet · Weave 2</strong>
+  <div id="map-tools">
+    <select id="sheet" aria-label="Diagram">
+      <option value="chip">Architecture</option>
+      <option value="station">Inside a station</option>
+      <option value="boot">Startup</option>
+      <option value="bridge">Serial bridge</option>
+      <option value="checks">Verification</option>
+    </select>
+    <button id="svg" title="Save this diagram at full size">Save SVG</button>
+    <output id="scale" aria-label="Zoom level">100%</output>
   </div>
-  <div class="modes" aria-label="View">
-    <button id="show-map" aria-pressed="true">Map</button>
-    <button id="show-studio" aria-pressed="false">Studio</button>
-  </div>
+  <button id="action">Run the bridge</button>
+  <button id="show-studio">Studio</button>
+  <button id="show-map" hidden>Back to map</button>
 </header>
-<main>
-<div id="map">
-  <div class="workspace">
-    <section class="board" aria-label="Project diagram">
-      <div class="toolbar">
-        <div class="row">
-          <button id="minus" aria-label="Zoom out" title="Zoom out (−)">−</button>
-          <output id="scale" aria-label="Zoom level">100%</output>
-          <button id="plus" aria-label="Zoom in" title="Zoom in (+)">+</button>
-          <button id="fit" title="Fit entire diagram (0)">Fit</button>
-        </div>
-        <div class="row">
-          <button id="focus" title="Zoom to selection (F)">Focus</button>
-          <button id="svg" aria-label="Download SVG" title="Save complete SVG">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div id="canvas" tabindex="0" role="group" aria-label="Interactive project map" aria-describedby="hint">
-        <!--MAP-->
-      </div>
-      <div id="hint">Select a block to inspect it. Pinch, scroll or press + and − to zoom. Drag or use arrows to pan.</div>
-    </section>
-    <aside aria-label="Map details">
-      <nav aria-label="Explore the diagram">
-        <button id="previous" aria-label="Previous block">←</button>
-        <select id="jump" aria-label="Choose a map block"></select>
-        <button id="next" aria-label="Next block">→</button>
-      </nav>
-      <section id="panel" aria-live="polite">
-        <div id="chapter"></div>
-        <h1 id="title">Explore the map</h1>
-        <div id="detail"></div>
-        <button id="action">Run the bridge</button>
-        <a id="reference" target="_blank" rel="noopener noreferrer">Open the guide <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M3 2h7v7"/></svg></a>
-      </section>
-    </aside>
+<main id="map">
+  <div id="stage">
+    <div id="canvas" tabindex="0" role="group" aria-label="Interactive diagram" aria-describedby="hint"></div>
+    <div id="controls" role="group" aria-label="Diagram controls">
+      <button id="up" aria-label="Pan up" title="Pan up"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+      <button id="plus" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6M6 10h8M10 6v8"/></svg></button>
+      <button id="left" aria-label="Pan left" title="Pan left"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button id="fit" aria-label="Reset view" title="Reset view (0)"><svg viewBox="0 0 24 24"><path d="M21 11A9 9 0 0 0 5 6l-2 3m0-6v6h6m-6 4a9 9 0 0 0 16 5l2-3m0 6v-6h-6"/></svg></button>
+      <button id="right" aria-label="Pan right" title="Pan right"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button id="down" aria-label="Pan down" title="Pan down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button id="minus" aria-label="Zoom out" title="Zoom out (−)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6M6 10h8"/></svg></button>
+    </div>
   </div>
-  <footer>Offline demo · Digital simulation with recorded target inputs
-    <a id="workflow" target="_blank" rel="noopener noreferrer">Tiny Tapeout build <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M3 2h7v7"/></svg></a>
+  <div id="info">
+    <nav aria-label="Explore blocks">
+      <button id="previous" aria-label="Previous block">←</button>
+      <select id="jump" aria-label="Block"></select>
+      <button id="next" aria-label="Next block">→</button>
+      <button id="focus" title="Zoom to selection (F)">Focus</button>
+    </nav>
+    <section id="panel" aria-live="polite">
+      <h1 id="title"></h1>
+      <div id="detail"></div>
+      <button id="inspect" hidden>Inspect in studio</button>
+    </section>
+  </div>
+  <footer>
+    <span id="hint">Select a block for details. Scroll or pinch to zoom. Drag or use arrow keys to pan.</span>
+    <a id="reference" target="_blank" rel="noopener noreferrer">Programming guide</a>
+    <a id="workflow" target="_blank" rel="noopener noreferrer">Tiny Tapeout build</a>
   </footer>
-</div>
 </main>
 <div id="load" role="status" hidden>Starting the studio and running the bridge…</div>
 <iframe hidden id="studio" title="Weave 2 protocol studio"></iframe>
-<noscript>Enable JavaScript to use the diagram and the embedded studio.</noscript>
+<!--MAP-->
+<noscript>Enable JavaScript to use the diagrams and the embedded studio.</noscript>
 <script>
 const reports = /*REPORTS*/;
 const studioSource = "/*STUDIO*/";

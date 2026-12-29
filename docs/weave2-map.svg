@@ -1,163 +1,99 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="746" viewBox="0 0 1120 746" aria-labelledby="map-title map-description">
-  <title id="map-title">Rivet Weave 2 · from a UART request to a checked layout</title>
-  <desc id="map-description">Open the studio and run the serial bridge. A receives 35 hex, B transmits it over SPI, C captures C2 from the target and sends it over UART and to D for an I²C write. The 50 MHz build passed three timing corners, ten prechecks and thirteen gate tests.</desc>
-  <defs>
-    <linearGradient id="board" x2=".8" y2="1">
-      <stop stop-color="#12232f"/><stop offset=".65" stop-color="#0c1923"/><stop offset="1" stop-color="#0a151f"/>
-    </linearGradient>
-    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r=".85" fill="#7799a7" opacity=".23"/>
-    </pattern>
-    <pattern id="pins" width="16" height="8" patternUnits="userSpaceOnUse">
-      <path stroke="#647c88" stroke-width="4" d="M8 0v8"/>
-    </pattern>
-    <g id="pass-mark" fill="none" stroke="#81efd1" stroke-linecap="round" stroke-linejoin="round">
-      <circle r="12" fill="#123d39" stroke-width="1.4"/><path stroke-width="2.6" d="m-5 0 3.4 3.6L6-4"/>
-    </g>
-    <g id="next-arrow" fill="none" stroke="#8ca7b4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M0 0h38m-8-8 8 8-8 8"/>
-    </g>
-    <style>
-      .rv text{font-family:Inter,"Segoe UI",Arial,sans-serif;fill:#f5f8fa}
-      .rv .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
-      .rv .step{font-size:17px;font-weight:700;letter-spacing:2px}
-      .rv .label{font-size:23px;font-weight:650}
-      .rv .muted{fill:#b6cad4;font-size:17px}
-      .rv .mint{fill:#81efd1}
-      .rv .gold{fill:#ffb66b}
-      .rv .number{font-size:18px;font-weight:700}
-      .rv .panel{fill:#172a38;stroke:#385260;stroke-width:1.5}
-      .rv .rail{stroke:#385260;stroke-width:1}
-      .rv .symbol{fill:none;stroke:#80e7d0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-      .rv .route{stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
-      .rv .badge{font-size:20px;font-weight:700}
-    </style>
-  </defs>
-  <g class="rv">
-    <rect width="1120" height="746" rx="20" fill="url(#board)"/>
-    <rect width="1120" height="746" rx="20" fill="url(#dots)"/>
-    <g transform="translate(40 26)">
-      <path d="M4 45V5h30l9 9v9l-9 9H18m10 0 13 13" fill="none" stroke="#81efd1" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-      <circle cx="18" cy="19" r="4.5" fill="#ffb66b"/>
-      <text x="61" y="41" font-size="46" font-weight="700" letter-spacing="-2">Rivet</text>
-      <text x="192" y="37" font-size="30" font-weight="400" fill="#b9cfdb">Weave 2</text>
-      <path d="M360 15h65l20 20h57l18-18h54m-214 8h61l20 20h65l18-18h50" fill="none" stroke="#355765" stroke-width="1.5"/>
-      <g fill="#4b7583"><circle cx="360" cy="15" r="3"/><circle cx="360" cy="25" r="3"/><circle cx="574" cy="17" r="3"/><circle cx="574" cy="27" r="3"/></g>
-      <text x="1040" y="32" text-anchor="end" class="mono muted">50 MHz   ·   8 × 4   ·   IHP SG13CMOS5L</text>
-    </g>
-    <path class="rail" d="M40 94h1040"/>
-    <text x="40" y="132" class="mono step mint">01</text>
-    <text x="85" y="132" class="step">RUN THE DEMO</text>
-    <text x="1080" y="132" class="muted" text-anchor="end">Offline in Chromium</text>
-
-    <g data-node="studio" transform="translate(40 154)">
-      <rect class="panel" width="312" height="86" rx="12"/>
-      <g class="symbol" transform="translate(20 24)">
-        <rect x="1" y="1" width="38" height="35" rx="4"/><path d="M1 11h38M8 6h1m5 0h1M10 19l5 5-5 5m11 0h9"/>
-      </g>
-      <text class="label" x="78" y="36">Open the studio</text>
-      <text class="muted" x="78" y="62">No hardware required</text>
-    </g>
-    <use href="#next-arrow" x="358" y="197"/>
-    <g data-node="bridge" transform="translate(404 154)">
-      <rect class="panel" width="312" height="86" rx="12"/>
-      <g class="symbol" transform="translate(21 24)">
-        <path d="M2 29V5h14l5 6h18v8M2 34l7-15h32l-7 15H2Z"/>
-      </g>
-      <text class="label" x="78" y="36">Load the bridge</text>
-      <text class="muted" x="78" y="62">Four station programs</text>
-    </g>
-    <use href="#next-arrow" x="722" y="197"/>
-    <g data-node="trace" transform="translate(768 154)">
-      <rect class="panel" width="312" height="86" rx="12"/>
-      <g class="symbol" transform="translate(19 24)">
-        <path d="M1 27h9V9h12v18h10V9h9M1 36h40"/>
-      </g>
-      <text class="label" x="78" y="36">Run and inspect</text>
-      <text class="muted" x="78" y="62">Pins, registers and VCD</text>
-    </g>
-
-    <text x="40" y="289" class="mono step mint">02</text>
-    <text x="85" y="289" class="step">FOLLOW THE FIRST BYTE</text>
-    <text x="1080" y="289" class="muted" text-anchor="end">SPI mode 2   ·   Bytes in hex</text>
-
-    <!-- The stations run in parallel. B tells C when to sample the external target. -->
-    <rect x="80" y="360" width="960" height="8" fill="url(#pins)"/>
-    <rect x="80" y="504" width="960" height="8" fill="url(#pins)"/>
-    <path d="M56 368H1064l16 16v104l-16 16H56l-16-16V384Z" fill="#0b151e" stroke="#4a6776" stroke-width="1.5"/>
-    <circle cx="54" cy="386" r="3" fill="#648493"/>
-    <g text-anchor="middle" class="badge">
-      <text x="166" y="337">UART in <tspan class="mono gold">35</tspan></text>
-      <text x="429" y="337">MOSI <tspan class="mono gold">35</tspan></text>
-      <text x="691" y="337">MISO <tspan class="mono mint">C2</tspan></text>
-      <text x="954" y="337">I²C out <tspan class="mono mint">C2</tspan></text>
-    </g>
-    <path stroke="#76929f" d="M492 330h18m100 0h18" stroke-dasharray="4 3"/>
-    <text x="560" y="335" class="muted" text-anchor="middle">SPI target</text>
-    <path d="M166 350v35m-7-7 7 7 7-7M429 385v-35m-7 7 7-7 7 7M269 436h55m-8-7 8 7-8 7" stroke="#ffb66b" class="route"/>
-    <path d="M691 350v35m-7-7 7 7 7-7M954 385v-35m-7 7 7-7 7 7M794 436h55m-8-7 8 7-8 7M691 482v47m-7-7 7 7 7-7" stroke="#81efd1" class="route"/>
-    <path d="M532 436h53" stroke="#b6cad4" stroke-width="2.5" stroke-dasharray="5 4"/>
-    <path d="m577 429 8 7-8 7" class="route" stroke="#b6cad4"/>
-    <text x="559" y="422" class="muted" text-anchor="middle">sync</text>
-    <g data-node="a" transform="translate(66 390)">
-      <rect class="panel" width="200" height="92" rx="9"/>
-      <rect x="15" y="15" width="36" height="33" rx="6" fill="#583d29"/>
-      <text x="33" y="39" class="mono label gold" text-anchor="middle">A</text>
-      <text x="63" y="40" class="label">UART RX</text>
-      <text x="100" y="74" class="mono muted" text-anchor="middle">115,200 baud</text>
-    </g>
-    <g data-node="b" transform="translate(329 390)">
-      <rect class="panel" width="200" height="92" rx="9"/>
-      <rect x="15" y="15" width="36" height="33" rx="6" fill="#583d29"/>
-      <text x="33" y="39" class="mono label gold" text-anchor="middle">B</text>
-      <text x="63" y="40" class="label">SPI TX</text>
-      <text x="100" y="74" class="mono muted" text-anchor="middle">2.5 MHz</text>
-    </g>
-    <g data-node="c" transform="translate(591 390)">
-      <rect class="panel" width="200" height="92" rx="9"/>
-      <rect x="15" y="15" width="36" height="33" rx="6" fill="#153f3d"/>
-      <text x="33" y="39" class="mono label mint" text-anchor="middle">C</text>
-      <text x="63" y="40" class="label">SPI RX</text>
-      <text x="100" y="74" class="mono muted" text-anchor="middle">8 bits · MSB</text>
-    </g>
-    <g data-node="d" transform="translate(854 390)">
-      <rect class="panel" width="200" height="92" rx="9"/>
-      <rect x="15" y="15" width="36" height="33" rx="6" fill="#153f3d"/>
-      <text x="33" y="39" class="mono label mint" text-anchor="middle">D</text>
-      <text x="63" y="40" class="label">I²C write</text>
-      <text x="100" y="74" class="mono muted" text-anchor="middle">400 kHz</text>
-    </g>
-    <text x="40" y="553" class="muted">Each station has 256 × 32 bits of private SRAM.</text>
-    <text x="691" y="555" class="badge" text-anchor="middle">UART out <tspan class="mono mint">C2</tspan></text>
-    <text x="1080" y="553" class="muted" text-anchor="end">Target address 0x52</text>
-    <path class="rail" d="M40 580h1040"/>
-    <text x="40" y="617" class="mono step mint">03</text>
-    <text x="85" y="617" class="step">VERIFY THE BUILD</text>
-    <text x="1080" y="617" class="muted" text-anchor="end">Tiny Tapeout   ·   ttihp27a</text>
-
-    <g data-node="timing" transform="translate(40 639)">
-      <rect class="panel" width="247" height="77" rx="10"/>
-      <use href="#pass-mark" x="28" y="28"/>
-      <text x="52" y="35" class="badge">Timing</text>
-      <text x="52" y="60" class="mono mint number">3/3 corners</text>
-    </g>
-    <g data-node="layout" transform="translate(304 639)">
-      <rect class="panel" width="247" height="77" rx="10"/>
-      <use href="#pass-mark" x="28" y="28"/>
-      <text x="52" y="35" class="badge">DRC and LVS</text>
-      <text x="52" y="60" class="mono mint number">0 errors</text>
-    </g>
-    <g data-node="precheck" transform="translate(568 639)">
-      <rect class="panel" width="247" height="77" rx="10"/>
-      <use href="#pass-mark" x="28" y="28"/>
-      <text x="52" y="35" class="badge">Precheck</text>
-      <text x="52" y="60" class="mono mint number">10/10 passed</text>
-    </g>
-    <g data-node="gates" transform="translate(832 639)">
-      <rect class="panel" width="248" height="77" rx="10"/>
-      <use href="#pass-mark" x="28" y="28"/>
-      <text x="52" y="35" class="badge">Gate tests</text>
-      <text x="52" y="60" class="mono mint number">13/13 passed</text>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" data-sheet="chip" viewBox="0 0 1570 760" width="1570" height="760" font-family="Arial, Liberation Sans, sans-serif" font-size="17" text-anchor="middle" fill="#dedede">
+<title>Rivet · Weave 2</title>
+<defs>
+<marker id="chip-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#c6c9cd"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#0d1117"/>
+<path data-from="spi" data-to="frame" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M210 174H266" marker-end="url(#chip-arrow)"/>
+<path data-from="frame" data-to="reply" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M460 161H479Q487 161 487 153V78Q487 70 495 70H548" marker-end="url(#chip-arrow)"/>
+<path data-from="reply" data-to="miso" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M750 70H838" marker-end="url(#chip-arrow)"/>
+<path data-from="frame" data-to="cmd" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M460 187H508Q516 187 516 195V324Q516 332 524 332H548" marker-end="url(#chip-arrow)"/>
+<path data-from="flash" data-to="loader" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M210 422H266" marker-end="url(#chip-arrow)"/>
+<path data-from="loader" data-to="cmd" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M460 422H508Q516 422 516 414V364Q516 356 524 356H548" marker-end="url(#chip-arrow)"/>
+<path data-from="cmd" data-to="a" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M760 318H771Q779 318 779 310V198Q779 190 787 190H838" marker-end="url(#chip-arrow)"/>
+<path data-from="cmd" data-to="b" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M760 331H790Q798 331 798 323V322Q798 314 806 314H838" marker-end="url(#chip-arrow)"/>
+<path data-from="cmd" data-to="c" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M760 344H808Q816 344 816 352V430Q816 438 824 438H838" marker-end="url(#chip-arrow)"/>
+<path data-from="cmd" data-to="d" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M760 357H789Q797 357 797 365V554Q797 562 805 562H838" marker-end="url(#chip-arrow)"/>
+<path data-from="a" data-to="pa" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 176H1100" marker-end="url(#chip-arrow)" marker-start="url(#chip-arrow)"/>
+<path data-from="b" data-to="pb" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 300H1100" marker-end="url(#chip-arrow)" marker-start="url(#chip-arrow)"/>
+<path data-from="c" data-to="pc" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 424H1100" marker-end="url(#chip-arrow)" marker-start="url(#chip-arrow)"/>
+<path data-from="d" data-to="pd" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 548H1100" marker-end="url(#chip-arrow)" marker-start="url(#chip-arrow)"/>
+<path data-from="a" data-to="out" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 214H1302Q1310 214 1310 222V341Q1310 349 1318 349H1344" marker-end="url(#chip-arrow)"/>
+<path data-from="b" data-to="out" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 338H1270Q1278 338 1278 346V357Q1278 365 1286 365H1344" marker-end="url(#chip-arrow)"/>
+<path data-from="c" data-to="out" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 462H1270Q1278 462 1278 454V389Q1278 381 1286 381H1344" marker-end="url(#chip-arrow)"/>
+<path data-from="d" data-to="out" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 586H1302Q1310 586 1310 578V405Q1310 397 1318 397H1344" marker-end="url(#chip-arrow)"/>
+<path data-from="cmd" data-to="rx" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M760 370H771Q779 370 779 378V662Q779 670 787 670H838" marker-end="url(#chip-arrow)"/>
+<path data-from="sym" data-to="rx" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M760 694H838" marker-end="url(#chip-arrow)"/>
+<path data-from="rx" data-to="evt" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M1014 682H1100" marker-end="url(#chip-arrow)"/>
+<g data-node="spi"><rect x="32" y="147" width="176" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="120" y="180">UI0–2 · Host SPI</text>
+</g>
+<g data-node="frame"><rect x="268" y="136" width="190" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="363" y="169">32-bit frame</text>
+<text x="363" y="191">CRC-8 · UO7 flag</text>
+</g>
+<g data-node="reply"><rect x="550" y="32" width="198" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="649" y="65">16-bit reply</text>
+<text x="649" y="87">Next SPI frame</text>
+</g>
+<g data-node="miso"><rect x="840" y="43" width="172" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="926" y="76">UO0 · MISO</text>
+</g>
+<g data-node="flash"><rect x="32" y="384" width="176" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="120" y="417">UI0 · Boot strap</text>
+<text x="120" y="439">UI3 · Flash MISO</text>
+</g>
+<g data-node="loader"><rect x="268" y="373" width="190" height="98" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="363" y="406">Flash loader</text>
+<text x="363" y="428">2 × 32 KiB slots</text>
+<text x="363" y="450">UO7 · UO1 · UO2</text>
+</g>
+<g data-node="cmd"><rect x="550" y="306" width="208" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="654" y="339">Command select</text>
+<text x="654" y="361">8-bit op · 16-bit data</text>
+</g>
+<g data-node="a"><rect x="840" y="152" width="172" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="926" y="185">Station A</text>
+<text x="926" y="207">256 × 32 SRAM</text>
+</g>
+<g data-node="b"><rect x="840" y="276" width="172" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="926" y="309">Station B</text>
+<text x="926" y="331">256 × 32 SRAM</text>
+</g>
+<g data-node="c"><rect x="840" y="400" width="172" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="926" y="433">Station C</text>
+<text x="926" y="455">256 × 32 SRAM</text>
+</g>
+<g data-node="d"><rect x="840" y="524" width="172" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="926" y="557">Station D</text>
+<text x="926" y="579">256 × 32 SRAM</text>
+</g>
+<g data-node="pa"><rect x="1102" y="149" width="134" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1169" y="182">UIO0–1</text>
+</g>
+<g data-node="pb"><rect x="1102" y="273" width="134" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1169" y="306">UIO2–3</text>
+</g>
+<g data-node="pc"><rect x="1102" y="397" width="134" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1169" y="430">UIO4–5</text>
+</g>
+<g data-node="pd"><rect x="1102" y="521" width="134" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1169" y="554">UIO6–7</text>
+</g>
+<g data-node="out"><rect x="1346" y="335" width="194" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1443" y="368">Markers and status</text>
+<text x="1443" y="390">UO1–6</text>
+</g>
+<g data-node="sym"><rect x="550" y="652" width="208" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="654" y="685">UI7 · Valid</text>
+<text x="654" y="707">UIO6–7 · Pair</text>
+</g>
+<g data-node="rx"><rect x="840" y="644" width="172" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="926" y="677">Two-bit receiver</text>
+<text x="926" y="699">Field · FCS · Table</text>
+</g>
+<g data-node="evt"><rect x="1102" y="644" width="184" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1194" y="677">Events A–D</text>
+<text x="1194" y="699">Table bit on UO4</text>
+</g>
 </svg>
