@@ -23,8 +23,8 @@ if physical:
     for spec in config["MACROS"].values():
         for instance in spec["instances"].values():
             x,y = instance["location"]
-            bottom,top = (3.78,y) if instance["orientation"]=="FS" else (round(y+118.78,2),706.86)
-            quiet.append([x,bottom,round(x+416.64,2),top])
+            bottom,upper = (3.78,y) if instance["orientation"]=="FS" else (round(y+118.78,2),706.86)
+            quiet.append([x,bottom,round(x+416.64,2),upper])
     config.update(CLOCK_PERIOD=20, PL_TARGET_DENSITY_PCT=44,
                   PL_SOFT_OBSTRUCTIONS=quiet, CTS_OBSTRUCTION_AWARE=True,
                   DESIGN_REPAIR_MAX_WIRE_LENGTH=235, GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=220,
