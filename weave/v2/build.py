@@ -21,7 +21,7 @@ if physical:
     # test rates use 50 MHz as the highest external reference.
     config.update(CLOCK_PERIOD=20, PL_TARGET_DENSITY_PCT=44,
                   DESIGN_REPAIR_MAX_WIRE_LENGTH=235, GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=220,
-                  PL_RESIZER_HOLD_SLACK_MARGIN=0.13, GRT_RESIZER_HOLD_SLACK_MARGIN=0.13)
+                  PL_RESIZER_HOLD_SLACK_MARGIN=0.10, GRT_RESIZER_HOLD_SLACK_MARGIN=0.10)
     (dest/"config.json").write_text(json.dumps(config, indent=2)+"\n")
     info = (stage/"info.yaml").read_text()
     for before, after in (

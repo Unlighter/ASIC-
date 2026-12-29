@@ -15,6 +15,7 @@ module weave_station (
     output wire [31:0] patch,
     output wire [7:0] outgoing,
     output wire [3:0] pads,
+    output reg prepared,
     output reg [15:0] reply
 );
     reg [8:0] length, grant;
@@ -35,27 +36,36 @@ module weave_station (
     assign can_launch = !pending_start && !accept && !active && grant!=0 && length==grant && loaded;
     wire start = group_start || (pending_start && !stop);
     wire [15:0] ack = {8'h5a,command};
+    // The loader needs one permission bit. Keep the debug read mux and
+    // the wide SPI acknowledgement comparison off the store write path.
+    always @* begin
+        case (cmd)
+            1: prepared = !active && !pending_start;
+            2: prepared = open && !half && length<256;
+            3: prepared = open && half && length<256;
+            4: prepared = open;
+            default: prepared = 0;
+        endcase
+    end
+    wire grant_ok = open && !half && length==0 && value>0 && value<=256 &&
+                    {8'd0,entry}<value;
     always @* begin
         reply = 16'he001;
         case (cmd)
             0: reply = {active,handling,half,grant!=0,rx_valid,tx_free,marker,|errors,pc};
-            1: if (!active && !pending_start) reply = ack;
-            2: if (open && !half && length<256) reply = ack;
-            3: if (open && half && length<256) reply = ack;
-            4: if (open) reply = ack;
+            1,2,3,4: if (prepared) reply = ack;
             5: reply = {7'd0,length};
             6: reply = {shift,debug};
             7: reply = {cause,epc};
             8: reply = crc[15:0];
             9: reply = crc[31:16];
             10: reply = {errors,4'd0,pads};
-            11: if (open && !half && length==0 && value>0 && value<=256 &&
-                    {8'd0,entry}<value) reply = ack;
+            11: if (grant_ok) reply = ack;
             default: reply = 16'he001;
         endcase
     end
 
-    wire host = accept && selected && reply==ack;
+    wire host = accept && selected && (prepared || (cmd==11 && grant_ok));
     wire remote = peer_write && can_write;
     wire write = !reset && (remote || (host && cmd==3));
     wire [31:0] word = remote ? peer_data : {value,low};

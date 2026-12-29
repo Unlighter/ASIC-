@@ -49,10 +49,11 @@ module tt_um_unlighter_weave2 (
     wire [15:0] answer, boot_value, wire_reply;
     wire [7:0] boot_op;
     wire owns, clear, select_n, tx, serial, fault, backup, used, commit;
-    wire [3:0] events;
+    wire [3:0] events, prepared;
+    wire boot_rejected;
     wire enabled;
     weave_flash loader(
-        clk,reset,ui_in[0],probe[0],answer!={8'h5a,boot_op},
+        clk,reset,ui_in[0],probe[0],boot_rejected,
         owns,clear,select_n,tx,serial,fault,backup,used,commit,boot_op,boot_value
     );
     wire restart = reset || clear;
@@ -73,8 +74,10 @@ module tt_um_unlighter_weave2 (
     wire [7:0] drivers;
     wire group = data[15:4] == 0 && |mask;
     wire launch = command == 8'h40 && group && (ready & mask)==mask;
-    wire stop = command == 8'h41 && group;
-    wire flush = command == 8'h42 && active == 0;
+    // The loader only presents prepare commands and a final launch.
+    assign boot_rejected = boot_op==8'h40 ? !launch : !prepared[boot_op[5:4]];
+    wire stop = !owns && packet[31:24]==8'h41 && packet[23:12]==0 && |packet[11:8];
+    wire flush = !owns && packet[31:24]==8'h42 && active == 0;
     assign answer = command[7:6]==0 ? reply[command[5:4]] :
                          launch || stop || flush ? {8'h5a,command} :
                          command == 8'h43 ? {full,handling,ready,active} :
@@ -93,12 +96,12 @@ module tt_um_unlighter_weave2 (
         );
         weave_station core(
             clk,restart,accept,command[7:4]==n,accept && launch && mask[n],
-            accept && stop && mask[n],command,data,
+            host_accept && stop && packet[8+n],command,data,
             {marker[PREV],probe[4],local_input[n],sync[2*n+:2]},mail[n],
             full[n],!full[NEXT],can_write[NEXT],can_launch[NEXT],
             stage[PREV],release_peer[PREV],patch[PREV],
             ready[n],can_write[n],can_launch[n],active[n],marker[n],handling[n],
-            push[n],pop[n],stage[n],release_peer[n],patch[n],outgoing[n],pads,reply[n]
+            push[n],pop[n],stage[n],release_peer[n],patch[n],outgoing[n],pads,prepared[n],reply[n]
         );
     end endgenerate
 

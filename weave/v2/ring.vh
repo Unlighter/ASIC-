@@ -27,6 +27,8 @@
     always @(posedge clk) begin
         if (!rst_n || restart || owns) assert(uio_oe==0);
         if (enabled) assert(uio_oe[7:6]==0);
+        if (owns && (boot_op==8'h40 || (boot_op[7:6]==0 && boot_op[3:0]>=1 && boot_op[3:0]<=4)))
+            assert(boot_rejected==(answer!={8'h5a,boot_op}));
         if (owns) assert(accept==commit && command==boot_op && data==boot_value);
         if (!$initstate && !$past(reset || owns)) begin
             if ($past(finish && (bits!=32 || crc!=0))) begin
