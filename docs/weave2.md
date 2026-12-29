@@ -10,7 +10,9 @@ The [root project](../info.yaml) targets `tt_um_unlighter_weave2`. Each processo
 
 ### Physical evidence
 
-The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) produced an 8×4 IHP SG13CMOS5L layout with four SRAMs. [Download the archive](../evidence/Weave2-CMOS5L.zip) or [inspect the receipt](../evidence/receipt.json). The archive includes the exact generated project inputs, routed netlist, SPEF, GDS, OASIS, LEF, timing summaries, power connectivity and precheck and gate test reports.
+[Open Weave 2 in the Tiny Tapeout 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l). The URL pins the [OASIS file](../evidence/Weave2.oas) to a Git commit. If loading the model directly fails, download the file and drop it on [the viewer](https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l). Look for `tt_um_unlighter_weave2` at the top left. Use a browser with WebGL enabled. Initial processing can take a while on machines without hardware acceleration.
+
+The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) produced an 8×4 IHP SG13CMOS5L layout with four SRAMs. [Download the archive](../evidence/Weave2-CMOS5L.zip) or [inspect the receipt](../evidence/receipt.json). The archive includes the exact root design inputs, routed netlist, SPEF, GDS, OASIS, LEF, timing summaries, power connectivity and precheck and gate test reports.
 
 | Nominal interconnect, 20 ns clock | Worst setup slack | Worst hold slack |
 |---|---:|---:|
@@ -18,7 +20,7 @@ The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52
 | Typical, 1.20 V, 25 °C | +9.194 ns | +0.467 ns |
 | Slow, 1.08 V, 125 °C | +2.941 ns | +0.865 ns |
 
-The fast SRAM library uses −55 °C. The build reports zero final routing, KLayout DRC, LVS, antenna, power-grid, fanout, slew and capacitance violations. KLayout is the DRC engine for this build. The separate GDS check finds physical overlap at all 416 SRAM supply pins and verifies all 36 LEF supply trunks against Metal4 drawing and pin layers. All [ten prechecks](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449522) and [13 functional gate tests](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449481) passed. The latter include flash startup and fallback, USB at both speeds, Ethernet, the programmable receiver and the four-station capacity and isolation tests.
+The fast SRAM library uses −55 °C. The build reports zero final routing, KLayout DRC, LVS, antenna, power-grid, fanout, slew and capacitance violations. KLayout is the DRC engine for this build. The separate GDS check finds physical overlap at all 416 SRAM supply pins and verifies all 36 LEF supply trunks against Metal4 drawing and pin layers. All [ten prechecks](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735726) and [13 functional gate tests](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735697) passed. The latter include flash startup and fallback, USB at both speeds, Ethernet, the programmable receiver and the four-station capacity and isolation tests.
 
 The [additional replay](../weave/v2/gates.py) clocks the exact archived Verilog netlist with functional cell models. It serially uploads each of the eight built-in studio projects and the mode 2 serial bridge. It checks UO, UIO data and UIO enables against [RTL trace hashes](../evidence/captures.json) after each launch. For the bridge, all 27,040 observations of these pins agree with the closed-loop RTL test. These checks exclude propagation delays. The separate timing analysis above uses extracted parasitics.
 
@@ -154,7 +156,7 @@ PYTHONPATH=weave:tools python3 weave/v2/challenge.py --seed 0x01234567 --count 2
 
 [The separate mutation campaign](../evidence/mutations.json) records the first externally visible difference for 40 flash and 70 receiver edits. The operator list comes from [the shared generator](../test/mutations.py). Two structural reset-loop edits are excluded. One breaks loop termination in simulation. Two data-path changes survived the initial suite. A high-to-low injected bit and disabling reception while valid remains high now expose them. This measures observable differences from the baseline, including status changes. It does not imply complete error coverage.
 
-The board-neutral [ECP5 route](https://github.com/Unlighter/ASIC-/actions/runs/52459575699/job/162284936109) used 7,148 of 24,288 combinational sites and four DP16KD blocks. An earlier build on the default speed grade missed the 50 MHz constraint at 46.42 MHz. With the revised permission logic and speed grade 8 the routed estimate reached 69.02 MHz. A physical board, pin constraints and a measured clock remain outstanding.
+The board-neutral [ECP5 route](https://github.com/Unlighter/ASIC-/actions/runs/52624665919/job/162847625349) used 7,148 of 24,288 combinational sites and four DP16KD blocks. An earlier build on the default speed grade missed the 50 MHz constraint at 46.42 MHz. With the revised permission logic and speed grade 8 the routed estimate reached 69.02 MHz. A physical board, pin constraints and a measured clock remain outstanding.
 
 ## Local hardening and the six-hour limit
 

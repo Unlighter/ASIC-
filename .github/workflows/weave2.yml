@@ -147,7 +147,7 @@ jobs:
       - run: pip install gdstk==1.0.3 numpy
       - name: Match the archived inputs to the root, then replay the studio examples and bridge
         run: |
-          python3 weave/v2/release.py --rebuild
+          python3 weave/v2/release.py
           python3 weave/v2/gates.py
       - name: Check the offline viewer and 3D model against the routed geometry
         run: |

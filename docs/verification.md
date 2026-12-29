@@ -46,6 +46,14 @@ These arguments cover specific digital properties. They assume the documented re
 
 The [GDS workflow](../.github/workflows/gds.yaml) uses the official Tiny Tapeout `ttihp27a` action and runs its precheck and gate jobs on the same build. The [archive](../evidence/Weave2-CMOS5L.zip) includes the routed layout and reports. The [receipt](../evidence/receipt.json) identifies the build commit, workflow and hashes. For the measured setup and hold margins, see [physical evidence](weave2.md#physical-evidence).
 
+Tiny Tapeout built [commit `595a305`](https://github.com/Unlighter/ASIC-/commit/595a3053318c2f54e69198871d07fc1ecd84cbb5) in [run 52585947932](https://github.com/Unlighter/ASIC-/actions/runs/52585947932). The release adds the resulting files and reorganizes the supporting tools and documentation. All 39 tracked build and gate-test inputs match that commit. The [packager](../weave/v2/release.py) compares those files against Git when preparing the archive. The offline check uses their recorded SHA-256 digests and checks the standalone [3D layout](../evidence/Weave2.oas) against the archived OASIS bytes.
+
+To reproduce the evidence bundle from the original run, download the four artifacts as ZIPs. Run this in a Git checkout that includes the build commit. The command replaces the local bundle, viewer file and receipt.
+
+~~~sh
+python3 weave/v2/release.py --pack tt_submission.zip precheck_reports.zip gatelevel_test_results.zip GDS_logs.zip
+~~~
+
 The local simulation wrapper substitutes [test/bank.v](../test/bank.v) for the physical macro and its port buffers. The hardware build uses [src/primitives.v](../src/primitives.v) and the foundry macro. Gate replay uses functional cells without propagation delays. Static timing analysis covers the three reported corners. Neither a board nor a fabricated chip has been measured.
 
 ## Development and attribution

@@ -39,12 +39,12 @@ inputs += ["weave/"+name for name in (
 checks = {"KLayout pin label overlapping drawing", "KLayout SG13CMOS5L DRC",
           "KLayout zero area", "KLayout Checks", "Pin check", "Boundary check",
           "Layer check", "Cell name check", "Analog pin check", "Verilog syntax check"}
-legacy = {"capacity", "isolation", "delegated_boot", "uart_to_spi", "streaming",
+station_tests = {"capacity", "isolation", "delegated_boot", "uart_to_spi", "streaming",
          "crc_stream", "continuous_block", "register_read"}
 
 
 link_tests = {"autonomous","ethernet","transducer","usb_full","usb_low"}
-tests = legacy | link_tests
+tests = station_tests | link_tests
 corners = ("fast_1p32V_m40C","typ_1p20V_25C","slow_1p08V_125C")
 
 
@@ -115,7 +115,7 @@ def reports(files):
 
 
 def match_root(files):
-    for name in sources:
+    for name in sources + ["docs/info.md", "LICENSE"]:
         require(files[name] == Path(name).read_bytes(), "root input mismatch "+name)
     print("Matched root RTL, SRAM declarations, power grid, configuration and pinout")
 
@@ -138,6 +138,10 @@ def pack(submission, precheck, gates, logs):
         require(archive.read(metrics) == files["tt_submission/stats/metrics.csv"],
                 "GDS log metrics differ")
     identity = reports(files)
+    # Packaging requires the original commit. Consumers only need the ZIP.
+    for name in inputs + ["LICENSE"]:
+        original = subprocess.check_output(["git", "show", identity["commit"] + ":" + name])
+        require(original == Path(name).read_bytes(), "build commit mismatch " + name)
     stage.mkdir(exist_ok=True, parents=True)
     temp = stage/bundle.name
     with ZipFile(temp,"w") as archive:
@@ -147,33 +151,32 @@ def pack(submission, precheck, gates, logs):
     record = {"upstream":identity, "sha256":digest(temp.read_bytes()),
               "source":{p:digest(Path(p).read_bytes()) for p in inputs},
               "files":{p:digest(files[p]) for p in sorted(files)}}
+    Path("evidence/Weave2.oas").write_bytes(files[f"tt_submission/{project}.oas"])
     bundle.write_bytes(temp.read_bytes())
     receipt.write_text(json.dumps(record,indent=2)+"\n")
 
 
-def verify(rebuild_inputs=False):
+def verify():
     record = json.loads(receipt.read_text())
     require(record["sha256"] == digest(bundle.read_bytes()), "archive hash")
-    if record["upstream"]["commit"] != "d9d9dcf82687fe787dc1fa5d926b97d3409f5197":
-        require(record["source"] == {p:digest(Path(p).read_bytes()) for p in inputs},
-                "source files changed")
+    require(record["source"] == {p:digest(Path(p).read_bytes()) for p in inputs},
+            "source files changed")
     with ZipFile(bundle) as archive:
         require(len(set(archive.namelist())) == len(archive.namelist()), "duplicate member")
         files = {p:archive.read(p) for p in archive.namelist()}
     require({p:digest(data) for p,data in files.items()} == record["files"], "content hashes")
     require(record["upstream"] == reports(files), "run mismatch")
     match_root(files)
-    if rebuild_inputs:
-        print("Source comes directly from the repository root")
+    require(files[f"tt_submission/{project}.oas"] == Path("evidence/Weave2.oas").read_bytes(),
+            "3D viewer layout differs from the submission")
     inspect(bundle)
     print("GDS SHA-256", digest(files[f"tt_submission/{project}.gds"]))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rebuild", action="store_true", help="report direct root input checks")
     parser.add_argument("--pack", nargs=4, metavar=("SUBMISSION","PRECHECK","GATES","LOGS"))
     args = parser.parse_args()
     if args.pack:
         pack(*args.pack)
-    verify(args.rebuild)
+    verify()

@@ -1,8 +1,8 @@
 # Rivet Weave 2
 
-A reprogrammable protocol emulator for the Jane Street ASIC competition. Four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
+A reprogrammable protocol emulator for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
 
-**[Run the demo](#run-the-bridge)** · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
+**[Run the demo](#run-the-bridge)** · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [View chip in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
 
 The [root project](info.yaml) builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
 
@@ -119,7 +119,7 @@ Select **Back to map** and pick any block to trace its connections. Drag to pan,
 
 ## What passed
 
-These results belong to the **Weave 2** layout on an 8 × 4 IHP SG13CMOS5L tile. The [archived Tiny Tapeout build](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) used the standard `ttihp27a` flow.
+These results belong to the **Weave 2** layout on an 8 × 4 IHP SG13CMOS5L tile. The [Tiny Tapeout build from the repository root](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) used the standard `ttihp27a` flow.
 
 ```mermaid
 flowchart LR
@@ -141,14 +141,16 @@ flowchart LR
 |---|---|---|
 | Layout | Zero routing, KLayout DRC, LVS and antenna errors | [GDS and reports](evidence/Weave2-CMOS5L.zip) |
 | Timing at 50 MHz | Worst setup +2.941 ns and hold +0.226 ns across three corners | [Timing table](docs/weave2.md#physical-evidence) |
-| Tiny Tapeout | 10/10 prechecks and 13/13 functional gate tests | [Precheck](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449522) · [Gate simulation](https://github.com/Unlighter/ASIC-/actions/runs/52519401025/job/162533449481) |
+| Tiny Tapeout | 10/10 prechecks and 13/13 functional gate tests | [Precheck](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735726) · [Gate simulation](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735697) |
 | Serial bridge | All four SPI modes matched RTL in the studio across 170,040 samples. Mode 2 also matched the routed netlist across 27,040 samples. | [Live peers](weave/v2/adapter_test.py) · [Routed replay](weave/v2/gates.py) |
-| Formal verification | Lean checks processor traces, the flash launch rule and CRC folding. SAT checks station, receiver and ring properties. | [Proof scope](docs/weave2.md#debug-and-reproduce) · [Verification run](https://github.com/Unlighter/ASIC-/actions/runs/52541124390) |
+| Formal verification | Lean checks processor traces, the flash launch rule and CRC folding. SAT checks station, receiver and ring properties. | [Proof scope](docs/weave2.md#debug-and-reproduce) · [Verification run](https://github.com/Unlighter/ASIC-/actions/runs/52624665919) |
 
 The timing results come from static analysis. Board and silicon measurements are still outstanding. The USB and Ethernet examples use aligned digital inputs and require suitable external interfaces.
 
 <details>
 <summary><strong>Inspect the routed layers</strong></summary>
+
+[Open the routed tile in Tiny Tapeout’s 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l). Drag to rotate, scroll to zoom and expand **Layers** to inspect individual metal and via layers. The viewer reads [the original OASIS layout](evidence/Weave2.oas) with the IHP SG13CMOS5L layer definitions.
 
 [![A Weave 2 SRAM power connection extracted from the archived GDS](docs/weave2-sram.jpg)](docs/weave2.md#physical-evidence)
 
@@ -168,7 +170,7 @@ make ihp
 
 For the physical flow, run **Actions → gds → Run workflow** on `main`. The [pin guide](docs/info.md), [instruction set](docs/weave.md#pins-and-instructions), [assembler](weave/asm.py) and [examples](weave/examples) all describe this chip.
 
-The archive check compares the root design with the delivered GDS inputs. It works offline once gdstk is installed. The [verification guide](docs/verification.md#reproduce-the-tests) lists the additional tools for simulation and proofs.
+The archive check verifies the root design and test inputs, then compares the 3D viewer file byte for byte with the OASIS layout in the Tiny Tapeout archive. It works offline once gdstk is installed. The [verification guide](docs/verification.md#reproduce-the-tests) lists the additional tools for simulation and proofs.
 
 ```sh
 python3 -m pip install gdstk==1.0.3
