@@ -11,6 +11,13 @@ from playwright.sync_api import sync_playwright
 from build import ASSET, OUTPUT, ROOT, V2, build
 
 
+def anchors(doc):
+    # GitHub keeps letters and decimal digits, but drops the superscript in I²C.
+    headings = re.findall(r"^#+ (.*)$", doc.read_text(), re.M)
+    return {"".join(c for c in h.lower() if c.isalpha() or c.isdecimal() or c in " _-")
+            .replace(" ", "-") for h in headings}
+
+
 def links():
     for doc in (ROOT / "README.md", ROOT / "docs/experiments.md"):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
@@ -20,9 +27,7 @@ def links():
             target = doc.parent / path if path else doc
             assert target.exists(), (doc, link)
             if anchor:
-                headings = re.findall(r"^#+ (.*)$", target.read_text(), re.M)
-                slugs = [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]
-                assert anchor in slugs, (doc, link)
+                assert anchor in anchors(target), (doc, link)
     print("Local links and headings OK")
 
 
@@ -35,6 +40,12 @@ def exercise(page):
         page.locator(f'[data-node="{key}"]').click()
         assert page.locator("#detail li, #detail tbody tr").count() == count, key
         assert page.locator("#action").is_hidden()
+    targets = anchors(ROOT / "docs/weave2.md")
+    for i in range(11):
+        page.select_option("#jump", str(i))
+        url, fragment = page.locator("#reference").get_attribute("href").split("#")
+        assert url == "https://github.com/Unlighter/ASIC-/blob/main/docs/weave2.md"
+        assert fragment in targets, (i, fragment)
     page.select_option("#jump","4")
     assert "Transmit SPI" in page.inner_text("#title")
     page.click("#focus")

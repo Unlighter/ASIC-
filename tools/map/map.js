@@ -27,7 +27,7 @@ function results(names) {
 const exchanges = table(["UART in", "SPI reply", "I²C"], [
     ["35","C2","Written"], ["81","55","NACK"], ["0F","8E","Written"]
 ]);
-const bridgeGuide = "#connect-uart-spi-and-i²c-in-one-image";
+const bridgeGuide = "#connect-uart-spi-and-ic-in-one-image";
 const steps = {
     studio: {
         title: "Open the studio",

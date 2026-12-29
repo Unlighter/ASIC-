@@ -257,7 +257,7 @@ four private SRAMs on a separate 8×4 layout. It closes at 50 MHz in the
 Its [layout and reports](../weave/Weave-CMOS5L.zip) include ten passing
 prechecks and eight passing functional gate tests.
 Run a UART-to-SPI bridge, replace its transform without stopping the
-receiver, or [read an I²C register](weave.md#read-an-i²c-register-without-publishing-a-partial-response)
+receiver, or [read an I²C register](weave.md#read-an-ic-register-without-publishing-a-partial-response)
 and prove that the program never drives either wire high.
 
 The Tiny Tapeout entry point at the repository root selects [Relay](physical.md).
