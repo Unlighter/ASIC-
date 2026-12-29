@@ -32,7 +32,8 @@ if physical:
                   EXTRA_EXCLUDED_CELLS=["sg13cmos5l_buf_1"],
                   # Leave hold headroom for routed cross-station mailbox nets.
                   DESIGN_REPAIR_MAX_WIRE_LENGTH=205, GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=190,
-                  PL_RESIZER_HOLD_SLACK_MARGIN=0.15, GRT_RESIZER_HOLD_SLACK_MARGIN=0.17)
+                  CTS_CLK_MAX_WIRE_LENGTH=210,
+                  PL_RESIZER_HOLD_SLACK_MARGIN=0.21, GRT_RESIZER_HOLD_SLACK_MARGIN=0.24)
     (dest/"config.json").write_text(json.dumps(config, indent=2)+"\n")
     info = (stage/"info.yaml").read_text()
     for before, after in (
