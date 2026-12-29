@@ -141,10 +141,10 @@ def build(reuse):
         subprocess.run([sys.executable,"weave/v2/build.py"],check=True)
         subprocess.run(["yosys","-qp",
             "read_verilog build/weave2/[a-z]*.v; blackbox rivet_bank; "
-            "hierarchy -top tt_um_unlighter_rivet; proc; flatten; memory_map; opt -full; "
+            "hierarchy -top tt_um_unlighter_weave2; proc; flatten; memory_map; opt -full; "
             "async2sync; techmap; opt -full; dffunmap; simplemap; opt_clean; check -assert; "
             f"write_json {dest}"],check=True)
-    design = compile_net(json.loads(dest.read_text())["modules"]["tt_um_unlighter_rivet"])
+    design = compile_net(json.loads(dest.read_text())["modules"]["tt_um_unlighter_weave2"])
     (work/"model.json").write_text(json.dumps(design,separators=(",",":")))
     print(design["gates"],"gates,",design["flops"],"flip-flops")
 

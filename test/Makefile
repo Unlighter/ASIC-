@@ -6,18 +6,22 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(CURDIR)/../src
-PROJECT_SOURCES = lane.v witness.v usb.v ethernet.v relay.v project.v
+PROJECT_SOURCES = control.v engine.v station.v primitives.v top.v flash.v wire.v
 
 ifneq ($(GATES),yes)
 
-# RTL simulation:
-SIM_BUILD				= sim_build/rtl
+# The root source uses real IHP cells. Portable models provide their own SRAM.
+ifeq ($(SRC_DIR),$(CURDIR)/../src)
+VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v
+VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v
+endif
+SIM_BUILD = sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 
 else
 
 # Gate level simulation:
-SIM_BUILD				= sim_build/gl
+SIM_BUILD = sim_build/gl
 COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DFUNCTIONAL
 COMPILE_ARGS    += -DSIM
@@ -38,7 +42,13 @@ VERILOG_SOURCES += $(CURDIR)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES = test
+COCOTB_TEST_MODULES = peers,bus,links
+export WEAVE_PERIOD_PS = 20000
+export PYTHONPATH := $(CURDIR)/../boot:$(CURDIR)/../weave/v2:$(CURDIR)/../tools:$(CURDIR)/../weave:$(PYTHONPATH)
+COMPILE_ARGS += -DFUNCTIONAL
+ifeq ($(SRC_DIR),$(CURDIR)/../src)
+VERILOG_SOURCES += $(wildcard $(CURDIR)/RM_*.v)
+endif
 
 # include cocotb's make rules to take care of the simulator setup
 include $(shell cocotb-config --makefiles)/Makefile.sim

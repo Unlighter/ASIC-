@@ -5,7 +5,7 @@ module replay;
     reg clk=0, rst_n=0;
     reg [7:0] ui=4, pins=0;
     wire [7:0] uo, drive, oe;
-    tt_um_unlighter_rivet dut(.ui_in(ui),.uo_out(uo),.uio_in(pins),
+    tt_um_unlighter_weave2 dut(.ui_in(ui),.uo_out(uo),.uio_in(pins),
         .uio_out(drive),.uio_oe(oe),.ena(1'b1),.clk(clk),.rst_n(rst_n));
     reg [31:0] packet;
     integer i, f, s, k, r;

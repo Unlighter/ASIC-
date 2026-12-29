@@ -2,6 +2,7 @@ name: Weave 2
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: ['examples/weave2-bridge.json', 'tools/layout.py', 'tools/die.py', 'lab/layout-map.js', 'lab/die-view.html', 'relay/**','programs/**','profiles/records.json','tools/record.py','lab/Weave.html', 'weave/**', 'boot/slots.py', 'reach/core.v', 'reach/pdk.py', 'test/**', 'tools/symbols.py', 'formal/processor.py', 'formal/Relay.lean', 'src/**', 'fpga/**', 'Makefile', 'formal/extract.py', 'tools/structured.py', 'tools/host.py', 'tools/relay.py', '.github/workflows/weave2.yml']
 permissions:
   contents: read

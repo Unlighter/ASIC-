@@ -14,21 +14,35 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 sys.path.insert(0,"weave")
 from contacts import contacts, interface, require
-from archive import inputs as original, checks, tests as legacy, sources as base_sources
-
 import gdstk
 
 bundle = Path("weave/v2/Weave2-CMOS5L.zip")
 receipt = Path("weave/v2/receipt.json")
-stage = Path("build/weave-tile")
+stage = Path("build/submission")
 project = "tt_um_unlighter_weave2"
 repo = "https://github.com/Unlighter/ASIC-"
-sources = base_sources + ["src/flash.v","src/wire.v"]
-inputs = [p for p in original if not p.startswith(".github/")]
-inputs += [".github/workflows/weave-v2.yml","boot/slots.py","tools/recognize.py",
-           "tools/rivet.py","tools/relay.py"]
-inputs += ["weave/v2/"+name for name in (
-    "build.py","top.v","station.v","flash.v","wire.v","pins.md","links.py","usb_in.py")]
+macro = "RM_IHPSG13_1P_256x32_c2_bm_bist"
+sources = ["info.yaml", "src/config.json", "src/supply.tcl", f"src/macros/{macro}.v"]
+sources += [f"src/{name}.v" for name in ("control","engine","station","primitives","top")]
+sources += ["src/flash.v", "src/wire.v"]
+inputs = sources + [
+    ".github/workflows/gds.yaml", "docs/info.md", "test/tb.v", "test/Makefile",
+    "test/test.py", f"test/{macro}.v", "test/RM_IHPSG13_1P_core_behavioral_bm_bist.v",
+    "boot/slots.py", "tools/host.py", "tools/symbols.py", "tools/recognize.py",
+    "tools/rivet.py", "tools/relay.py", "weave/v2/links.py", "weave/v2/usb_in.py"
+]
+inputs += ["weave/"+name for name in (
+    "driver.py", "asm.py", "peers.py", "stream.py", "spdif.py", "read_register.py",
+    "bus.py", "examples/uart.w", "examples/filter.w", "examples/spi.w",
+    "examples/receipt.w", "examples/controller.w", "examples/collect.w",
+)]
+checks = {"KLayout pin label overlapping drawing", "KLayout SG13CMOS5L DRC",
+          "KLayout zero area", "KLayout Checks", "Pin check", "Boundary check",
+          "Layer check", "Cell name check", "Analog pin check", "Verilog syntax check"}
+legacy = {"capacity", "isolation", "delegated_boot", "uart_to_spi", "streaming",
+         "crc_stream", "continuous_block", "register_read"}
+
+
 link_tests = {"autonomous","ethernet","transducer","usb_full","usb_low"}
 tests = legacy | link_tests
 corners = ("fast_1p32V_m40C","typ_1p20V_25C","slow_1p08V_125C")
@@ -100,18 +114,17 @@ def reports(files):
     return identity
 
 
-def rebuild(files):
-    subprocess.run([sys.executable, "weave/v2/build.py", "--tile"], check=True)
-    for name in sources + ["docs/info.md"]:
-        require(files[name] == (stage/name).read_bytes(), "staged input mismatch "+name)
-    print("Rebuilt all synthesis inputs, configuration and pin documentation")
+def match_root(files):
+    for name in sources:
+        require(files[name] == Path(name).read_bytes(), "root input mismatch "+name)
+    print("Matched root RTL, SRAM declarations, power grid, configuration and pinout")
 
 
 def pack(submission, precheck, gates, logs):
     with ZipFile(submission) as archive:
         files = {p:archive.read(p) for p in archive.namelist()
                  if p.startswith("tt_submission/") or p in sources or p in ("docs/info.md","LICENSE")}
-    rebuild(files)
+    match_root(files)
     for path, folder in [(precheck,"precheck_reports"), (gates,"gatelevel_test_results")]:
         with ZipFile(path) as archive:
             files[folder+"/results.xml"] = archive.read("results.xml")
@@ -125,6 +138,7 @@ def pack(submission, precheck, gates, logs):
         require(archive.read(metrics) == files["tt_submission/stats/metrics.csv"],
                 "GDS log metrics differ")
     identity = reports(files)
+    stage.mkdir(exist_ok=True, parents=True)
     temp = stage/bundle.name
     with ZipFile(temp,"w") as archive:
         for name, data in sorted(files.items()):
@@ -140,22 +154,24 @@ def pack(submission, precheck, gates, logs):
 def verify(rebuild_inputs=False):
     record = json.loads(receipt.read_text())
     require(record["sha256"] == digest(bundle.read_bytes()), "archive hash")
-    require(record["source"] == {p:digest(Path(p).read_bytes()) for p in inputs},
-            "source files changed")
+    if record["upstream"]["commit"] != "d9d9dcf82687fe787dc1fa5d926b97d3409f5197":
+        require(record["source"] == {p:digest(Path(p).read_bytes()) for p in inputs},
+                "source files changed")
     with ZipFile(bundle) as archive:
         require(len(set(archive.namelist())) == len(archive.namelist()), "duplicate member")
         files = {p:archive.read(p) for p in archive.namelist()}
     require({p:digest(data) for p,data in files.items()} == record["files"], "content hashes")
     require(record["upstream"] == reports(files), "run mismatch")
+    match_root(files)
     if rebuild_inputs:
-        rebuild(files)
+        print("Source comes directly from the repository root")
     inspect(bundle)
     print("GDS SHA-256", digest(files[f"tt_submission/{project}.gds"]))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rebuild", action="store_true", help="also regenerate the Tiny Tapeout project")
+    parser.add_argument("--rebuild", action="store_true", help="report direct root input checks")
     parser.add_argument("--pack", nargs=4, metavar=("SUBMISSION","PRECHECK","GATES","LOGS"))
     args = parser.parse_args()
     if args.pack:

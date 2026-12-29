@@ -67,11 +67,9 @@ def replay(path):
             model = work/"functional.v"
             model.write_text(re.sub(r"wire delayed_[^;]+;", "", cells).replace("delayed_", ""))
         models.append(model)
-    Path("build/reach").mkdir(exist_ok=True)
-    subprocess.run([sys.executable,"reach/pdk.py"],check=True)
-    models.extend(sorted(Path("build/reach").resolve().glob("RM_*.v")))
+    models.extend(sorted(Path("test").resolve().glob("RM_*.v")))
     models.append(work/"chip.v")
-    tb = Path("weave/v2/replay.v").read_text().replace("tt_um_unlighter_rivet",project)
+    tb = Path("weave/v2/replay.v").read_text()
     (work/"tb.v").write_text(tb)
     models.append(work/"tb.v")
     subprocess.run(["iverilog","-g2012","-DFUNCTIONAL","-DSIM","-DGL_TEST","-s","replay",

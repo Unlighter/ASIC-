@@ -1,45 +1,21 @@
 ## How it works
 
-Rivet can run three programs concurrently. A owns UIO 0–3 and B owns UIO 4–7.
-Each lane has two 32-word instruction banks. A complete upload exchanges
-banks between frames. The program can shift bits, wait on pins, qualify
-pulse widths, loop, branch and publish a byte tagged with its image epoch.
-Each lane has a saved byte, a polynomial step and separate four-entry queues. Faults release that lane. A third engine records up to 64 four-bit runs
-at one sample per clock. It can replay a capture or compare a new
-request and answer on an exact match. The other lanes keep running.
+Rivet Weave 2 runs four independent programs. Each station has 256 words of synchronous SRAM, eight byte registers, a serial shifter, a programmable CRC and an exception vector. Each owns one pair of bidirectional pins and one marker output. A one-byte queue links each station to the next. All four programs can start on the same clock. A host can replace one stopped station while its neighbors run.
 
-Relay uses the 64-word store as program memory. It can pop either lane's
-receive queue, compute on eight byte registers, and push either transmit
-queue without host intervention. Its dedicated inputs are UI3–7 and its
-four push-pull outputs are UO1–4. Use external buffers when needed.
-
-An alternate mode selects a low-speed USB HID device at 24 MHz or a
-10 Mbit/s Manchester frame matcher at 40 MHz. The former handles control
-reads, addressing and endpoint retries. The latter checks a frame and
-serializes a stored reply with a fresh FCS.
+The host sends 32-bit SPI frames, MSB first, using mode 0. The first byte is a command, the middle two are its argument and the last is CRC-8 with polynomial 07 hex and initial value zero. The first 16 response bits report the preceding command. Deassert CS between frames. A bad frame cannot change a program.
 
 ## How to test
 
-Supply 40 MHz (25 MHz for the original serial presets), hold CS high and reset low for at least eight clocks.
-Release reset and wait eight clocks. Send four zero bytes in SPI mode 0
-at 1 MHz on UI0 MOSI, UI1 SCK, UI2 CS active low. Read UO0 MISO.
-The first two returned bytes are 52 49 hex. Use the repository host
-tools to upload a program after each selection or power cycle. For
-Witness use UI3–6 as data, UI7 as the sample window. Arm with UI7 low.
-In replay and match modes UO1–4 carry the waveform in place of status.
+For the host test, disconnect flash. Apply a 50 MHz clock, hold UI0 low and CS high and reset for at least twelve cycles. Release reset and give the input synchronizers twelve clocks. Start with a host clock at one tenth of the system frequency or slower. Give CS a high interval of at least six system clocks.
 
-SPI opcode 30 hex takes argument 1 for USB, 2 for Ethernet or 3 for Relay. Use 0
-to release the link. Ethernet requires 30 to 64 preloaded Witness words.
-UI3 and UI4 sense D− and D+ or Manchester RX and carrier. UO1 and UO2
-supply D− and D+ or Ethernet data and enable. UO3 enables the USB driver.
-Relay requires a complete 64-word image loaded through the idle recorder.
-Use 38 hex for status and 39 with a register number for readback.
-See docs/links.md and docs/relay.md for example host code and limits.
+Use the four assembly files uart.w, filter.w, spi.w and receipt.w in weave/examples with the assembler and driver described in docs/weave.md. This example receives UART on UIO0 at the system clock divided by 40 (1.25 Mbaud at 50 MHz). Send 01 hex with eight data bits, no parity and one stop bit. Engine B applies XOR with 5A hex. Watch UO3 rise, then sample UIO4 on eight rising edges of UIO5. Expect 5B hex, MSB first. Engine D returns a running checksum to engine A. Host commands 06 and 43 hex in succession, with arguments one and zero, read it in the low response byte of the second frame.
 
 ## External hardware
 
-Use 3.3 V logic, common ground and a dedicated host MISO input.
-Use external pull-ups on open-drain SDA and SCL. Check bus rise time
-before selecting a speed. Other voltage domains need level translators.
-Use suitable external transceivers. Never connect digital pins directly
-to a USB cable or Ethernet pair.
+Use a logic analyzer and a 3.3 V SPI host with a common ground. Use a logic-level UART source for the bridge. The register-reader example requires SDA and SCL pull-ups. Add level translation for incompatible voltages. Outputs are software-controlled, so disconnect external drivers before changing direction. Program RAM is volatile. Hold UI0 low for host startup.
+
+### Optional autonomous startup and symbol input
+
+For automatic startup, hold UI0 high across reset and wait for flash power-up before releasing reset. Use a 3.3 V mode 0 flash supporting command 03 hex with 24-bit addresses. Connect UO7 to flash CS with a pull-up, UO1 to clock, UO2 to flash data input and UI3 to flash data output. Two slots start at 0 and 32768. Keep this strap high on every reset while flash is attached. Host-only mode reuses UO7 for error reporting and requires the flash to be disconnected. After boot, read command 44 hex to inspect the attempt and fallback flags.
+
+The optional programmable receiver takes two synchronized bits on UIO6 and UIO7 each system clock while UI7 is high. UO4 carries its output bit. Enable only with station D idle and its pins released. Supply a common 50 MHz clock for 100 Mbit/s reception. Connect logic-level test equipment or an appropriate external front end. A cable cannot connect directly.

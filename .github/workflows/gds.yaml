@@ -2,8 +2,13 @@ name: gds
 
 on:
   push:
-    paths: ["src/**", "test/tb.v", "test/Makefile", "info.yaml", ".github/workflows/gds.yaml"]
+    branches: [main]
+    paths: ["src/**", "test/tb.v", "test/Makefile", "test/RM_*.v", "info.yaml", ".github/workflows/gds.yaml"]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   gds:

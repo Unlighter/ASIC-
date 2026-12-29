@@ -165,7 +165,7 @@ def simulate(text):
 
 def campaign(name,stream):
     bench(name,stream)
-    source = (src/(name+".v")).read_text()
+    source = (Path("src")/(name+".v")).read_text()
     reference = simulate(source)
     assert reference and not any(b"x" in row or b"z" in row for row in reference)
     results = []

@@ -4,15 +4,9 @@
 
 Both examples execute the same four programs. In the injected version a bit flips at symbol 124 before the CRC calculation. Clear bit 5 of the receiver mode by changing 47 to 15 and rerun. The reply returns. To change the payload, build a different [reply program](../weave/v2/rmii.py) and paste it into station A.
 
-## Which chip is running?
+## Submission
 
-| Design | What it does | Build |
-|---|---|---|
-| [Relay](physical.md) | Two timed lanes and a byte processor, exact request matching, autonomous USB HID enumeration, Manchester Ethernet | Root Tiny Tapeout project |
-| [Weave](weave.md) | Four independent 256-word processors, four 256 × 32 SRAMs, exception handlers and peer replacement | Original 50 MHz SRAM layout |
-| Weave 2 | Same processor ISA, direct dual-slot flash boot, programmable two-bit receiver, Ethernet integrity checks and event delivery | [Separate Tiny Tapeout job](../.github/workflows/weave-v2.yml) |
-
-The chips have distinct pinouts. The waveform recorder and complete HID enumeration demo belong to Relay. Weave 2 uses software for USB IN transactions and Ethernet transmission. Ethernet and USB examples use different reference clocks. Each example specifies its own frequency. The root `info.yaml` still selects Relay. To reproduce Weave 2, use the **Weave 2 SRAM tile** workflow and the matching archive below. [Development and AI use](verification.md#development-and-attribution) apply to this version too.
+The [root project](../info.yaml) targets `tt_um_unlighter_weave2`. Each processor has a private 256 × 32 SRAM. The four stations share a byte ring, a dual-slot flash loader and a programmable two-bit receiver. The [pin guide](info.md) covers reset and external connections. [Earlier architectures](history.md) have separate pinouts and results. [Development and AI use](verification.md#development-and-attribution) apply to this version.
 
 ### Physical evidence
 
@@ -165,25 +159,6 @@ The board-neutral [ECP5 route](https://github.com/Unlighter/ASIC-/actions/runs/5
 
 ## Local hardening and the six-hour limit
 
-Use the [standard workflow](../.github/workflows/weave-v2.yml) first. It stages this variant in a disposable checkout, runs [Tiny Tapeout’s tagged action](https://github.com/TinyTapeout/tt-gds-action/blob/ttihp27a/action.yml), and requires separate precheck and gate jobs. The generated files replace the root project in that checkout. Do the same locally in a separate worktree so Relay remains intact.
+Use the [standard workflow](../.github/workflows/gds.yaml). It reads the root configuration and source files directly. The GDS, precheck and gate jobs use the Tiny Tapeout `ttihp27a` action for IHP SG13CMOS5L.
 
-The [local guide](https://tinytapeout.com/guides/local-hardening/) lists the prerequisites, including Docker. Match the tagged action’s `librelane-version` input, which was 3.1.0 at this build. The following commands assume a Git clone, a fresh virtual environment, Python 3.11 and a running Docker daemon.
-
-```sh
-git worktree add --detach ../rivet-weave2-local HEAD
-cd ../rivet-weave2-local
-python3 weave/v2/build.py --tile
-cp -R build/weave-tile/. .
-git clone --depth 1 https://github.com/TinyTapeout/tt-support-tools tt
-python3 -m pip install -r tt/requirements.txt
-python3 -m pip install librelane==3.1.0
-export PDK=ihp-sg13cmos5l
-export PDK_ROOT="$HOME/ttsetup/pdk"
-mkdir -p "$PDK_ROOT"
-./tt/tt_tool.py --pdk "$PDK" --create-user-config
-./tt/tt_tool.py --pdk "$PDK" --harden
-./tt/tt_tool.py --pdk "$PDK" --print-warnings
-./tt/tt_tool.py --pdk "$PDK" --create-tt-submission
-```
-
-If a hosted job exhausts the six-hour budget, the [analog template](https://github.com/TinyTapeout/ttihp-analog-template/blob/main/.github/workflows/gds.yaml) shows the allowed packaging path. Use `TinyTapeout/tt-gds-action/custom_gds@ttihp27a` with the matching top module, GDS, LEF and Verilog from the same completed local run and the same PDK. Then run `TinyTapeout/tt-gds-action/precheck@ttihp27a`. Keep the physical reports and run gate tests for that exact netlist. Custom packaging cannot correct physical errors or make timing violations acceptable.
+For local reproduction, follow [Tiny Tapeout’s local hardening guide](https://tinytapeout.com/guides/local-hardening/) on a clean checkout with the same PDK. Only use the [custom GDS procedure](https://github.com/TinyTapeout/ttihp-analog-template) if the hosted job reaches its six-hour limit. Precheck still applies.

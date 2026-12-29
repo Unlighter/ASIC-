@@ -67,7 +67,7 @@ proof("weave_wire", add("wire"), [
     ("clear","errors <= errors |","errors <= 0 |"),
 ])
 ring = common+read("station")+read("flash")+read("wire")+add("top","ring")
-proof("tt_um_unlighter_rivet", ring, [
+proof("tt_um_unlighter_weave2", ring, [
     ("echo","outgoing[PREV],full[n]","outgoing[n],full[n]"),
     ("short","bits == 32","bits == 31"),
     ("pair","{{2{!enabled}},6'h3f}","8'hff"),

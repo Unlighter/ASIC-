@@ -4,9 +4,7 @@ prepare:
 	python3 weave/v2/build.py
 
 ihp: prepare
-	mkdir -p build/reach
-	python3 reach/pdk.py
-	cp build/reach/RM_*.v build/weave2/
+	cp test/RM_*.v build/weave2/
 	$(MAKE) -f weave/v2/Makefile pins MODEL=ihp
 
 MODEL ?= inferred
@@ -14,7 +12,7 @@ DIR := $(CURDIR)/build/weave2
 SIMDIR := sim_build/weave2-$(MODEL)
 ifeq ($(MODEL),ihp)
 MODELS := RM_IHPSG13_1P_core_behavioral_bm_bist.v RM_IHPSG13_1P_256x32_c2_bm_bist.v
-FLAGS := -DREACH_IHP -DFUNCTIONAL
+FLAGS := -DWEAVE_IHP -DFUNCTIONAL
 endif
 SUITE ?= peers,bus,links
 pins: prepare
@@ -32,7 +30,7 @@ fpga: prepare
 
 .PHONY: check
 check: prepare
-	verilator --lint-only -Wall -Wno-DECLFILENAME --top-module tt_um_unlighter_rivet build/weave2/[a-z]*.v
+	verilator --lint-only -Wall -Wno-DECLFILENAME --top-module tt_um_unlighter_weave2 build/weave2/[a-z]*.v
 
 .PHONY: studio replay
 studio:

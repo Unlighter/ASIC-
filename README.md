@@ -1,8 +1,10 @@
-# Rivet
+# Rivet Weave 2
 
-Rivet is a reprogrammable protocol emulator for Tiny Tapeout. On **Weave 2**, four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
+A reprogrammable protocol emulator for the Jane Street ASIC competition. Four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
 
-[Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
+**[Run the demo](#run-the-bridge)** · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
+
+The [root project](info.yaml) builds **tt_um_unlighter_weave2** at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
 
 ## Weave 2 architecture
 
@@ -111,7 +113,7 @@ Select **Back to map** and pick any block to trace its connections. Drag to pan,
 
 ## What passed
 
-These results belong to the **Weave 2** layout on an 8 × 4 IHP SG13CMOS5L tile. The [Tiny Tapeout build](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) used the standard `ttihp27a` flow.
+These results belong to the **Weave 2** layout on an 8 × 4 IHP SG13CMOS5L tile. The [archived Tiny Tapeout build](https://github.com/Unlighter/ASIC-/actions/runs/52519401025) used the standard `ttihp27a` flow.
 
 ```mermaid
 flowchart LR
@@ -148,20 +150,17 @@ The timing results come from static analysis. Board and silicon measurements are
 
 </details>
 
-## Choose a build
-
-**The root [info.yaml](info.yaml) selects Relay.** To reproduce the design shown above, use the [Weave 2 SRAM tile workflow](.github/workflows/weave-v2.yml). The builds have separate firmware, pin assignments and verification records.
-
-| Design | Use it for |
-|---|---|
-| [Weave 2](docs/weave2.md) | Four 256-word programs, dual-slot flash startup and a programmable two-bit receiver |
-| [Weave](docs/weave.md) | The original four-station design, its [instruction set](docs/weave.md#pins-and-instructions) and live program replacement |
-| [Relay](docs/experiments.md) | Exact waveform matching, autonomous low-speed USB HID enumeration and 10 Mbit/s Manchester Ethernet |
-| [Reach](docs/reach.md) | Longer programs with a single 1,024-word store |
-
-[Relay experiments and build commands](docs/experiments.md) · [Protocol catalogue](docs/protocols.md) · [Board guide](docs/bench.md) · [Compare layouts](docs/physical.md#which-build)
-
 ## Reproduce Weave 2
+
+Start in the repository root. Install Python 3.11, Make, Icarus Verilog and Verilator. The default test target runs the four-station pin tests with portable SRAM. The second target uses IHP’s SRAM models.
+
+~~~sh
+python3 -m pip install -r test/requirements.txt
+make test
+make ihp
+~~~
+
+For the physical flow, run **Actions → gds → Run workflow** on `main`. The [pin guide](docs/info.md), [instruction set](docs/weave.md#pins-and-instructions), [assembler](weave/asm.py) and [examples](weave/examples) all describe this chip.
 
 The archived release check works offline once gdstk is installed. The [verification guide](docs/weave2.md#debug-and-reproduce) lists the additional tools for simulation and proofs.
 
@@ -172,4 +171,4 @@ python3 weave/v2/release.py
 
 To regenerate the interactive map, run `python3 tools/map/build.py` from the repository root. It reads the five Mermaid diagrams above, checks the reported results against the archive and bundles the [studio](lab/Weave.html) with the [bridge project](examples/weave2-bridge.json).
 
-[Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Development and AI use](docs/verification.md#development-and-attribution) · [Apache 2.0](LICENSE)
+[Development history](docs/history.md) · [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Development and AI use](docs/verification.md#development-and-attribution) · [Apache 2.0](LICENSE)
