@@ -17,9 +17,16 @@ if physical:
     dest = stage/"src"
     top = "tt_um_unlighter_weave2"
     config = json.loads((dest/"config.json").read_text())
-    # Spread the local table muxes and the host bus. The boot and MAC
-    # test rates use 50 MHz as the highest external reference.
+    # Prevent isolated clusters along the outer side of each SRAM.
+    # Keep the rows for the PDN and fillers, and the inward pin rows open.
+    quiet = []
+    for spec in config["MACROS"].values():
+        for instance in spec["instances"].values():
+            x,y = instance["location"]
+            bottom,top = (3.78,y) if instance["orientation"]=="FS" else (round(y+118.78,2),706.86)
+            quiet.append([x,bottom,round(x+416.64,2),top])
     config.update(CLOCK_PERIOD=20, PL_TARGET_DENSITY_PCT=44,
+                  PL_SOFT_OBSTRUCTIONS=quiet, CTS_OBSTRUCTION_AWARE=True,
                   DESIGN_REPAIR_MAX_WIRE_LENGTH=235, GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH=220,
                   PL_RESIZER_HOLD_SLACK_MARGIN=0.10, GRT_RESIZER_HOLD_SLACK_MARGIN=0.10)
     (dest/"config.json").write_text(json.dumps(config, indent=2)+"\n")
