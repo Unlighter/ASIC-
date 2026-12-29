@@ -1,5 +1,6 @@
 """Cross-check the workbench against the Python tools and Icarus, clock by clock."""
 from pathlib import Path
+from hashlib import sha256
 import json
 import shutil
 import subprocess
@@ -67,6 +68,8 @@ def check_trace(page, project, index):
         wanted = f'{s["uo"]:02x}{s["out"]:02x}{s["oe"]:02x}'
         assert line==wanted,(index,cycle,line,wanted)
     (work/f"capture{index}.txt").write_text("\n".join(lines)+"\n")
+    digest = sha256((work/f"capture{index}.txt").read_bytes()).hexdigest()
+    assert digest==json.loads(Path("weave/v2/captures.json").read_text())[str(index)]
     print(project["title"],len(samples),"matching pin observations",flush=True)
     return samples
 
