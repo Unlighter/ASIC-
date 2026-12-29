@@ -8,6 +8,10 @@ on:
         required: true
         type: string
 
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
