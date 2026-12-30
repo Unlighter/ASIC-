@@ -1,0 +1,42 @@
+name: 65 MHz electrical limits
+on:
+  workflow_run:
+    workflows: [gds]
+    types: [completed]
+    branches: ['experiment/65mhz-*']
+  workflow_dispatch:
+    inputs:
+      run:
+        description: 'Tiny Tapeout GDS run ID'
+        type: string
+        required: true
+      commit:
+        description: 'Exact 40-digit source commit for that run'
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  limits:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install gdstk==1.0.3 numpy
+      - name: Verify the source, constraints, electrical reports and test results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id || inputs.run }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || inputs.commit }}
+        run: python3 bench/accept65.py "$SOURCE_RUN" "$SOURCE_SHA"

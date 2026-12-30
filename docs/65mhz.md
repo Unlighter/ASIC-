@@ -68,3 +68,15 @@ python3 test/layout_check.py --65mhz
 ```
 
 Open `build/layout/portrait65/Portrait65-Layout.html` in a recent Chromium browser. Choose **Portrait** to isolate the center Metal2 artwork, or click the overview to examine another area. The GLB in the same directory uses GPU instancing. Both files reconstruct 4,523,984 rectangles to the nearest nanometer from the four metal and three via drawing layers. The vertical layer spacing is for display. It does not represent process thickness.
+
+## Acceptance criteria for further 65 MHz builds
+
+A successful Tiny Tapeout job can still report electrical violations. The [electrical limits workflow](../.github/workflows/limits.yml) runs after successful GDS jobs on `experiment/65mhz-*` branches. Its summary lists the result for every corner. It has read-only access and runs the reviewer from the default branch. It reads the build artifacts as data.
+
+To check an individual run while its artifacts remain available, use an authenticated GitHub CLI with Actions read access and the Python prerequisites above. For example, this command should reject layout A with 23 slow-corner slew violations.
+
+```sh
+python3 bench/accept65.py 52744175786 9431e8e3bfde1cb3569b394851a5877eef501f1c
+```
+
+The checker verifies GitHub artifact digests, run identity, hardware sources, PDK, signoff conditions and resolved SDC commands against the reference. It requires positive setup and hold margins, zero slew, capacitance and fanout violations at **each** of the three corners, the physical checks, ten prechecks and all 33 functional gate cases. It also compares the three detailed electrical reports to the summary metrics.
