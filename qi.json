@@ -1,0 +1,13 @@
+{
+  "title": "Draw · Qi",
+  "code": [
+    "drive z0\ndelay 149\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 99\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 99\ndrive z1\ndelay 99\ndrive z0\ndelay 99\ndrive z1\ndelay 99\ndrive z0\ndelay 99\ndrive z1\ndelay 99\ndrive z0\ndelay 99\ndrive z1\ndelay 99\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 99\ndrive z1\ndelay 99\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 99\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 99\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 99\ndrive z1\ndelay 99\ndrive z0\ndelay 49\ndrive z1\ndelay 49\ndrive z0\ndelay 299\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 5352,
+  "hz": 200000,
+  "stim": "0 ff 00",
+  "note": "UIO0 carries a 2 kbit/s differential bi-phase signal strength packet."
+}

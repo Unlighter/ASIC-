@@ -1,0 +1,13 @@
+{
+  "title": "Extra · DMX512",
+  "code": [
+    "drive z1\ndelay 59\ndrive z0\ndelay 399\ndrive z1\ndelay 47\ndrive z0\ndelay 143\ndrive z1\ndelay 47\ndrive z0\ndelay 63\ndrive z1\ndelay 15\ndrive z0\ndelay 15\ndrive z1\ndelay 95\ndrive z0\ndelay 31\ndrive z1\ndelay 95\ndrive z0\ndelay 15\ndrive z1\ndelay 47\ndrive z0\ndelay 15\ndrive z1\ndelay 15\ndrive z0\ndelay 15\ndrive z1\ndelay 63\ndrive z0\ndelay 31\ndrive z1\ndelay 4047\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 5278,
+  "hz": 4000000,
+  "stim": "0 ff 00",
+  "note": "UIO0 sends a 100 µs break, 12 µs mark, null start code and three 8N2 slots."
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Extra · HDMI-CEC",
+  "code": [
+    "drive zz\ndelay 1599\ndrive z0\ndelay 369\ndrive zz\ndelay 79\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 149\ndrive zz\ndelay 89\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 179\ndrive z0\ndelay 59\ndrive zz\ndelay 1779\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 13252,
+  "hz": 100000,
+  "stim": "0 ff 00",
+  "note": "UIO0 open-drain broadcast with Vendor Command bytes. No follower or arbitration."
+}

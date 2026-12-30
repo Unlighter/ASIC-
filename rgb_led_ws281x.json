@@ -1,0 +1,13 @@
+{
+  "title": "Draw · WS281x",
+  "code": [
+    "drive z0\ndelay 4096\ndelay 2303\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 7\ndrive z0\ndelay 16\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 15\ndrive z0\ndelay 8\ndrive z1\ndelay 15\ndrive z0\ndelay 4096\ndelay 2312\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 13402,
+  "hz": 20000000,
+  "stim": "0 ff 00",
+  "note": "UIO0 sends one 800 kbit/s GRB pixel between 320 µs reset intervals."
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Extra · MDIO",
+  "code": [
+    "drive 0z\ndelay 7\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 01\ndrive 11\ndrive 00\ndrive 10\ndrive 00\ndrive 10\ndrive 0z\ndelay 7\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 146,
+  "hz": 2500000,
+  "stim": "0 ff 00",
+  "note": "UIO1 MDC at 1.25 MHz, UIO0 MDIO. Clause 22 write to PHY 1, register 16."
+}

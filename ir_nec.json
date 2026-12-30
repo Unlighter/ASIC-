@@ -1,0 +1,13 @@
+{
+  "title": "Extra · NEC IR",
+  "code": [
+    "drive z1\ndelay 799\ndrive z0\ndelay 1439\ndrive z1\ndelay 719\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 89\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 269\ndrive z0\ndelay 89\ndrive z1\ndelay 1599\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 13292,
+  "hz": 160000,
+  "stim": "0 ff 00",
+  "note": "UIO0 is the active-low demodulated NEC envelope with complemented bytes."
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Draw · I²S",
+  "code": [
+    "drive 00\ndelay 11\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 3\ndrive 10\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 01\ndelay 3\ndrive 11\ndelay 3\ndrive 00\ndelay 11\nhalt\n",
+    "drive z1\ndelay 7\ndrive z0\ndelay 127\ndrive z1\ndelay 127\ndrive z0\ndelay 19\nhalt\n",
+    "halt",
+    "halt"
+  ],
+  "cycles": 286,
+  "hz": 12288000,
+  "stim": "0 ff 00",
+  "note": "Two 16-bit test words. UIO0 SD, UIO1 SCK, UIO2 WS. 1.536 MHz bit clock."
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Extra · RC-5",
+  "code": [
+    "drive z1\ndelay 659\ndrive z0\ndelay 159\ndrive z1\ndelay 159\ndrive z0\ndelay 319\ndrive z1\ndelay 319\ndrive z0\ndelay 159\ndrive z1\ndelay 159\ndrive z0\ndelay 319\ndrive z1\ndelay 319\ndrive z0\ndelay 319\ndrive z1\ndelay 319\ndrive z0\ndelay 319\ndrive z1\ndelay 159\ndrive z0\ndelay 159\ndrive z1\ndelay 319\ndrive z0\ndelay 159\ndrive z1\ndelay 159\ndrive z0\ndelay 319\ndrive z1\ndelay 1359\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 6182,
+  "hz": 180000,
+  "stim": "0 ff 00",
+  "note": "UIO0 is the demodulated RC-5 envelope. Toggle comes from the last byte."
+}

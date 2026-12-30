@@ -1,0 +1,13 @@
+{
+  "title": "Draw · PS/2",
+  "code": [
+    "drive zz\ndelay 119\ndrive z0\ndelay 19\ndrive 00\ndelay 39\ndrive z0\ndelay 39\ndrive 00\ndelay 39\ndrive z0\ndelay 39\ndrive 00\ndelay 39\ndrive z0\ndelay 19\ndrive zz\ndelay 19\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 139\ndrive z0\ndelay 19\ndrive 00\ndelay 39\ndrive z0\ndelay 19\ndrive zz\ndelay 19\ndrive 0z\ndelay 39\ndrive zz\ndelay 19\ndrive z0\ndelay 19\ndrive 00\ndelay 39\ndrive z0\ndelay 19\ndrive zz\ndelay 19\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 19\ndrive z0\ndelay 19\ndrive 00\ndelay 39\ndrive z0\ndelay 19\ndrive zz\ndelay 19\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 39\ndrive 0z\ndelay 39\ndrive zz\ndelay 139\nhalt\n",
+    "halt",
+    "halt",
+    "halt"
+  ],
+  "cycles": 2122,
+  "hz": 1000000,
+  "stim": "0 ff 00",
+  "note": "UIO0 data, UIO1 clock. Two device bytes at 12.5 kHz with pull-ups."
+}
