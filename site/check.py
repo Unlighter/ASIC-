@@ -50,7 +50,13 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
         else:
             assert page.locator("#"+target.fragment).count() == 1, link
     start = page.locator("#die").evaluate("e=>e.style.transform")
+    assert page.locator("#die img:visible").count() == 1
+    page.click("#metal")
+    assert page.locator("#die img:visible").count() == 7
+    page.click("#metal")
+    assert page.locator("#die img:visible").count() == 1
     page.click("#separate")
+    assert page.locator("#die img:visible").count() == 7
     page.locator("#camera").press("ArrowRight")
     page.click("#plus")
     assert page.locator("#die").evaluate("e=>e.style.transform") != start
@@ -77,9 +83,21 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
         page.wait_for_function("n=>document.querySelector('#status').innerText==='Clock '+n",
                                arg=run["samples"]-1)
         assert page.evaluate("trace.length") == run["samples"]
+    page.goto(base)
+    page.goto(base+"studio.html#20")
+    page.wait_for_function("document.querySelector('#status').innerText==='Clock 801'")
+    pins = page.evaluate("trace.map(x=>(x.uo<<16)|(x.out<<8)|x.oe)")
+    assert pins[:2] == [0x200000]*2
+    assert pins[2:] == [0x200055 | (k//40%2*0x5500) for k in range(800)]
     page.goto(base+"layout.html")
     page.wait_for_function("document.getElementById('total').innerText.includes('rectangles')",timeout=60000)
     page.click("#plan")
+    page.goto(base+"portrait.html")
+    page.wait_for_function("document.getElementById('total').innerText.includes('rectangles')",timeout=60000)
+    assert page.locator("#sites button[aria-pressed=true]").inner_text() == "Portrait"
+    assert page.locator("#layers input:checked").count() == 1
+    page.get_by_role("button", name="SRAM edge").click()
+    assert page.locator("#layers input:checked").count() == 7
     page.goto(base+"artwork.html")
     assert "1837" in page.inner_text("#layers")
     page.click("#plan")

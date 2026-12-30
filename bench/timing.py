@@ -12,18 +12,27 @@ import json
 from pathlib import Path
 import re
 import subprocess
-from zipfile import ZipFile
 
 from rig import BASE, OUT, check, fingerprint, replay, upload
 from gates import models_for
 
 RELEASE_SDF = "87b744e0bc871ad9a9354bf8a15682aa446337510de7d08760cdf0072b6b8492"
 REDUCED_SHA = "3415db8565f485f18ea0030a482dac57d86c5a500d62c10e0848bc32c931f278"
-MODEL = Path("evidence/slow.json.gz")
+ART_SDF = "c8372f57d14b97aeb8415ceb348bbb0817ebe5331f4b8f1563294f4240a06a9f"
+ART_SHA = "71d38b819480cfe8a3b0d5f54a8fc39e3e222cdf20bb7ac2b06c2e24e8cd4e1f"
 WORK = (OUT/"slow").resolve()
 ARC = re.compile(r"\((INTERCONNECT|IOPATH) (\S+) (\S+) \(([^()]*)\)(?: \(([^()]*)\))?\)")
 CELL = re.compile(r"^ (\w+) (\S+) +\(([^;]*)\);", re.M)
 PORT = re.compile(r"\.(\w+)\(([^()]*)\)")
+
+
+PROGRAM = """li r0 10
+again: drive z0
+       delay 39
+       drive z1
+       delay 38
+       djnz r0 again
+       halt"""
 
 
 def maximum(v):
@@ -142,21 +151,14 @@ def run(archive, model, hz):
                   .replace('$finish;', 'if (edges<18) $fatal(1,"missing edges"); $finish;'))
     subprocess.run(["iverilog","-g2012","-DFUNCTIONAL","-DSIM","-DGL_TEST","-s","replay",
                     "-o",WORK/"run",*models,tb], check=True)
-    program = """li r0 10
-again: drive z0
-       delay 39
-       drive z1
-       delay 38
-       djnz r0 again
-       halt"""
-    trace = replay(WORK, upload([program]*4), hz, b"\xff"*801)
+    trace = replay(WORK, upload([PROGRAM]*4), hz, b"\xff"*801)
     check(len(trace)==802 and trace[:2] == [0x200000]*2, "unexpected launch")
     for k, word in enumerate(trace[2:]):
         check(word == 0x200055 | ((k//40 % 2)*0x5500), f"wrong level at cycle {k}")
     edges = [float(d) for d in (WORK/"edges.txt").read_text().splitlines()]
     check(len(edges) == 19 and min(edges) > 0 and max(edges) < 5e8/hz, "unexpected edges")
-    if hz == 50_000_000:
-        check((min(edges),max(edges)) == (3.999,4.061), "changed UIO0 propagation")
+    bounds = (3.999,4.061) if hz == 50_000_000 else (4.192,4.248)
+    check((min(edges),max(edges)) == bounds, "changed UIO0 propagation")
     print("UIO0 delay in ns", len(edges), min(edges), max(edges))
     print(hz, len(trace), "samples verified", fingerprint(trace))
 
@@ -164,24 +166,27 @@ again: drive z0
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--sdf", type=Path, help="original slow-corner SDF")
-    cli.add_argument("--archive",type=Path, help="experimental TT submission to pair with SDF")
+    cli.add_argument("--portrait", action="store_true", help="test the archived 60 MHz artwork build")
     args = cli.parse_args()
-    if args.archive:
-        check(args.sdf, "also supply the matching SDF")
-        with ZipFile(args.archive) as z:
-            period = json.loads(z.read("tt_submission/resolved.json"))["CLOCK_PERIOD"]
-            check(abs(period-16.666)<0.001, "wrong timing target")
-        run(args.archive, reduce_sdf(args.sdf.read_bytes()), 60_000_000)
+    if args.portrait:
+        from portrait import ARCHIVE, SUBMISSION
+        archive, digest = ARCHIVE, SUBMISSION
+        source, reduced = ART_SDF, ART_SHA
+        WORK = (OUT/"portrait-slow").resolve()
     else:
-        if args.sdf:
-            data = args.sdf.read_bytes()
-            check(sha256(data).hexdigest()==RELEASE_SDF, "unknown release SDF")
-            raw = json.dumps(reduce_sdf(data), separators=(",",":")).encode()
-            MODEL.write_bytes(gzip.compress(raw,mtime=0))
-        decoded = gzip.decompress(MODEL.read_bytes())
-        check(sha256(decoded).hexdigest() == REDUCED_SHA, "changed delay model")
-        model = json.loads(decoded)
-        expected = json.loads(Path("evidence/receipt.json").read_text())["sha256"]
-        check(sha256(Path(BASE).read_bytes()).hexdigest() == expected, "wrong release")
-        check(model["sha256"]==RELEASE_SDF, "unknown data")
-        run(BASE,model,50_000_000)
+        archive = Path(BASE)
+        digest = json.loads(Path("evidence/receipt.json").read_text())["sha256"]
+        source, reduced = RELEASE_SDF, REDUCED_SHA
+    check(sha256(archive.read_bytes()).hexdigest() == digest, "wrong build")
+    table = archive.with_name("slow.json.gz")
+    if args.sdf:
+        data = args.sdf.read_bytes()
+        check(sha256(data).hexdigest() == source, "unknown SDF")
+        raw = json.dumps(reduce_sdf(data), separators=(",",":")).encode()
+        check(sha256(raw).hexdigest() == reduced, "unexpected reduction")
+        table.write_bytes(gzip.compress(raw,mtime=0))
+    decoded = gzip.decompress(table.read_bytes())
+    check(sha256(decoded).hexdigest() == reduced, "changed delay model")
+    model = json.loads(decoded)
+    check(model["sha256"] == source, "unknown data")
+    run(archive,model,60_000_000 if args.portrait else 50_000_000)

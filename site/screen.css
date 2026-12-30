@@ -187,3 +187,10 @@ footer .wrap{display:block}
 .out:before{border:solid currentColor;border-width:1.5px 1.5px 0 0;width:65%;height:65%}
 .out:after{background:currentColor;width:126%;height:1.5px;transform-origin:top right;transform:rotate(-45deg)}
 @media(min-width:861px){#camera{margin-bottom:34px}}
+
+#die.m2 img:not([src="level2.png"]){visibility:hidden}
+@media(max-width:1150px){.hint{display:none}}
+@media(max-width:395px){.controls{gap:3px}.controls a,.controls button{padding:0 5px;font-size:11px}}
+
+.quick{max-height:calc(100vh - 110px);overflow-y:auto}
+@media(max-width:860px){.quick{max-height:none}}

@@ -2,9 +2,11 @@
 
 A reprogrammable protocol emulator for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
 
-**[Project site](https://unlighter.github.io/ASIC-/)** · [Run the demo](#run-the-bridge) · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [View chip in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
+**[Project site](https://unlighter.github.io/ASIC-/)** · [Run the demo](#run-the-bridge) · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [50 MHz release in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
 
-The [root project](info.yaml) builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
+**The [60 MHz portrait build](docs/60mhz.md) passed 10/10 Tiny Tapeout prechecks and 13/13 gate tests.** [Open the centered Metal2 drawing](https://unlighter.github.io/ASIC-/portrait.html), [run four UART transmitters at 1.5 Mbaud](https://unlighter.github.io/ASIC-/studio.html#20) or [inspect the exact build source](https://github.com/Unlighter/ASIC-/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326). The [plain 60 MHz version](https://github.com/Unlighter/ASIC-/actions/runs/52690736257) also passed.
+
+The [root project](info.yaml) preserves the v2.0.0 hardware for the post-release experiments. It builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
 
 | For reviewers | Start here |
 |---|---|

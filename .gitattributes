@@ -3,3 +3,6 @@ test/RM_*.v -text -whitespace linguist-vendored
 evidence/*.oas binary
 evidence/power/*.rpt -text -whitespace
 site/geometry/*.gds binary
+evidence/60mhz/*.rpt -text -whitespace
+evidence/60mhz/*.oas binary
+evidence/60mhz/*.xml -text -whitespace

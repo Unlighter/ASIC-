@@ -34,9 +34,16 @@ site:
 	python3 bench/trial.py
 	python3 tools/layout.py
 	python3 test/layout_check.py
+	python3 tools/layout.py --portrait
+	python3 test/layout_check.py --portrait
 	python3 site/build.py
 	python3 site/check.py
 
 .PHONY: delay
 delay:
 	python3 bench/timing.py
+
+.PHONY: portrait
+portrait:
+	python3 tools/portrait.py
+	python3 bench/timing.py --portrait

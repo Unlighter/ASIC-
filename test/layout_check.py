@@ -59,5 +59,8 @@ def check(work, name):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
-    cli.parse_args()
-    check(Path("build/layout/weave2"), "Weave2")
+    cli.add_argument("--portrait", action="store_true")
+    if cli.parse_args().portrait:
+        check(Path("build/layout/portrait"), "Portrait")
+    else:
+        check(Path("build/layout/weave2"), "Weave2")

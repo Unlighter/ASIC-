@@ -9,6 +9,8 @@ on:
       - 'docs/uart-margin.svg'
       - 'docs/weave2-sram.jpg'
       - 'tools/layout.py'
+      - 'tools/portrait.py'
+      - 'test/layout_check.py'
       - 'bench/**'
       - 'evidence/**'
       - '.github/workflows/pages.yml'

@@ -15,7 +15,7 @@ from rig import check, fingerprint, resolved
 from trial import NAMES
 
 ROOT = Path("build/pages")
-LAYOUT = Path("build/layout/weave2")
+LAYOUT = Path("build/layout/portrait")
 TRACE = Path("build/bench/replay-rtl")
 # Color is a legend, not material reflectance. The alpha channel shows
 # the local density of each drawing layer in an orthographic projection.
@@ -23,8 +23,8 @@ COLORS = ["#579bea", "#a2d1ff", "#47e1cf", "#baf4ee", "#ed884c", "#ffcf8c", "#ff
 
 
 def render():
-    receipt = json.loads(Path("evidence/receipt.json").read_text())
-    digest = receipt["files"]["tt_submission/tt_um_unlighter_weave2.gds"]
+    sys.path.insert(0,"tools")
+    from portrait import GDS as digest
     check(sha256((LAYOUT/"chip.gds").read_bytes()).hexdigest() == digest, "unknown layout")
     # Count occupied subpixels via four corner differences per rectangle.
     # This keeps all 4.44 million rectangles in the overview without requiring
@@ -46,7 +46,9 @@ def render():
             image = Image.fromarray(density[::-1].astype("uint8"))
             image.putpalette(bytes.fromhex(color[1:]) * 10)
             image.save(ROOT/f"level{i}.png", transparency=bytes(round(255*x/9) for x in range(10)))
-    shutil.copy(LAYOUT/"Weave2-Layout.html", ROOT/"layout.html")
+    shutil.copy(LAYOUT/"Portrait-Layout.html", ROOT/"portrait.html")
+    shutil.copy("evidence/60mhz/Weave2.oas", ROOT/"portrait.oas")
+    shutil.copy("build/layout/weave2/Weave2-Layout.html", ROOT/"layout.html")
 
 
 def portrait():
@@ -90,7 +92,16 @@ def portrait():
 def lab():
     traces = {}
     studio = Path("lab/Weave.html").read_text()
-    demos, _ = json.JSONDecoder().raw_decode(studio.split("const DEMOS=",1)[1])
+    from timing import PROGRAM
+    before, rest = studio.split("const DEMOS=", 1)
+    demos, end = json.JSONDecoder().raw_decode(rest)
+    check(len(demos) == 20, "update replay links for new studio programs")
+    demos.append(dict(title="60 MHz · Four UART senders", hz=60000000, cycles=801,
+                      stim="0 ff 00", code=[PROGRAM]*4,
+                      note="Each station drives two 0x55 characters on its even pad. "
+                           "40 clocks per bit at 60 MHz gives 1.5 Mbaud. "
+                           "The studio models logic. The slow-corner replay measures delay separately."))
+    studio = before+"const DEMOS="+json.dumps(demos)+rest[end:]
     titles = [p["title"] for p in demos]
     for name, record in json.loads(Path("evidence/trial.json").read_text()).items():
         src = TRACE / (name+".trace")

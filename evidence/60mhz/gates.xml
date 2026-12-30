@@ -1,0 +1,18 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1798615124" />
+    <testcase name="capacity" classname="peers" file="/home/runner/work/ASIC-/ASIC-/weave/peers.py" lineno="30" time="706.500198841095" sim_time_ns="11562854.134" ratio_time="16366.384826171437" />
+    <testcase name="isolation" classname="peers" file="/home/runner/work/ASIC-/ASIC-/weave/peers.py" lineno="44" time="28.44686198234558" sim_time_ns="458273.3350000009" ratio_time="16109.802736217798" />
+    <testcase name="delegated_boot" classname="peers" file="/home/runner/work/ASIC-/ASIC-/weave/peers.py" lineno="85" time="28.139898538589478" sim_time_ns="496863.4579999987" ratio_time="17656.90296710303" />
+    <testcase name="uart_to_spi" classname="peers" file="/home/runner/work/ASIC-/ASIC-/weave/peers.py" lineno="114" time="53.65874409675598" sim_time_ns="883381.3300000001" ratio_time="16462.952028976135" />
+    <testcase name="streaming" classname="peers" file="/home/runner/work/ASIC-/ASIC-/weave/peers.py" lineno="169" time="38.236555337905884" sim_time_ns="674548.0170000009" ratio_time="17641.443143579578" />
+    <testcase name="crc_stream" classname="peers" file="/home/runner/work/ASIC-/ASIC-/weave/peers.py" lineno="212" time="60.73373556137085" sim_time_ns="967127.9800000004" ratio_time="15924.065448316233" />
+    <testcase name="continuous_block" classname="peers" file="/home/runner/work/ASIC-/ASIC-/weave/peers.py" lineno="235" time="211.5626904964447" sim_time_ns="7732931.049999999" ratio_time="36551.487560751884" />
+    <testcase name="register_read" classname="bus" file="/home/runner/work/ASIC-/ASIC-/weave/bus.py" lineno="89" time="198.29578948020935" sim_time_ns="3331533.3999999985" ratio_time="16800.827736851657" />
+    <testcase name="autonomous" classname="links" file="/home/runner/work/ASIC-/ASIC-/weave/v2/links.py" lineno="59" time="45.38119411468506" sim_time_ns="663603.0839999989" ratio_time="14622.865196604891" />
+    <testcase name="ethernet" classname="links" file="/home/runner/work/ASIC-/ASIC-/weave/v2/links.py" lineno="96" time="52.79429912567139" sim_time_ns="1055420.0" ratio_time="19991.17362061539" />
+    <testcase name="transducer" classname="links" file="/home/runner/work/ASIC-/ASIC-/weave/v2/links.py" lineno="129" time="10.81901502609253" sim_time_ns="188581.75200000033" ratio_time="17430.5841654894" />
+    <testcase name="usb_full" classname="links" file="/home/runner/work/ASIC-/ASIC-/weave/v2/links.py" lineno="190" time="140.46763348579407" sim_time_ns="2909478.517000001" ratio_time="20712.803688646505" />
+    <testcase name="usb_low" classname="links" file="/home/runner/work/ASIC-/ASIC-/weave/v2/links.py" lineno="196" time="112.82449841499329" sim_time_ns="4749819.835000001" ratio_time="42099.18857807921" />
+  </testsuite>
+</testsuites>
