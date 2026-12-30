@@ -13,6 +13,8 @@ include weave/v2/Makefile
 bench:
 	python3 bench/draw.py
 	python3 bench/trial.py
+	python3 bench/waveforms.py
+	python3 bench/lockstep.py
 	python3 bench/margin.py
 	python3 bench/modbus.py
 	python3 bench/gallery.py
@@ -21,3 +23,8 @@ bench-gates:
 	python3 bench/trial.py --gates
 	python3 bench/margin.py --gates
 	python3 bench/modbus.py --gates
+	python3 bench/power.py
+
+.PHONY: coverage
+coverage:
+	python3 bench/lockstep.py --coverage

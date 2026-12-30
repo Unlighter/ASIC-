@@ -1,0 +1,23 @@
+{
+  "0": {
+    "spef_nets": 27599,
+    "observed": 25108,
+    "rises": 444800,
+    "energy_pj": 6685.533,
+    "pj_per_clock": 8.3569
+  },
+  "1": {
+    "spef_nets": 27599,
+    "observed": 25108,
+    "rises": 452008,
+    "energy_pj": 6719.362,
+    "pj_per_clock": 8.3992
+  },
+  "4": {
+    "spef_nets": 27599,
+    "observed": 25108,
+    "rises": 473546,
+    "energy_pj": 6833.244,
+    "pj_per_clock": 8.5416
+  }
+}

@@ -2,6 +2,8 @@
 
 Start with the [submission configuration](../info.yaml). Tiny Tapeout reads [src/](../src) directly. The top is `tt_um_unlighter_weave2` at 50 MHz. All commands below run from the repository root. The [history page](history.md) records earlier implementations.
 
+For tests added after v2.0.0, follow the [experiment guide](experiments.md). It covers protocol selection, decoder limits, margin measurements, processor lockstep and power estimates.
+
 ## Reproduce the tests
 
 Use Python 3.11, Make, Verilator, Icarus Verilog, sigrok-cli, Chromium, Yosys 0.52 and Lean 4.19.0. The [CI workflow](../.github/workflows/weave2.yml) contains the exact install commands for each job. For FPGA placement, install nextpnr-ecp5 and the ECP5 libraries.

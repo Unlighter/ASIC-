@@ -34,6 +34,20 @@ jobs:
           git diff --exit-code ed82cb9ae3ee892677b6134d812dc29196836eb4 HEAD -- docs/trial.md bench/draw.py
           python3 bench/draw.py
 
+  engine:
+    needs: freeze
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - run: python3 bench/lockstep.py && make coverage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: processor-coverage
+          path: |
+            build/bench/lockstep/coverage.*
+            build/bench/lockstep/visits.json
+
   compare:
     name: ${{ matrix.suite }}
     needs: freeze
@@ -44,7 +58,9 @@ jobs:
       matrix:
         include:
           - suite: portable
-            run: python3 bench/trial.py && python3 bench/margin.py
+            run: python3 bench/trial.py && python3 bench/waveforms.py && python3 bench/margin.py
+          - suite: routing-power
+            run: python3 bench/power.py
           - suite: modbus
             run: python3 bench/modbus.py && python3 bench/modbus.py --gates
           - suite: aperture

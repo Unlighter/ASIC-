@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="494" viewBox="0 0 1000 494">
+<title>Rivet RTL pin captures from the four drawn protocols</title>
+<rect width="1000" height="494" fill="#10151b"/>
+<g font-family="monospace" font-size="14" fill="#f2f6fa">
+<text x="20" y="29" font-size="16" font-weight="bold">I²S</text>
+<text x="131" y="29">Left channel: 00008ec4  ·  Right channel: 0000c33b</text>
+<text x="980" y="29" text-anchor="end" fill="#bcc9d5">23.11 µs</text>
+<text x="20" y="58">SD</text>
+<text x="74" y="58" fill="#adb9c9">UIO0</text>
+<path d="M131 62H178.83V43H202.75V62H274.49V43H346.24V62H370.15V43H417.99V62H489.73V43H513.65V62H561.48V43H609.31V62H704.97V43H752.80V62H800.63V43H872.38V62H896.30V43H944.13V62H980" stroke="#76e3c5" stroke-width="1.7" fill="none"/>
+<text x="20" y="90">SCK</text>
+<text x="74" y="90" fill="#adb9c9">UIO1</text>
+<path d="M131 94H166.87V75H178.83V94H190.79V75H202.75V94H214.70V75H226.66V94H238.62V75H250.58V94H262.54V75H274.49V94H286.45V75H298.41V94H310.37V75H322.32V94H334.28V75H346.24V94H358.20V75H370.15V94H382.11V75H394.07V94H406.03V75H417.99V94H429.94V75H441.90V94H453.86V75H465.82V94H477.77V75H489.73V94H501.69V75H513.65V94H525.61V75H537.56V94H549.52V75H561.48V94H573.44V75H585.39V94H597.35V75H609.31V94H621.27V75H633.23V94H645.18V75H657.14V94H669.10V75H681.06V94H693.01V75H704.97V94H716.93V75H728.89V94H740.85V75H752.80V94H764.76V75H776.72V94H788.68V75H800.63V94H812.59V75H824.55V94H836.51V75H848.46V94H860.42V75H872.38V94H884.34V75H896.30V94H908.25V75H920.21V94H932.17V75H944.13V94H980" stroke="#fdcd73" stroke-width="1.7" fill="none"/>
+<text x="20" y="122">WS</text>
+<text x="74" y="122" fill="#adb9c9">UIO2</text>
+<path d="M131 107H154.92V126H537.56V107H920.21V126H980" stroke="#90bafb" stroke-width="1.7" fill="none"/>
+<text x="131.0" y="147" text-anchor="start" fill="#abb9c6" font-size="12">0</text>
+<text x="343.25" y="147" text-anchor="middle" fill="#abb9c6" font-size="12">71</text>
+<text x="555.5" y="147" text-anchor="middle" fill="#abb9c6" font-size="12">142</text>
+<text x="767.75" y="147" text-anchor="middle" fill="#abb9c6" font-size="12">213</text>
+<text x="980.0" y="147" text-anchor="end" fill="#abb9c6" font-size="12">284</text>
+<text x="20" y="147" font-size="12" fill="#abb9c6">clock</text>
+<text x="20" y="189" font-size="16" font-weight="bold">WS281x</text>
+<text x="131" y="189">#1db2c7  ·  RESET</text>
+<text x="980" y="189" text-anchor="end" fill="#bcc9d5">32.00 µs</text>
+<text x="20" y="218">DIN</text>
+<text x="74" y="218" fill="#adb9c9">UIO0</text>
+<path d="M131 222H157.53V203H178.76V222H190.70V203H201.31V222H223.86V203H245.08V222H257.02V203H278.25V222H290.19V203H300.80V222H323.35V203H333.96V222H356.52V203H377.74V222H389.68V203H400.29V222H422.84V203H433.46V222H456.01V203H466.62V222H489.17V203H499.78V222H522.34V203H543.56V222H555.50V203H576.73V222H588.66V203H609.89V222H621.83V203H632.44V222H654.99V203H676.22V222H688.16V203H709.38V222H721.32V203H742.55V222H754.48V203H765.10V222H787.65V203H798.26V222H820.81V203H831.42V222H853.98V203H875.20V222H887.14V203H908.37V222H920.30V203H941.53V222H980" stroke="#76e3c5" stroke-width="1.7" fill="none"/>
+<text x="131.0" y="243" text-anchor="start" fill="#abb9c6" font-size="12">6380</text>
+<text x="343.25" y="243" text-anchor="middle" fill="#abb9c6" font-size="12">6540</text>
+<text x="555.5" y="243" text-anchor="middle" fill="#abb9c6" font-size="12">6700</text>
+<text x="767.75" y="243" text-anchor="middle" fill="#abb9c6" font-size="12">6860</text>
+<text x="980.0" y="243" text-anchor="end" fill="#abb9c6" font-size="12">7020</text>
+<text x="20" y="243" font-size="12" fill="#abb9c6">clock</text>
+<text x="20" y="285" font-size="16" font-weight="bold">Qi</text>
+<text x="131" y="285">Signal Strength: 126  ·  Checksum OK</text>
+<text x="980" y="285" text-anchor="end" fill="#bcc9d5">17500.00 µs</text>
+<text x="20" y="314">DATA</text>
+<text x="74" y="314" fill="#adb9c9">UIO0</text>
+<path d="M131 299H135.85V318H147.98V299H172.24V318H184.37V299H196.49V318H220.75V299H245.01V318H269.27V299H293.52V318H317.78V299H342.04V318H366.29V299H390.55V318H402.68V299H414.81V318H439.07V299H463.32V318H475.45V299H487.58V318H499.71V299H511.84V318H523.97V299H536.09V318H548.22V299H560.35V318H572.48V299H584.61V318H596.74V299H608.87V318H633.12V299H645.25V318H657.38V299H669.51V318H681.64V299H705.89V318H718.02V299H730.15V318H742.28V299H754.41V318H766.54V299H778.67V318H790.79V299H802.92V318H815.05V299H827.18V318H839.31V299H851.44V318H863.57V299H875.69V318H899.95V299H924.21V318H936.34V299H948.47V318H980" stroke="#76e3c5" stroke-width="1.7" fill="none"/>
+<text x="131.0" y="339" text-anchor="start" fill="#abb9c6" font-size="12">1680</text>
+<text x="343.25" y="339" text-anchor="middle" fill="#abb9c6" font-size="12">2555</text>
+<text x="555.5" y="339" text-anchor="middle" fill="#abb9c6" font-size="12">3430</text>
+<text x="767.75" y="339" text-anchor="middle" fill="#abb9c6" font-size="12">4305</text>
+<text x="980.0" y="339" text-anchor="end" fill="#abb9c6" font-size="12">5180</text>
+<text x="20" y="339" font-size="12" fill="#abb9c6">clock</text>
+<text x="20" y="381" font-size="16" font-weight="bold">PS/2</text>
+<text x="131" y="381">Data: fc  ·  Parity OK  ·  Stop bit</text>
+<text x="980" y="381" text-anchor="end" fill="#bcc9d5">2120.00 µs</text>
+<text x="20" y="410">DATA</text>
+<text x="74" y="410" fill="#adb9c9">UIO0</text>
+<path d="M131 395H179.06V414H275.17V395H579.53V414H611.57V395H643.60V414H675.64V395H739.72V414H771.75V395H980" stroke="#76e3c5" stroke-width="1.7" fill="none"/>
+<text x="20" y="442">CLK</text>
+<text x="74" y="442" fill="#adb9c9">UIO1</text>
+<path d="M131 427H187.07V446H203.08V427H219.10V446H235.12V427H251.14V446H267.16V427H283.18V446H299.20V427H315.22V446H331.24V427H347.25V446H363.27V427H379.29V446H395.31V427H411.33V446H427.35V427H443.37V446H459.39V427H475.41V446H491.42V427H507.44V446H523.46V427H587.54V446H603.56V427H619.58V446H635.59V427H651.61V446H667.63V427H683.65V446H699.67V427H715.69V446H731.71V427H747.73V446H763.75V427H779.76V446H795.78V427H811.80V446H827.82V427H843.84V446H859.86V427H875.88V446H891.90V427H907.92V446H923.93V427H980" stroke="#fdcd73" stroke-width="1.7" fill="none"/>
+<text x="131.0" y="467" text-anchor="start" fill="#abb9c6" font-size="12">0</text>
+<text x="343.25" y="467" text-anchor="middle" fill="#abb9c6" font-size="12">530</text>
+<text x="555.5" y="467" text-anchor="middle" fill="#abb9c6" font-size="12">1060</text>
+<text x="767.75" y="467" text-anchor="middle" fill="#abb9c6" font-size="12">1590</text>
+<text x="980.0" y="467" text-anchor="end" fill="#abb9c6" font-size="12">2120</text>
+<text x="20" y="467" font-size="12" fill="#abb9c6">clock</text>
+</g></svg>

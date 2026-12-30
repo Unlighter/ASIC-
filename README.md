@@ -12,6 +12,12 @@ The [root project](info.yaml) builds `tt_um_unlighter_weave2` at 50 MHz on an 8 
 | Program a station | [Assembler](weave/asm.py) · [Four-station programs](weave/examples) · [Packet filters](examples/filters) |
 | Check the results | [Verification](docs/verification.md) · [Formal models](formal) · [Layout and reports](evidence/Weave2-CMOS5L.zip) · [Checksums](evidence/receipt.json) |
 
+## What changed after the hardware freeze?
+
+The [post-release experiments](docs/experiments.md) run ten new wire formats on the same chip and ask an unmodified Modbus client to read a register. The studio includes all twelve new examples. The experiments compare RTL, the released gate netlist and decoded pin traffic.
+
+[![Four simulated pin traces from the public draw](docs/drawn-pins.svg)](docs/experiments.md)
+
 ## Weave 2 architecture
 
 ```mermaid
