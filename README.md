@@ -2,7 +2,7 @@
 
 A reprogrammable protocol emulator for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
 
-**[Run the demo](#run-the-bridge)** · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [View chip in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
+**[Project site](https://unlighter.github.io/ASIC-/)** · [Run the demo](#run-the-bridge) · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [View chip in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
 
 The [root project](info.yaml) builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
 
@@ -11,6 +11,8 @@ The [root project](info.yaml) builds `tt_um_unlighter_weave2` at 50 MHz on an 8 
 | Chip and pins | [Top module](src/top.v) · [Pinout](docs/info.md) · [Instruction set](docs/weave.md#pins-and-instructions) |
 | Program a station | [Assembler](weave/asm.py) · [Four-station programs](weave/examples) · [Packet filters](examples/filters) |
 | Check the results | [Verification](docs/verification.md) · [Formal models](formal) · [Layout and reports](evidence/Weave2-CMOS5L.zip) · [Checksums](evidence/receipt.json) |
+
+[Program the chip online](https://unlighter.github.io/ASIC-/studio.html) · [Rotate the die](https://unlighter.github.io/ASIC-/layout.html) · [Explore ten waveforms](https://unlighter.github.io/ASIC-/#waveforms) · [Inspect the experimental artwork](https://unlighter.github.io/ASIC-/#portrait)
 
 ## What changed after the hardware freeze?
 

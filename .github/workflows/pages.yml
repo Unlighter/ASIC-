@@ -47,7 +47,7 @@ jobs:
           if [ "$source" = workflow ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Select GitHub Actions in Settings > Pages to enable automatic deployment."
+            echo "::notice::Branch publishing is independent of this artifact build."
           fi
     permissions:
       contents: read
