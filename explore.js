@@ -35,8 +35,18 @@ function zoom(step) {
 }
 get("minus").onclick = () => zoom(-.1);
 get("plus").onclick = () => zoom(.1);
-get("reset").onclick = () => { tilt=42; angle=-17; scale=1; spaced=false; project(); };
-get("separate").onclick = () => { spaced=!spaced; project(); };
+function metalOnly(enabled) {
+  die.classList.toggle("m2", enabled);
+  get("metal").setAttribute("aria-pressed", enabled);
+  get("metal").textContent = enabled ? "All layers" : "Metal2";
+}
+get("metal").onclick = () => {
+  spaced = false;
+  metalOnly(!die.classList.contains("m2"));
+  project();
+};
+get("reset").onclick = () => { metalOnly(true); tilt=42; angle=-17; scale=1; spaced=false; project(); };
+get("separate").onclick = () => { metalOnly(false); spaced=!spaced; project(); };
 camera.onpointerdown = e => {
   camera.setPointerCapture(e.pointerId);
   drag = {x:e.clientX, y:e.clientY, tilt, angle, id:e.pointerId};
