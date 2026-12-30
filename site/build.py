@@ -15,7 +15,7 @@ from rig import check, fingerprint, resolved
 from trial import NAMES
 
 ROOT = Path("build/pages")
-LAYOUT = Path("build/layout/portrait")
+LAYOUT = Path("build/layout/clean65")
 TRACE = Path("build/bench/replay-rtl")
 # Color is a legend, not material reflectance. The alpha channel shows
 # the local density of each drawing layer in an orthographic projection.
@@ -24,11 +24,11 @@ COLORS = ["#579bea", "#a2d1ff", "#47e1cf", "#baf4ee", "#ed884c", "#ffcf8c", "#ff
 
 def render():
     sys.path.insert(0,"tools")
-    from portrait import GDS as digest
+    from clean65 import GDS as digest
     check(sha256((LAYOUT/"chip.gds").read_bytes()).hexdigest() == digest, "unknown layout")
     # Count occupied subpixels via four corner differences per rectangle.
-    # This keeps all 4.44 million rectangles in the overview without requiring
-    # the browser to hold 4.44 million separate objects at startup.
+    # This keeps all 4.46 million rectangles in the overview without requiring
+    # the browser to hold 4.46 million separate objects at startup.
     w, h, factor = 1536, 633, 3
     with np.load(LAYOUT/"layers.npz") as arrays:
         check(len(arrays.files) == 7, "missing layers")
@@ -46,7 +46,9 @@ def render():
             image = Image.fromarray(density[::-1].astype("uint8"))
             image.putpalette(bytes.fromhex(color[1:]) * 10)
             image.save(ROOT/f"level{i}.png", transparency=bytes(round(255*x/9) for x in range(10)))
-    shutil.copy(LAYOUT/"Portrait-Layout.html", ROOT/"portrait.html")
+    shutil.copy(LAYOUT/"Portrait65-Clean-Layout.html", ROOT/"portrait65.html")
+    shutil.copy("evidence/65mhz-clean/Weave2.oas", ROOT/"portrait65.oas")
+    shutil.copy("build/layout/portrait/Portrait-Layout.html", ROOT/"portrait.html")
     shutil.copy("evidence/60mhz/Weave2.oas", ROOT/"portrait.oas")
     shutil.copy("build/layout/weave2/Weave2-Layout.html", ROOT/"layout.html")
 
@@ -96,11 +98,12 @@ def lab():
     before, rest = studio.split("const DEMOS=", 1)
     demos, end = json.JSONDecoder().raw_decode(rest)
     check(len(demos) == 20, "update replay links for new studio programs")
-    demos.append(dict(title="60 MHz · Four UART senders", hz=60000000, cycles=801,
-                      stim="0 ff 00", code=[PROGRAM]*4,
-                      note="Each station drives two 0x55 characters on its even pad. "
-                           "40 clocks per bit at 60 MHz gives 1.5 Mbaud. "
-                           "The studio models logic. The slow-corner replay measures delay separately."))
+    for mhz, baud in [(60, "1.5"), (65, "1.625")]:
+        demos.append(dict(title=f"{mhz} MHz · Four UART senders", hz=mhz*1_000_000, cycles=801,
+                          stim="0 ff 00", code=[PROGRAM]*4,
+                          note="Each station drives two 0x55 characters on its even pad. "
+                               f"40 clocks per bit at {mhz} MHz gives {baud} Mbaud. "
+                               "The studio models logic. The slow-corner replay measures delay separately."))
     studio = before+"const DEMOS="+json.dumps(demos)+rest[end:]
     titles = [p["title"] for p in demos]
     for name, record in json.loads(Path("evidence/trial.json").read_text()).items():
@@ -123,10 +126,15 @@ def lab():
     start = "loadProject(DEMOS[0]);advance(project.cycles);"
     check(studio.count(start) == 1, "studio startup changed")
     (ROOT/"studio.html").write_text(studio.replace(start, """
-    const choice = Number(location.hash.slice(1));
-    const index = Number.isInteger(choice) && DEMOS[choice] ? choice : 0;
-    $("presets").selectedIndex = index;
-    loadProject(DEMOS[index]); advance(project.cycles);"""))
+    function loadExample() {
+        const choice = Number(location.hash.slice(1));
+        const index = Number.isInteger(choice) && DEMOS[choice] ? choice : 0;
+        $("presets").selectedIndex = index;
+        loadProject(DEMOS[index]);
+        advance(project.cycles);
+    }
+    window.addEventListener("hashchange", loadExample);
+    loadExample();"""))
     with ZipFile("lab/Rivet-Map.zip") as archive:
         (ROOT/"map.html").write_bytes(archive.read("Rivet-Map.html"))
     for path in ["lab/Rivet-Map.zip", "evidence/Weave2.oas", "evidence/receipt.json",

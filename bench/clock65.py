@@ -21,38 +21,38 @@ COMMIT = "9431e8e3bfde1cb3569b394851a5877eef501f1c"
 RUN = "https://github.com/Unlighter/ASIC-/actions/runs/52744175786"
 
 
-def reports():
+def reports(root, submission):
     names = set()
-    for line in (ROOT/"SHA256SUMS").read_text().splitlines():
+    for line in (root/"SHA256SUMS").read_text().splitlines():
         digest, name = line.split()
         require(Path(name).name == name and name not in names, "invalid checksum entry")
         names.add(name)
-        require(sha256((ROOT/name).read_bytes()).hexdigest() == digest, name)
-    require(names == {p.name for p in ROOT.iterdir() if p.name != "SHA256SUMS"},
+        require(sha256((root/name).read_bytes()).hexdigest() == digest, name)
+    require(names == {p.name for p in root.iterdir() if p.name != "SHA256SUMS"},
             "incomplete checksum list")
-    origin = json.loads((ROOT/"origin.json").read_text())
-    require(origin["artifacts"]["tt_submission"]["digest"] == "sha256:"+SUBMISSION,
+    origin = json.loads((root/"origin.json").read_text())
+    require(origin["artifacts"]["tt_submission"]["digest"] == "sha256:"+submission,
             "wrong GitHub artifact")
-    xml = ElementTree.parse(ROOT/"precheck.xml")
+    xml = ElementTree.parse(root/"precheck.xml")
     cases = list(xml.iter("testcase"))
     require(len(cases) == len(checks) and {c.get("name") for c in cases} == checks,
             "incomplete precheck")
     for tag in ("error", "failure", "skipped"):
         require(not list(xml.iter(tag)), "precheck "+tag)
     print(len(cases), "prechecks passed")
-    verify_tests(ROOT/"gates.xml")
-    pins = [x for x in (ROOT/"full_disconnected_pins_table.txt").read_text().splitlines()
+    verify_tests(root/"gates.xml")
+    pins = [x for x in (root/"full_disconnected_pins_table.txt").read_text().splitlines()
             if "│" in x]
     require(len(pins) == 1 and "portrait" in pins[0] and "<ANY POWER PIN>" in pins[0],
             "unexpected pin report")
-    sdc = (ROOT/"resolved.sdc").read_text().splitlines()
+    sdc = (root/"resolved.sdc").read_text().splitlines()
     for line in ("create_clock -name clk -period 15.3840 [get_ports {clk}]",
                  "set_clock_uncertainty 0.2500 clk", "set_max_transition 0.7500 [current_design]",
                  "set_max_fanout 10.0000 [current_design]"):
         require(line in sdc, "missing constraint "+line)
 
 
-def timing(stats):
+def timing(stats, root):
     for key in ("klayout__drc_error__count", "design__lvs_error__count",
                 "route__drc_errors", "route__antenna_violation__count",
                 "design__power_grid_violation__count", "flow__errors__count",
@@ -68,7 +68,7 @@ def timing(stats):
         suffix = "__corner:nom_"+corner
         setup, hold = (float(stats["timing__"+kind+"__ws"+suffix]) for kind in ("setup","hold"))
         require(setup > 0 and hold > 0.045402, "timing regression "+corner)
-        rpt = (ROOT/f"nom_{corner}-checks.rpt").read_text()
+        rpt = (root/f"nom_{corner}-checks.rpt").read_text()
         for kind in ("slew","fanout","cap"):
             count = int(stats[f"design__max_{kind}_violation__count"+suffix])
             require(f"max {kind} violation count {count}" in rpt.splitlines(), corner+" "+kind)
@@ -89,14 +89,15 @@ def timing(stats):
     return max(counts)
 
 
-def audit():
-    require(sha256(ARCHIVE.read_bytes()).hexdigest() == SUBMISSION, "wrong build")
-    reports()
-    with ZipFile(ARCHIVE) as z, tempfile.TemporaryDirectory() as tmp:
+def audit(root=ROOT, submission=SUBMISSION, commit=COMMIT, run=RUN, gds_digest=GDS):
+    archive = root/"tt_submission.zip"
+    require(sha256(archive.read_bytes()).hexdigest() == submission, "wrong build")
+    reports(root, submission)
+    with ZipFile(archive) as z, tempfile.TemporaryDirectory() as tmp:
         def metadata(name):
             return json.loads(z.read("tt_submission/"+name+".json"))
         identity = metadata("commit_id")
-        require(identity["commit"] == COMMIT and identity["workflow_url"] == RUN, "wrong run")
+        require(identity["commit"] == commit and identity["workflow_url"] == run, "wrong run")
         require(metadata("pdk")["PDK"] == "ihp-sg13cmos5l", "unexpected process")
         require(b"clock_hz: 65000000" in z.read("info.yaml"), "unexpected frequency")
         cfg = metadata("resolved")
@@ -104,17 +105,17 @@ def audit():
                            "MAX_FANOUT_CONSTRAINT":10, "CLOCK_UNCERTAINTY_CONSTRAINT":.25}.items():
             require(cfg[key] == value, key)
         stats = dict(csv.reader(z.read("tt_submission/stats/metrics.csv").decode().splitlines()))
-        worst = timing(stats)
+        worst = timing(stats, root)
         require(z.read("src/art/rivet_portrait.gds") == MACRO.read_bytes(), "wrong stencil")
         gds = Path(tmp)/"tile.gds"
         gds.write_bytes(z.read("tt_submission/"+project+".gds"))
-        require(sha256(gds.read_bytes()).hexdigest() == GDS, "wrong GDS")
-        oas = ROOT/"Weave2.oas"
+        require(sha256(gds.read_bytes()).hexdigest() == gds_digest, "wrong GDS")
+        oas = root/"Weave2.oas"
         require(z.read("tt_submission/"+project+".oas") == oas.read_bytes(), "wrong OASIS")
         for lib in (gdstk.read_gds(gds), gdstk.read_oas(oas)):
             top, = lib.top_level()
             compare(top)
-    inspect(ARCHIVE)
+    inspect(archive)
     return worst
 
 

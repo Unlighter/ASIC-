@@ -10,3 +10,7 @@ evidence/65mhz/*.rpt -text -whitespace
 evidence/65mhz/*.oas binary
 evidence/65mhz/*.xml -text -whitespace
 evidence/65mhz/*.sdc -text -whitespace
+evidence/65mhz-clean/*.rpt -text -whitespace
+evidence/65mhz-clean/*.oas binary
+evidence/65mhz-clean/*.xml -text -whitespace
+evidence/65mhz-clean/*.sdc -text -whitespace

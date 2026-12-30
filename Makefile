@@ -36,6 +36,8 @@ site:
 	python3 test/layout_check.py
 	python3 tools/layout.py --portrait
 	python3 test/layout_check.py --portrait
+	python3 tools/layout.py --clean65
+	python3 test/layout_check.py --clean65
 	python3 site/build.py
 	python3 site/check.py
 

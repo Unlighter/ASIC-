@@ -31,10 +31,13 @@ python3 tools/map/check.py
 | `make routes` | Compile and test 31 byte filters on the same UART transport, then generate fresh pattern matching challenges |
 | `make mutations` | Rerun the [flash and receiver campaign](../evidence/mutations.json) and check the first externally visible differences |
 | `python3 bench/qualify.py 60` | [33 pin tests](qualification.md) on the routed portrait chip. Use 50 for the original netlist |
-| `python3 bench/transition.py` | Recheck the original portrait layout with a 750 ps transition limit. Add `--65mhz` for layout A |
-| `python3 bench/clock65.py` | [65 MHz audit](65mhz.md) of the official reports and layout. Add `--require-clean-slew` to reject any residual violations |
+| `python3 bench/transition.py` | Recheck the original portrait layout with a 750 ps transition limit. Add `--65mhz` for layout A or `--clean65` for build #23 |
+| `python3 bench/clean65.py` | [Build #23](65mhz.md) with strict checks for each corner and a wiring comparison with #22 |
+| `python3 bench/test_clean65.py` | Reject four wiring mutations and fifteen individual electrical and timing failures |
+| `python3 bench/sta65.py` | Verify the three OpenROAD replays. Pass `--openroad PATH` to regenerate them |
+| `python3 bench/clock65.py` | [Archived 65 MHz layout A](65mhz-a.md) with its original electrical failures. Add `--require-clean-slew` to reject any residual violations |
 | `python3 bench/slew.py` | Trace each flagged pin through the extracted SPEF to its driver |
-| `python3 bench/timing.py --65mhz` | Check four transmitters with reduced slow-corner delays on the 65 MHz netlist |
+| `python3 bench/timing.py --65mhz` | Replay layout A with reduced slow-corner delays. Use `--clean65` instead for build #23 |
 | `make archive` | Verify the archive digest, chip identity, input files, reports, test inventories and SRAM supply connections |
 | `gates.py` | Simulate the delivered netlist with functional models and match all nine programs against [RTL samples](../evidence/captures.json) |
 | `tools/map/check.py` | Open the bundled map offline, check navigation, and compare 27,040 bridge samples including output enables |

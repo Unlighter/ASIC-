@@ -77,6 +77,15 @@ jobs:
               cmp build/bench/65mhz-slow/edges.txt evidence/65mhz/edges.txt
               python3 tools/layout.py --65mhz
               python3 test/layout_check.py --65mhz
+          - suite: portrait-65mhz-clean
+            run: |
+              python3 bench/clean65.py
+              python3 bench/test_clean65.py
+              python3 bench/sta65.py
+              python3 bench/timing.py --clean65
+              cmp build/bench/clean65-slow/edges.txt evidence/65mhz-clean/edges.txt
+              python3 tools/layout.py --clean65
+              python3 test/layout_check.py --clean65
           - suite: routing-power
             run: python3 bench/power.py
           - suite: modbus
@@ -116,4 +125,5 @@ jobs:
             build/bench/slow/edges.txt
             build/bench/portrait-slow/edges.txt
             build/bench/65mhz-slow/edges.txt
+            build/bench/clean65-slow/edges.txt
             build/bench/slew.csv

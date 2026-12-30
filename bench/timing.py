@@ -22,6 +22,8 @@ ART_SDF = "c8372f57d14b97aeb8415ceb348bbb0817ebe5331f4b8f1563294f4240a06a9f"
 ART_SHA = "71d38b819480cfe8a3b0d5f54a8fc39e3e222cdf20bb7ac2b06c2e24e8cd4e1f"
 F65_SDF = "e6deb24f78c607ca688bae8fa3658bc41ee921e21be32b692a47ce2651278910"
 F65_SHA = "76659f3a9a79a08fd07d3c5ddfda7d9947264b0040c53b3ce6d93f034dca85b9"
+CLEAN65_SDF = "4bdc658ac3873f6b0730bd6ae5a8765878f1f761c242ddd4b61240407e728f6e"
+CLEAN65_SHA = "247ed946b1c3949627488808d0fe3691b98faaea1478497b97bdcd932059fa14"
 WORK = (OUT/"slow").resolve()
 ARC = re.compile(r"\((INTERCONNECT|IOPATH) (\S+) (\S+) \(([^()]*)\)(?: \(([^()]*)\))?\)")
 CELL = re.compile(r"^ (\w+) (\S+) +\(([^;]*)\);", re.M)
@@ -125,7 +127,7 @@ def annotate(netlist, model):
     return "`timescale 1ps/1ps\n" + chip.replace("endmodule","\n".join(assigns)+"\nendmodule")
 
 
-def run(archive, model, hz):
+def run(archive, model, hz, bounds):
     WORK.mkdir(parents=True,exist_ok=True)
     models = models_for(archive, WORK)
     chip = WORK/"chip.v"
@@ -159,8 +161,6 @@ def run(archive, model, hz):
         check(word == 0x200055 | ((k//40 % 2)*0x5500), f"wrong level at cycle {k}")
     edges = [float(d) for d in (WORK/"edges.txt").read_text().splitlines()]
     check(len(edges) == 19 and min(edges) > 0 and max(edges) < 5e8/hz, "unexpected edges")
-    bounds = {50_000_000: (3.999,4.061), 60_000_000: (4.192,4.248),
-              65_000_000: (4.667,4.720)}[hz]
     check((min(edges),max(edges)) == bounds, "changed UIO0 propagation")
     print("UIO0 delay in ns", len(edges), min(edges), max(edges))
     print(hz, len(trace), "samples verified", fingerprint(trace))
@@ -170,23 +170,30 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--sdf", type=Path, help="original slow-corner SDF")
     build = cli.add_mutually_exclusive_group()
-    build.add_argument("--65mhz", dest="faster", action="store_true", help="test the 65 MHz portrait")
+    build.add_argument("--65mhz", dest="faster", action="store_true", help="test 65 MHz layout A")
+    build.add_argument("--clean65", action="store_true", help="test 65 MHz build #23")
     build.add_argument("--portrait", action="store_true", help="test the archived 60 MHz artwork build")
     args = cli.parse_args()
-    if args.faster:
+    if args.clean65:
+        from clean65 import ARCHIVE, SUBMISSION
+        archive, digest = ARCHIVE, SUBMISSION
+        source, reduced = CLEAN65_SDF, CLEAN65_SHA
+        WORK = (OUT/"clean65-slow").resolve()
+        hz, bounds = 65_000_000, (4.475, 4.543)
+    elif args.faster:
         from clock65 import ARCHIVE, SUBMISSION
         archive, digest = ARCHIVE, SUBMISSION
         source, reduced = F65_SDF, F65_SHA
         WORK = (OUT/"65mhz-slow").resolve()
-        hz = 65_000_000
+        hz, bounds = 65_000_000, (4.667, 4.720)
     elif args.portrait:
-        hz = 60_000_000
+        hz, bounds = 60_000_000, (4.192, 4.248)
         from portrait import ARCHIVE, SUBMISSION
         archive, digest = ARCHIVE, SUBMISSION
         source, reduced = ART_SDF, ART_SHA
         WORK = (OUT/"portrait-slow").resolve()
     else:
-        hz = 50_000_000
+        hz, bounds = 50_000_000, (3.999, 4.061)
         archive = Path(BASE)
         digest = json.loads(Path("evidence/receipt.json").read_text())["sha256"]
         source, reduced = RELEASE_SDF, REDUCED_SHA
@@ -202,4 +209,4 @@ if __name__ == "__main__":
     check(sha256(decoded).hexdigest() == reduced, "changed delay model")
     model = json.loads(decoded)
     check(model["sha256"] == source, "unknown data")
-    run(archive,model,hz)
+    run(archive, model, hz, bounds)

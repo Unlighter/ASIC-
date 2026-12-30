@@ -1,4 +1,4 @@
-"""Compare both routed portraits with the same OpenSTA version and 750 ps constraint."""
+"""Compare routed portraits with the same OpenSTA version and 750 ps constraint."""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -25,8 +25,8 @@ LIBRARIES = {
 }
 
 
-def library(revision, model):
-    dst = WORK / (model + ".lib")
+def library(revision, model, work):
+    dst = work / (model + ".lib")
     if not dst.is_file():
         folder = ("ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell" if model.startswith(STD)
                   else "ihp-sg13g2/libs.ref/sg13g2_sram")
@@ -37,8 +37,8 @@ def library(revision, model):
 
 
 def analyze(corner, revision, already_strict):
-    std = library(revision, STD+corner)
-    ram = library(revision, RAM+corner.replace("m40C", "m55C"))
+    std = library(revision, STD+corner, WORK)
+    ram = library(revision, RAM+corner.replace("m40C", "m55C"), WORK)
     script = WORK / (corner+".tcl")
     script.write_text(f"""read_liberty {std}
 read_liberty {ram}
@@ -64,8 +64,12 @@ exit
     check("-- as supplied --" in original, corner)
     before = [s.split() for s in original.splitlines() if s.endswith("(VIOLATED)")]
     violations = [s.split() for s in strict.splitlines() if s.endswith("(VIOLATED)")]
-    check(violations and all(row[-4] == "0.75000" for row in violations), corner)
+    check(all(row[-4] == "0.75000" for row in violations), corner)
     check(before == (violations if already_strict else []), corner+" starting constraint")
+    if not violations:
+        check("worst slack" in original, "incomplete timing report")
+        print(corner, "as supplied", len(before), "750 ps", 0)
+        return 0
     worst = max(violations, key=lambda row: float(row[-3]))
     print(corner, "as supplied", len(before), "750 ps", len(violations), "worst", worst[0], worst[-3], "ns")
     return len(violations)
@@ -73,9 +77,17 @@ exit
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--65mhz", dest="faster", action="store_true", help="use the 65 MHz layout")
+    build = cli.add_mutually_exclusive_group()
+    build.add_argument("--65mhz", dest="faster", action="store_true", help="use 65 MHz layout A")
+    build.add_argument("--clean65", action="store_true", help="use 65 MHz build #23")
     args = cli.parse_args()
-    if args.faster:
+    if args.clean65:
+        from clean65 import ARCHIVE, SUBMISSION
+        WORK = Path("build/transition-clean65")
+        SDC = ARCHIVE.with_name("resolved.sdc")
+        digest = "b1d6c65e7aae5c8fc044e45cf8bb8798500dd294c7108ee2184fa5c24e7e6322"
+        expected = {"fast": 0, "typ": 0, "slow": 19}
+    elif args.faster:
         from clock65 import ARCHIVE, SUBMISSION
         WORK = Path("build/transition65")
         SDC = ARCHIVE.with_name("resolved.sdc")
@@ -95,5 +107,5 @@ if __name__ == "__main__":
     check(sha256(SDC.read_bytes()).hexdigest() == digest, "changed SDC")
     (WORK/"portrait.sdc").write_bytes(SDC.read_bytes())
     for c in corners:
-        count = analyze(c, rev, args.faster)
+        count = analyze(c, rev, args.faster or args.clean65)
         check(count == expected[c.split("_")[0]], c)

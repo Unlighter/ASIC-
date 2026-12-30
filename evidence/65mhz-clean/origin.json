@@ -1,0 +1,37 @@
+{
+  "artifacts": {
+    "gatelevel_test_results": {
+      "id": "18285085343",
+      "bytes": 34318,
+      "digest": "sha256:2410877032158800e181f1d9ba264bc42fca611ec459d52f65266412913b93ac"
+    },
+    "precheck_reports": {
+      "id": "18283780694",
+      "bytes": 7076,
+      "digest": "sha256:f1abda198de7d9303454c17c3a20ad311f028a95f5f505742b84ab04d9cb7ff7"
+    },
+    "tt_submission": {
+      "id": "18281916903",
+      "bytes": 13275615,
+      "digest": "sha256:a6ffd63f314747e0426ca07d8e3b1ddfdaa93a03bd7fbca8537cb5a375414406"
+    },
+    "GDS_logs": {
+      "id": "18281792154",
+      "bytes": 333786176,
+      "digest": "sha256:386da7cb3e7ca2dff4a5483cf9a4f526863feed3883f1a6241369003b6ada856"
+    }
+  },
+  "commit_id": {
+    "app": "Tiny Tapeout main c32fff6a",
+    "repo": "https://github.com/Unlighter/ASIC-",
+    "commit": "af05833730e8fecdb517eb91329c4edd82a98581",
+    "workflow_url": "https://github.com/Unlighter/ASIC-/actions/runs/52841619754"
+  },
+  "pdk": {
+    "FLOW_NAME": "LibreLane",
+    "FLOW_VERSION": "3.1.0",
+    "PDK": "ihp-sg13cmos5l",
+    "PDK_SOURCE": "IHP-Open-PDK",
+    "PDK_VERSION": "e73adb4045731ddec21634146d536380057f6a26"
+  }
+}

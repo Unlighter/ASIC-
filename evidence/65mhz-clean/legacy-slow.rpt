@@ -1,0 +1,58 @@
+OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Warning: chip.v, line 155207 module rivet_portrait not found.  Creating black box for portrait.
+-- as supplied --
+max_transition
+
+Pin                                       Limit      Trans      Slack
+---------------------------------------------------------------------
+wire1148/A                              0.75000    0.81508   -0.06508 (VIOLATED)
+_24736_/Y                               0.75000    0.81503   -0.06503 (VIOLATED)
+wire1377/A                              0.75000    0.76792   -0.01792 (VIOLATED)
+_19962_/Y                               0.75000    0.76788   -0.01788 (VIOLATED)
+wire1180/A                              0.75000    0.76346   -0.01346 (VIOLATED)
+_22120_/Y                               0.75000    0.76344   -0.01344 (VIOLATED)
+wire852/A                               0.75000    0.75893   -0.00893 (VIOLATED)
+_16531_/Y                               0.75000    0.75884   -0.00884 (VIOLATED)
+_15348_/A2                              0.75000    0.75630   -0.00630 (VIOLATED)
+_15344_/Y                               0.75000    0.75629   -0.00629 (VIOLATED)
+_14980_/D                               0.75000    0.75433   -0.00433 (VIOLATED)
+_14979_/Y                               0.75000    0.75431   -0.00431 (VIOLATED)
+_22165_/A1                              0.75000    0.75137   -0.00137 (VIOLATED)
+_21960_/Y                               0.75000    0.75135   -0.00135 (VIOLATED)
+_25268_/B                               0.75000    0.75059   -0.00059 (VIOLATED)
+_25280_/B_N                             0.75000    0.75059   -0.00059 (VIOLATED)
+_24874_/B                               0.75000    0.75058   -0.00058 (VIOLATED)
+_24894_/B_N                             0.75000    0.75055   -0.00055 (VIOLATED)
+_24873_/Y                               0.75000    0.75046   -0.00046 (VIOLATED)
+
+worst slack 1.964363
+-- transition 750 ps --
+max_transition
+
+Pin                                       Limit      Trans      Slack
+---------------------------------------------------------------------
+wire1148/A                              0.75000    0.81508   -0.06508 (VIOLATED)
+_24736_/Y                               0.75000    0.81503   -0.06503 (VIOLATED)
+wire1377/A                              0.75000    0.76792   -0.01792 (VIOLATED)
+_19962_/Y                               0.75000    0.76788   -0.01788 (VIOLATED)
+wire1180/A                              0.75000    0.76346   -0.01346 (VIOLATED)
+_22120_/Y                               0.75000    0.76344   -0.01344 (VIOLATED)
+wire852/A                               0.75000    0.75893   -0.00893 (VIOLATED)
+_16531_/Y                               0.75000    0.75884   -0.00884 (VIOLATED)
+_15348_/A2                              0.75000    0.75630   -0.00630 (VIOLATED)
+_15344_/Y                               0.75000    0.75629   -0.00629 (VIOLATED)
+_14980_/D                               0.75000    0.75433   -0.00433 (VIOLATED)
+_14979_/Y                               0.75000    0.75431   -0.00431 (VIOLATED)
+_22165_/A1                              0.75000    0.75137   -0.00137 (VIOLATED)
+_21960_/Y                               0.75000    0.75135   -0.00135 (VIOLATED)
+_25268_/B                               0.75000    0.75059   -0.00059 (VIOLATED)
+_25280_/B_N                             0.75000    0.75059   -0.00059 (VIOLATED)
+_24874_/B                               0.75000    0.75058   -0.00058 (VIOLATED)
+_24894_/B_N                             0.75000    0.75055   -0.00055 (VIOLATED)
+_24873_/Y                               0.75000    0.75046   -0.00046 (VIOLATED)
+

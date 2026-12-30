@@ -62,8 +62,11 @@ if __name__ == "__main__":
     build.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
     build.add_argument("--portrait", action="store_true")
     build.add_argument("--65mhz", dest="faster", action="store_true")
+    build.add_argument("--clean65", action="store_true")
     args = cli.parse_args()
-    if args.faster:
+    if args.clean65:
+        check(Path("build/layout/clean65"), "Portrait65-Clean")
+    elif args.faster:
         check(Path("build/layout/portrait65"), "Portrait65")
     elif args.portrait:
         check(Path("build/layout/portrait"), "Portrait")

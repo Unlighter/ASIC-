@@ -1,4 +1,5 @@
 name: 65 MHz electrical limits
+run-name: 65 MHz limits · GDS run ${{ github.event.workflow_run.id || inputs.run }}
 on:
   workflow_run:
     workflows: [gds]
