@@ -30,6 +30,8 @@ python3 tools/map/check.py
 | `make adapter` | Exercise all four SPI modes with live UART, SPI and I²C peers. Compare the recorded inputs and simulated outputs in the studio |
 | `make routes` | Compile and test 31 byte filters on the same UART transport, then generate fresh pattern matching challenges |
 | `make mutations` | Rerun the [flash and receiver campaign](../evidence/mutations.json) and check the first externally visible differences |
+| `python3 bench/qualify.py 60` | [33 pin tests](qualification.md) on the routed portrait chip. Use 50 for the original netlist |
+| `python3 bench/transition.py` | Recheck the original portrait layout with a 750 ps transition limit |
 | `make archive` | Verify the archive digest, chip identity, input files, reports, test inventories and SRAM supply connections |
 | `gates.py` | Simulate the delivered netlist with functional models and match all nine programs against [RTL samples](../evidence/captures.json) |
 | `tools/map/check.py` | Open the bundled map offline, check navigation, and compare 27,040 bridge samples including output enables |

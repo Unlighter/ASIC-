@@ -10,6 +10,7 @@ on:
       - 'weave/**'
       - 'evidence/**'
       - 'test/bank.v'
+      - 'test/qualification.py'
       - 'tools/portrait.py'
       - 'site/geometry/**'
       - 'lab/**'
@@ -64,7 +65,7 @@ jobs:
           - suite: slow-corner
             run: python3 bench/timing.py
           - suite: portrait-60mhz
-            run: make portrait
+            run: make portrait && python3 bench/qualify.py --reports
           - suite: routing-power
             run: python3 bench/power.py
           - suite: modbus

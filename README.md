@@ -6,6 +6,8 @@ A reprogrammable protocol emulator for [Jane Street’s ASIC competition](https:
 
 **The [60 MHz portrait build](docs/60mhz.md) passed 10/10 Tiny Tapeout prechecks and 13/13 gate tests.** [Open the centered Metal2 drawing](https://unlighter.github.io/ASIC-/portrait.html), [run four UART transmitters at 1.5 Mbaud](https://unlighter.github.io/ASIC-/studio.html#20) or [inspect the exact build source](https://github.com/Unlighter/ASIC-/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326). The [plain 60 MHz version](https://github.com/Unlighter/ASIC-/actions/runs/52690736257) also passed.
 
+The [expanded gate suite](docs/qualification.md) passed **33/33** on both the [50 MHz release](evidence/qualification/50.xml) and the [60 MHz portrait](evidence/qualification/60.xml) in separate local replays. Run `python3 bench/qualify.py 60` to repeat the latter.
+
 The [root project](info.yaml) preserves the v2.0.0 hardware for the post-release experiments. It builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
 
 | For reviewers | Start here |

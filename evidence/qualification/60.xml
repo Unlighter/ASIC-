@@ -1,0 +1,38 @@
+<testsuites name="results">
+  <testsuite name="all" package="all">
+    <property name="random_seed" value="1798631969" />
+    <testcase name="capacity" classname="peers" file="/workspace/ASIC-/weave/peers.py" lineno="30" time="1466.4278891086578" sim_time_ns="11562854.134" ratio_time="7885.047890781916" />
+    <testcase name="isolation" classname="peers" file="/workspace/ASIC-/weave/peers.py" lineno="44" time="47.49871253967285" sim_time_ns="458273.3350000009" ratio_time="9648.121191016124" />
+    <testcase name="delegated_boot" classname="peers" file="/workspace/ASIC-/weave/peers.py" lineno="85" time="60.58033490180969" sim_time_ns="496863.4579999987" ratio_time="8201.728478479508" />
+    <testcase name="uart_to_spi" classname="peers" file="/workspace/ASIC-/weave/peers.py" lineno="114" time="125.62358355522156" sim_time_ns="883381.3300000001" ratio_time="7031.970470828702" />
+    <testcase name="streaming" classname="peers" file="/workspace/ASIC-/weave/peers.py" lineno="169" time="93.6441011428833" sim_time_ns="674548.0170000009" ratio_time="7203.315625516736" />
+    <testcase name="crc_stream" classname="peers" file="/workspace/ASIC-/weave/peers.py" lineno="212" time="128.16528248786926" sim_time_ns="967127.9800000004" ratio_time="7545.943497542233" />
+    <testcase name="continuous_block" classname="peers" file="/workspace/ASIC-/weave/peers.py" lineno="235" time="481.9561107158661" sim_time_ns="7732931.049999999" ratio_time="16044.886407839105" />
+    <testcase name="register_read" classname="bus" file="/workspace/ASIC-/weave/bus.py" lineno="89" time="356.3925302028656" sim_time_ns="3331533.3999999985" ratio_time="9347.932736142435" />
+    <testcase name="autonomous" classname="links" file="/workspace/ASIC-/weave/v2/links.py" lineno="59" time="98.08496713638306" sim_time_ns="663603.0839999989" ratio_time="6765.59419219957" />
+    <testcase name="ethernet" classname="links" file="/workspace/ASIC-/weave/v2/links.py" lineno="96" time="89.46504044532776" sim_time_ns="1055420.0" ratio_time="11797.010259498726" />
+    <testcase name="transducer" classname="links" file="/workspace/ASIC-/weave/v2/links.py" lineno="129" time="16.664191246032715" sim_time_ns="188581.75200000033" ratio_time="11316.58591861735" />
+    <testcase name="usb_full" classname="links" file="/workspace/ASIC-/weave/v2/links.py" lineno="190" time="236.32739305496216" sim_time_ns="2909478.517000001" ratio_time="12311.21995376706" />
+    <testcase name="usb_low" classname="links" file="/workspace/ASIC-/weave/v2/links.py" lineno="196" time="207.99078631401062" sim_time_ns="4749819.835000001" ratio_time="22836.683870356832" />
+    <testcase name="transmitter/encoder=ps2" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="125.75056481361389" sim_time_ns="79265500.0" ratio_time="630339.1171044556" />
+    <testcase name="transmitter/encoder=i2s" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="160.19693422317505" sim_time_ns="8240660.86999999" ratio_time="51440.815081515124" />
+    <testcase name="transmitter/encoder=rgb_led_ws281x" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="151.69489908218384" sim_time_ns="4328675.0" ratio_time="28535.40248347343" />
+    <testcase name="transmitter/encoder=qi" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="235.73141026496887" sim_time_ns="624317500.0" ratio_time="2648427.2897627396" />
+    <testcase name="transmitter/encoder=ir_nec" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="242.39800930023193" sim_time_ns="697621875.0" ratio_time="2878001.66764543" />
+    <testcase name="transmitter/encoder=ir_rc5" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="69.59008622169495" sim_time_ns="212830572.58200002" ratio_time="3058346.154421768" />
+    <testcase name="transmitter/encoder=dali" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="86.89583396911621" sim_time_ns="213206215.88700008" ratio_time="2453583.8618313516" />
+    <testcase name="transmitter/encoder=dmx512" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="63.12998986244202" sim_time_ns="9351375.0" ratio_time="148128.88486718136" />
+    <testcase name="transmitter/encoder=cec" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="267.5321900844574" sim_time_ns="1301154999.9999998" ratio_time="4863545.577783508" />
+    <testcase name="transmitter/encoder=mdio" classname="qualification" file="/workspace/scratch/lib/cocotb/_decorators.py" lineno="64" time="179.24109148979187" sim_time_ns="37800600.0" ratio_time="210892.48947221914" />
+    <testcase name="modbus_register" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="81" time="305.39979314804077" sim_time_ns="189577571.02199984" ratio_time="620752.1264760753" />
+    <testcase name="modbus_bad_crc_then_retry" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="93" time="376.4046585559845" sim_time_ns="196244241.10200024" ratio_time="521365.0698555631" />
+    <testcase name="reset_while_driving" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="116" time="15.618913412094116" sim_time_ns="122145.1139998436" ratio_time="7820.333641472369" />
+    <testcase name="interrupted_flash" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="129" time="11.030405759811401" sim_time_ns="89096.43600034714" ratio_time="8077.348915392076" />
+    <testcase name="retry_after_backpressure" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="165" time="42.38775944709778" sim_time_ns="243123.60799980164" ratio_time="5735.703211754636" />
+    <testcase name="four_uart_channels" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="187" time="116.5492172241211" sim_time_ns="1008851.3110003471" ratio_time="8656.011040042873" />
+    <testcase name="half_word_blocks_group" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="207" time="13.820904731750488" sim_time_ns="121745.1299996376" ratio_time="8808.767035341394" />
+    <testcase name="receiver_pin_ownership" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="221" time="12.107848644256592" sim_time_ns="121761.79600000381" ratio_time="10056.43525761796" />
+    <testcase name="grant_revocation" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="235" time="11.649757862091064" sim_time_ns="116245.34999990463" ratio_time="9978.349024589877" />
+    <testcase name="flush_stale_mail" classname="qualification" file="/workspace/ASIC-/test/qualification.py" lineno="248" time="13.624366998672485" sim_time_ns="154860.47200012207" ratio_time="11366.434272888508" />
+  </testsuite>
+</testsuites>
