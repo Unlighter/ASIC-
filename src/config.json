@@ -1,5 +1,5 @@
 {
-  "PL_TARGET_DENSITY_PCT": 44,
+  "PL_TARGET_DENSITY_PCT": 46,
   "CLOCK_PERIOD": 16.666,
   "PL_RESIZER_SETUP_SLACK_MARGIN": 4.5,
   "GRT_RESIZER_SETUP_SLACK_MARGIN": 4.5,
@@ -110,6 +110,23 @@
       ],
       "nl": [
         "dir::macros/RM_IHPSG13_1P_256x32_c2_bm_bist.v"
+      ]
+    },
+    "rivet_portrait": {
+      "instances": {
+        "portrait": {
+          "location": [
+            773.28,
+            223.02
+          ],
+          "orientation": "N"
+        }
+      },
+      "lef": [
+        "dir::art/rivet_portrait.lef"
+      ],
+      "gds": [
+        "dir::art/rivet_portrait.gds"
       ]
     }
   },

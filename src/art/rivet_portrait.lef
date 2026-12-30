@@ -1,0 +1,17 @@
+VERSION 5.8 ;
+BUSBITCHARS "[]" ;
+DIVIDERCHAR "/" ;
+MACRO rivet_portrait
+  CLASS BLOCK ;
+  ORIGIN 0 0 ;
+  FOREIGN rivet_portrait 0 0 ;
+  SIZE 177.600 BY 264.600 ;
+  SYMMETRY X Y ;
+  OBS
+    LAYER Metal1 ;
+      RECT 0 0 177.600 264.600 ;
+    LAYER Metal2 ;
+      RECT 0 0 177.600 264.600 ;
+  END
+END rivet_portrait
+END LIBRARY

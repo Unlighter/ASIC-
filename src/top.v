@@ -8,6 +8,9 @@ module tt_um_unlighter_weave2 (
     output wire [7:0] uio_out, uio_oe,
     input wire ena, clk, rst_n
 );
+    // Pinless physical block. Metal3 and Metal4 can still cross this region.
+    (* keep *) rivet_portrait portrait ();
+
     reg [1:0] release_pipe;
     always @(posedge clk or negedge rst_n)
         if (!rst_n) release_pipe <= 0;
@@ -141,4 +144,8 @@ module tt_um_unlighter_weave2 (
         end
     end
 
+endmodule
+
+(* blackbox *)
+module rivet_portrait ();
 endmodule
