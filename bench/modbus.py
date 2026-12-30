@@ -33,7 +33,7 @@ def responder():
 
 def stations():
     reader = uart_rx().replace("expect 0 1", "expect 0 1\ndelay 39\nexpect 0 1")
-    monitor = parser(Path("examples/filters/modbus_rtu.rr").read_text())
+    monitor = parser((Path(__file__).resolve().parents[1] / "examples/filters/modbus_rtu.rr").read_text())
     monitor = monitor.replace("byte:\nrecv", "byte: fork 5 byte available\navailable: recv")
     tx = uart_tx().replace("delay 39\nmark 0", "delay 79\nmark 0")
     check("available:" in monitor and "delay 79" in tx and reader.count("expect 0 1") == 2,

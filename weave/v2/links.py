@@ -58,7 +58,7 @@ async def flash(dut, images, status, levels):
 
 @cocotb.test()
 async def autonomous(dut):
-    await start(dut, 16668)
+    await start(dut, 15384)
     a, b = program("01"), program("10")
     good = slot(2,a)
     backup = slot(2,b)
@@ -128,7 +128,7 @@ async def ethernet(dut):
 
 @cocotb.test()
 async def transducer(dut):
-    await start(dut,16668)
+    await start(dut,15384)
     # Watch for 3,2,1. Emit on every complete pattern and reject on
     # 3,2,0. A second 3 can start a new match immediately.
     for state in range(3):

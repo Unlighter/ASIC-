@@ -42,9 +42,9 @@ VERILOG_SOURCES += $(CURDIR)/tb.v
 TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
-COCOTB_TEST_MODULES = peers,bus,links
-export WEAVE_PERIOD_PS = 16666
-export PYTHONPATH := $(CURDIR)/../boot:$(CURDIR)/../weave/v2:$(CURDIR)/../tools:$(CURDIR)/../weave:$(PYTHONPATH)
+COCOTB_TEST_MODULES = peers,bus,links,qualification
+export WEAVE_PERIOD_PS = 15384
+export PYTHONPATH := $(CURDIR)/../boot:$(CURDIR)/../weave/v2:$(CURDIR)/../tools:$(CURDIR)/../weave:$(CURDIR)/../bench:$(PYTHONPATH)
 COMPILE_ARGS += -DFUNCTIONAL
 ifeq ($(SRC_DIR),$(CURDIR)/../src)
 VERILOG_SOURCES += $(wildcard $(CURDIR)/RM_*.v)

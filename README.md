@@ -1,10 +1,14 @@
-# Rivet Weave 2
+# Rivet Weave 2 • 65 MHz experiment
 
 A reprogrammable protocol emulator for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
 
 **[Run the demo](#run-the-bridge)** · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [View chip in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
 
-The [root project](info.yaml) builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
+This branch targets 65 MHz on the 8 × 4 IHP portrait layout. The [source configuration](src/config.json) requests a 15.384 ns clock, a 0.75 ns maximum transition and a fanout limit of 10. It reserves more hold margin in placement and routing. Consult the [official workflow](https://github.com/Unlighter/ASIC-/actions/workflows/gds.yaml?query=branch%3Aexperiment%2F65mhz) for the achieved numbers.
+
+Run `make pins` for portable RAM or `make ihp` for the IHP SRAM models. Both use the same 33 external-pin tests as the gate job. The [20 additional cases](test/qualification.py) exercise ten transmitters, two Modbus exchanges, reset, interrupted boot, retry after backpressure, four concurrent UARTs, group launch, receiver ownership, grant revocation and mailbox flushing. Each transmitter keeps its required rate. The system-clock tests use 15,384 ps. No test reads simulator internals.
+
+The diagram, archived layout, release downloads and results below describe the [50 MHz baseline](https://github.com/Unlighter/ASIC-/tree/v2.0.0). The portrait is an adaptation of a supplied third-party character. Verify rights before submission or fabrication.
 
 | For reviewers | Start here |
 |---|---|

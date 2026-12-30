@@ -14,7 +14,7 @@ ifeq ($(MODEL),ihp)
 MODELS := RM_IHPSG13_1P_core_behavioral_bm_bist.v RM_IHPSG13_1P_256x32_c2_bm_bist.v
 FLAGS := -DWEAVE_IHP -DFUNCTIONAL
 endif
-SUITE ?= peers,bus,links
+SUITE ?= peers,bus,links,qualification
 pins: prepare
 	PYTHONPATH=$(CURDIR)/boot:$(CURDIR)/weave/v2:$(CURDIR)/weave:$(CURDIR)/tools:$$PYTHONPATH $(MAKE) -C test SRC_DIR=$(DIR) PROJECT_SOURCES='top.v flash.v wire.v station.v engine.v control.v primitives.v $(MODELS)' COMPILE_ARGS='-f $(CURDIR)/test/$(SIMDIR)/cmds.f $(FLAGS)' SIM_BUILD=$(SIMDIR) COCOTB_TEST_MODULES=$(SUITE) COCOTB_RESULTS_FILE=$(DIR)/$(MODEL)$(SUFFIX).xml
 	python3 -m cocotb_tools.check_results $(DIR)/$(MODEL)$(SUFFIX).xml
