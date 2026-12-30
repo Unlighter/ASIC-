@@ -43,7 +43,7 @@ TOPLEVEL = tb
 
 # List test modules to run, separated by commas and without the .py suffix:
 COCOTB_TEST_MODULES = peers,bus,links
-export WEAVE_PERIOD_PS = 20000
+export WEAVE_PERIOD_PS = 16666
 export PYTHONPATH := $(CURDIR)/../boot:$(CURDIR)/../weave/v2:$(CURDIR)/../tools:$(CURDIR)/../weave:$(PYTHONPATH)
 COMPILE_ARGS += -DFUNCTIONAL
 ifeq ($(SRC_DIR),$(CURDIR)/../src)
