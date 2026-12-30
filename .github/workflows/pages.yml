@@ -1,0 +1,68 @@
+name: Project site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'lab/**'
+      - 'docs/uart-margin.svg'
+      - 'docs/weave2-sram.jpg'
+      - 'tools/layout.py'
+      - 'bench/**'
+      - 'evidence/**'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+      - run: pip install gdstk==1.0.3 numpy Pillow playwright==1.55.0
+      - name: Replay RTL, verify GDS geometry and exercise the site
+        run: make site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+      - id: pages
+        name: Detect the configured publishing source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api repos/"$GITHUB_REPOSITORY"/pages --jq .build_type 2>/dev/null || true)
+          if [ "$source" = workflow ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Select GitHub Actions in Settings > Pages to enable automatic deployment."
+          fi
+    permissions:
+      contents: read
+      pages: read
+
+  deploy:
+    if: needs.build.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

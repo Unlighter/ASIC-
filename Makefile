@@ -28,3 +28,11 @@ bench-gates:
 .PHONY: coverage
 coverage:
 	python3 bench/lockstep.py --coverage
+
+.PHONY: site
+site:
+	python3 bench/trial.py
+	python3 tools/layout.py
+	python3 test/layout_check.py
+	python3 site/build.py
+	python3 site/check.py

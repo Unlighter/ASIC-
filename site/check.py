@@ -1,0 +1,91 @@
+"""Exercise the static site, including links to the offline simulator."""
+from pathlib import Path
+import json
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+import shutil
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright
+
+root = Path("build/pages").resolve()
+errors = []
+
+
+class Site(SimpleHTTPRequestHandler):
+    def copyfile(self, source, outputfile):
+        # A deep-link navigation can cancel an in-flight lazy image request.
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def log_message(self, *args):
+        pass
+
+
+with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as server, sync_playwright() as pw:
+    Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_port}/"
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium") or shutil.which("google-chrome"))
+    page = browser.new_page()
+    page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_default_timeout(15000)
+    page.goto(base)
+    for size in (320, 393, 768, 900, 1440):
+        page.set_viewport_size(dict(width=size, height=880))
+        assert page.evaluate("document.documentElement.scrollWidth") <= size
+        if size <= 768:
+            page.click("#menu")
+            page.click('a[href="#layout"]')
+            assert not page.is_visible("#sections")
+        page.evaluate("window.scrollTo(0,0)")
+    for link in page.locator("a").evaluate_all("links => links.map(a => a.getAttribute('href'))"):
+        target = urlsplit(link)
+        if target.scheme == "https":
+            continue
+        if target.path:
+            assert (root/target.path).is_file(), link
+        else:
+            assert page.locator("#"+target.fragment).count() == 1, link
+    start = page.locator("#die").evaluate("e=>e.style.transform")
+    page.click("#separate")
+    page.locator("#camera").press("ArrowRight")
+    page.click("#plus")
+    assert page.locator("#die").evaluate("e=>e.style.transform") != start
+    page.click("#reset")
+    assert page.locator("#die").evaluate("e=>e.style.transform") == start
+    for p, skew, expected in [(40,20,"Accepted"),(40,21,"Rejected"),(38,0,"Rejected"),(39,0,"Accepted")]:
+        page.fill("#period",str(p))
+        page.fill("#skew",str(skew))
+        assert page.locator("#result").inner_text() == expected
+    examples = []
+    for name, run in json.loads(Path("evidence/trial.json").read_text()).items():
+        page.select_option("#protocol", name)
+        assert run["fields"][0].strip() in page.inner_text("#decode")
+        page.fill("#zoom","2")
+        page.fill("#position","620")
+        url = page.locator("#rerun").get_attribute("href")
+        for control in ["spi", "trace", "project"]:
+            assert (root/page.locator("#"+control).get_attribute("href")).is_file()
+        examples.append((url,run))
+    # Navigate from the project page each time to test hash handling on load.
+    for link, run in examples:
+        page.goto(base)
+        page.goto(base+link)
+        page.wait_for_function("n=>document.querySelector('#status').innerText==='Clock '+n",
+                               arg=run["samples"]-1)
+        assert page.evaluate("trace.length") == run["samples"]
+    page.goto(base+"layout.html")
+    page.wait_for_function("document.getElementById('total').innerText.includes('rectangles')",timeout=60000)
+    page.click("#plan")
+    page.goto(base+"artwork.html")
+    assert "1837" in page.inner_text("#layers")
+    page.click("#plan")
+    page.goto(base+"map.html")
+    assert page.locator("svg").count() > 0
+    assert not errors, errors
+    browser.close()
+    server.shutdown()
+    print("Site navigation, chip controls, margins, ten captures, simulator links, layout and map passed.")

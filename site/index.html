@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivet Weave 2 | Programmable protocol emulator</title>
+<meta name="description" content="Explore the architecture, live programs, routed layout and verification results for a four-station Tiny Tapeout ASIC.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="screen.css">
+<script defer src="data.js"></script>
+<script defer src="explore.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#overview">Skip to project</a>
+<header>
+  <div class="wrap bar">
+    <a href="#top" class="brand"><img width="45" height="45" src="logo.svg" alt="">Rivet</a>
+    <span class="subtitle">Protocol Emulator ASIC Competition</span>
+    <a class="external" href="https://github.com/Unlighter/ASIC-">GitHub <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
+    <a class="external release" href="https://github.com/Unlighter/ASIC-/releases/tag/v2.0.0">Release v2.0.0 <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
+  </div>
+</header>
+<nav aria-label="Project navigation">
+  <div class="wrap">
+    <button id="menu" aria-expanded="false" aria-controls="sections">☰ &nbsp; Sections</button>
+    <div id="sections">
+      <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#workshop">Programming</a>
+      <a href="#waveforms">Waveforms</a><a href="#layout">Layout</a><a href="#testing">Verification</a>
+      <a href="#resources">Resources</a>
+    </div>
+    <a class="studio" href="studio.html">Open studio <span aria-hidden="true">→</span></a>
+  </div>
+</nav>
+<main>
+  <div class="hero">
+    <div class="wrap stage">
+      <div class="intro">
+        <div class="kicker">Tiny Tapeout &nbsp; / &nbsp; IHP SG13CMOS5L</div>
+        <h1>Rivet Weave 2</h1>
+        <p>Four processors on one chip. Program the timing, exchange bytes and recover from a broken transaction while the other stations keep running.</p>
+        <div class="actions">
+          <a class="btn fill" href="map.html">Explore the chip <span aria-hidden="true">→</span></a>
+          <a class="btn outline" href="#waveforms">View pin traces</a>
+        </div>
+      </div>
+      <div class="exhibit" id="model">
+        <div id="camera" tabindex="0" role="group" aria-label="Routed die overview. Drag to rotate or use the arrow keys. Use plus and minus to zoom.">
+          <div id="die">
+            <div class="base"></div>
+            <img src="level0.png" alt="Metal 1" draggable="false" style="--i:0">
+            <img src="level1.png" alt="Via 1" draggable="false" style="--i:1">
+            <img src="level2.png" alt="Metal 2" draggable="false" style="--i:2">
+            <img src="level3.png" alt="Via 2" draggable="false" style="--i:3">
+            <img src="level4.png" alt="Metal 3" draggable="false" style="--i:4">
+            <img src="level5.png" alt="Via 3" draggable="false" style="--i:5">
+            <img src="level6.png" alt="Metal 4" draggable="false" style="--i:6">
+          </div>
+        </div>
+        <div class="controls">
+          <span class="hint">Drag to rotate</span>
+          <button id="separate" aria-pressed="false">Separate layers</button>
+          <button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+          <button id="reset" aria-label="Reset camera">↺</button>
+          <a href="layout.html">Full 3D <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="facts"><dl class="wrap">
+    <div><dt>Process</dt><dd>IHP 130 nm</dd></div>
+    <div><dt>Tile allocation</dt><dd>8 × 4</dd></div>
+    <div><dt>Release clock</dt><dd>50 MHz</dd></div>
+    <div><dt>Instruction SRAM</dt><dd>4 KiB</dd></div>
+    <div><dt>Programmable I/O</dt><dd>8 pads</dd></div>
+  </dl></div>
+  <div class="wrap body">
+    <div class="reading">
+      <section id="overview">
+        <h2>Project overview</h2>
+        <p class="lead">What does it take to add a protocol after a chip has been laid out?</p>
+        <p>Rivet is a programmable digital interface for <a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">Jane Street’s ASIC design competition</a>. A host loads short programs into four stations. One can listen for a UART byte while a second decides whether to forward it. Two more can talk to different peripherals, each on its own schedule.</p>
+        <p>To test that idea, we froze the hardware, published a selection rule and used a public random draw to pick four new transactions. The resulting programs sent stereo audio, LED data, a wireless charging message and keyboard frames. All four worked on the released gate netlist. Six more transmitters and a real Modbus client followed.</p>
+        <a class="more" href="#trial">Read the experiment →</a>
+      </section>
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <p>A station contains eight byte registers, a shift register, a programmable CRC unit, a timeout counter and its own 256 × 32-bit SRAM. An instruction can sample a pin, branch on its value and change the output pattern. The four stations run independently once launched.</p>
+        <figure class="ring">
+          <div class="strip">
+            <div><b>A</b>Receive<small>UIO 0–1</small></div><span>→</span>
+            <div><b>B</b>Filter<small>UIO 2–3</small></div><span>→</span>
+            <div><b>C</b>Exchange<small>UIO 4–5</small></div><span>→</span>
+            <div><b>D</b>Report<small>UIO 6–7</small></div>
+          </div>
+          <div class="return"><span>Return byte to A</span></div>
+          <figcaption>One example assignment. Each station has two fixed pads and a one-byte inbox. A full inbox blocks the sender.</figcaption>
+        </figure>
+        <h3>When a transaction stalls</h3>
+        <p>A wait can carry a deadline. On timeout the engine records a cause and program counter, then enters a handler or stops. A handler can release the bus and try again. A running station may even write a new program for its stopped neighbor when the host grants a bounded upload.</p>
+        <h3>Two bits per clock</h3>
+        <p>The optional receiver takes over D’s pins. At 50 MHz it sees 100 Mbit/s of aligned digital symbols. A field comparison, a lookup table and a frame check decide whether to notify the stations. Compare a <a href="studio.html#1">clean Ethernet frame</a> with <a href="studio.html#2">a one-bit error</a>. The clean input triggers 288 reply clocks. In the other run, the receiver reports an error and A stays silent.</p>
+        <p>Separate programs inspect a <a href="studio.html#3">12 Mbit/s USB token</a> at 48 MHz or a <a href="studio.html#4">1.5 Mbit/s token</a> at 24 MHz. These are digital transactions with aligned test inputs. USB and Ethernet require suitable external electrical interfaces.</p>
+        <a class="more" href="map.html">Trace a signal through the architecture map →</a>
+      </section>
+      <section id="workshop">
+        <h2>Program the chip</h2>
+        <ol class="steps">
+          <li><h3>Write a program</h3><p>Open the <a href="studio.html">studio</a> and select a station. The assembler translates each instruction into a 32-bit word. The example below holds UIO0 low for 40 clocks, drives it high for another 40 and repeats. UIO1 stays released.</p>
+<pre><code>again: drive z0
+       delay 39
+       drive z1
+       delay 38
+       jump again</code></pre>
+          </li>
+          <li><h3>Assign the wires</h3><p>Choose the station that owns the required pad pair. Set the output enables in the program. Release an open-drain line to send a high level and use a pull-up. Check the <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/info.md">reset and wiring guide</a> before connecting a host.</p></li>
+          <li><h3>Load over SPI</h3><p>Export a binary stream. Each 32-bit mode-0 frame carries an eight-bit command, 16 bits of data and CRC-8. Two frames write one word into a stopped station. Read the reply on the next frame. A bad length or checksum leaves the command unexecuted.</p></li>
+          <li><h3>Set the clock and start together</h3><p>Choose the clock for the intended bit rate. At 50 MHz, 40 clocks span 800 ns. Command <code>0x40</code> launches the selected ready stations together. Use the studio’s marker track and breakpoints to inspect the first missed deadline.</p></li>
+          <li><h3>Boot without a host</h3><p>Export two flash images. A hardware loader reads slot zero at reset and checks the commands, frame CRCs and final CRC-32 before launch. If the image fails, it clears the stations and tries the second slot at <code>0x8000</code>. Two failures return control to SPI.</p></li>
+        </ol>
+        <p><a class="more" href="https://github.com/Unlighter/ASIC-/blob/main/docs/weave.md#pins-and-instructions">Instruction set →</a> &nbsp; <a class="more" href="https://github.com/Unlighter/ASIC-/blob/main/docs/weave2.md#start-without-a-host">Flash image format →</a></p>
+      </section>
+      <section id="waveforms">
+        <h2>Pin waveforms</h2>
+        <p>Choose a recording. The plot shows resolved pad levels from RTL simulation, with pull-ups on released wires. Zoom into an edge, download the exact host stream or open the same source in the studio.</p>
+        <div class="scope">
+          <div class="scopebar"><label>Format <select id="protocol"></select></label><span id="rate"></span></div>
+          <canvas id="wave" aria-label="Recorded output levels by clock"></canvas>
+          <div class="scopebar">
+            <label>Zoom <input id="zoom" type="range" value="0" min="0" max="6" step="1"></label>
+            <label>Position <input id="position" type="range" value="0" min="0" max="1000"></label>
+          </div>
+        </div>
+        <p id="decode" aria-live="polite"></p>
+        <div class="downloads"><a id="rerun" class="more">Run in studio →</a><a id="spi" download>SPI binary</a><a id="trace" download>Raw trace</a><a id="project" download>Project JSON</a></div>
+        <h3 id="trial">The post-release draw</h3>
+        <p>The four selected formats came from <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/trial.md">rules committed before round 6,771,776</a>. The table also includes the six remaining formats. A separate parser checks timing and payload, while sigrok reads the resolved wires. The hashes include outputs, enables and markers across all 65,124 samples.</p>
+        <table><thead><tr><th>Transaction</th><th>Selection</th><th>Samples</th><th>Clock</th></tr></thead><tbody id="runs"></tbody></table>
+        <p class="note">These transmit tests cover specific transactions. For PS/2, sigrok decodes the first byte and the independent parser checks both frames. A successful Qi packet says nothing about analog power transfer.</p>
+        <h3>A live client over a virtual serial port</h3>
+        <p>In a separate test the standard Linux libmodbus client requests a register. One deliberately corrupted request gets no answer. A good request at address <code>0x1234</code> returns <code>0xb76e</code>. A second read at <code>0xa55a</code> returns zero. The device computes the address XOR <code>0xa55a</code> on station C.</p>
+        <a class="more" href="studio.html#18">Replay the first Modbus exchange →</a>
+      </section>
+      <section id="layout">
+        <h2>Physical layout</h2>
+        <p>Four SRAM blocks sit in two pairs near the long edges of a 1,724.16 × 710.64 µm tile. Supply stripes follow the memory pin locations. A geometry check compares the final GDS against all 416 SRAM power pins and the 36 full-height supply trunks.</p>
+        <figure>
+          <a href="layout.html"><img class="wide" loading="lazy" src="weave2-sram.jpg" alt="Gold Metal4 supply trunks passing above the lower signal layers at an SRAM edge" width="1280" height="720"></a>
+          <figcaption>Array power near the upper SRAM. The preview at the top of this page shows layer density. The full inspector reconstructs 4,440,009 rectangles from seven drawing layers. Vertical spacing is illustrative.</figcaption>
+        </figure>
+        <div class="downloads"><a class="more" href="layout.html">Inspect the routed die →</a><a href="https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&amp;pdk=ihp-sg13cmos5l">Tiny Tapeout viewer <i class="out" aria-hidden="true"></i></a>
+        <a href="Weave2.oas" download>OASIS</a><a href="https://github.com/Unlighter/ASIC-/releases/download/v2.0.0/Weave2.glb">GLB (102 MiB)</a></div>
+        <h3 id="portrait">Die artwork experiment</h3>
+        <div class="illustration">
+          <div class="etching"><img src="portrait.svg" width="160" height="240" loading="lazy" alt="Black-and-white portrait traced from the rectangles in the experimental Metal2 block"></div>
+          <div>
+            <p>A separate floorplan reserves a 177.60 × 264.60 µm rectangle in the middle of the chip. The monochrome adaptation uses 1,837 Metal2 rectangles. It has no electrical ports. Metal3 and Metal4 can cross above it.</p>
+            <p>This drawing comes from the standalone macro. The v2.0.0 release has no artwork. Reserving space moves logic and can change timing.</p>
+            <a href="artwork.html" class="more">Rotate the artwork in 3D →</a><br><a href="portrait.gds" download>Download the macro</a> · <a href="https://github.com/Unlighter/ASIC-/actions/runs/52691577859">Track the physical build <i class="out" aria-hidden="true"></i></a>
+          </div>
+        </div>
+      </section>
+      <section id="testing">
+        <h2>Verification</h2>
+        <p>The official <a href="https://github.com/Unlighter/ASIC-/actions/runs/52585947932">Tiny Tapeout ttihp27a run</a> passed 10 prechecks and 13 functional gate tests. Routing, KLayout design rules, layout versus schematic and antenna checks reported zero final errors.</p>
+        <h3>How much timing margin remains?</h3>
+        <table><thead><tr><th>Corner</th><th>Setup slack</th><th>Hold slack</th></tr></thead>
+          <tbody><tr><td>Fast · 1.32 V · −40 °C</td><td>+10.566 ns</td><td>+0.226 ns</td></tr>
+          <tr><td>Typical · 1.20 V · 25 °C</td><td>+9.194 ns</td><td>+0.467 ns</td></tr>
+          <tr><td>Slow · 1.08 V · 125 °C</td><td>+2.941 ns</td><td>+0.865 ns</td></tr></tbody>
+        </table>
+        <p class="note">Static analysis at a 20 ns period with nominal interconnect. The fast SRAM library uses −55 °C. Functional replay does not inject propagation delays.</p>
+        <p id="faster">A 60 MHz clock shortens the period by about 3.33 ns. That exceeds the released design’s slow-corner setup margin. The <a href="https://github.com/Unlighter/ASIC-/actions/runs/52690736257">60 MHz experiment</a> reruns placement, routing and timing at 16.666 ns.</p>
+        <h3 id="margin">UART margin sweep</h3>
+        <p>A receiver expects a start bit, eight alternating data bits and a stop bit. What happens if the first transition comes late, or the sender runs slightly fast? Explore 405 simulated combinations. Both RTL and gates accepted 188 and rejected 217, agreeing with the predictions at every point.</p>
+        <div class="margin">
+          <img src="uart-margin.svg" class="wide" loading="lazy" alt="405 UART timing cases showing a diagonal acceptance window">
+          <div class="selectors">
+            <label>Bit period <input type="range" min="36" max="44" value="40" id="period"><output for="period" id="ticks">40</output></label>
+            <label>First-bit skew <input type="range" min="-22" max="22" value="0" id="skew"><output for="skew" id="offset">0</output></label>
+            <output id="result" aria-live="polite"></output>
+          </div>
+        </div>
+        <p>At 40 clocks per bit, the first-bit window spans −19 to +20 clocks. Without initial skew, periods of 39 through 42 clocks pass. <a href="https://github.com/Unlighter/ASIC-/blob/main/formal/Aperture.lean">The Lean proof</a> establishes the bounds for the assumed sample schedule. Analog noise and board timing remain unmeasured.</p>
+        <h3>Power estimates</h3>
+        <p>The original post-route OpenSTA reports estimate core power at 50 MHz using assumed switching activity. These figures exclude the external hardware.</p>
+        <figure class="bars">
+          <div><span>Fast</span><i style="width:99.46%"></i><b>15.913 mW</b></div>
+          <div><span>Typical</span><i style="width:78.46%"></i><b>12.554 mW</b></div>
+          <div><span>Slow</span><i style="width:63.11%"></i><b>10.098 mW</b></div>
+          <figcaption>OpenSTA core estimates by process, voltage and temperature corner. <a href="https://github.com/Unlighter/ASIC-/tree/main/evidence/power">Inspect original reports</a></figcaption>
+        </figure>
+        <p>A second test measures a smaller quantity. Over 800 clocks it counts rising transitions on 25,108 routed nets and multiplies by grounded wire capacitance and voltage squared. Zero, one and four UART senders give 8.3569, 8.3992 and 8.5416 pJ per clock respectively. This excludes cell energy, coupling and delay-dependent glitches.</p>
+        <h3>What the checks establish</h3>
+        <details open><summary>Processor behavior and fault recovery</summary><p>A software interpreter and the RTL agree for 66,057 processor steps, including every opcode encoding and all 16 ALU functions. The test includes 4,456 stalls and 757 timeouts. Icarus and Verilator both run this comparison.</p></details>
+        <details><summary>Formal verification and negative controls</summary><p>Lean compares a reference step with Yosys-extracted functions for 199 state bits and 139 output bits. Other proofs cover launch conditions, CRC folding and an assembled I²C program. SAT checks the station, ring, engine and receiver. It must detect 32 targeted errors. Memory reads remain unconstrained. The scope excludes analog behavior and a complete system proof.</p></details>
+        <details><summary>Mutation testing and independent decoding</summary><p>The peripheral campaign records the first differing observation for 40 edits to flash logic and 70 to the receiver. On the protocol side, sigrok checks raw wire traffic independently of the assembler. A second observer must reject a deliberately incorrect payload in each of the ten transmitter experiments.</p></details>
+        <details><summary>Browser and FPGA checks</summary><p>For the serial bridge, all four SPI modes match the RTL over 170,040 samples in the browser. Mode 2 also matches the released netlist over 27,040 samples. An ECP5 place-and-route run exercises an FPGA implementation with inferred memory. Physical board tests and silicon measurements remain open.</p></details>
+        <a class="more" href="https://github.com/Unlighter/ASIC-/blob/main/docs/verification.md">Reproduce the checks →</a>
+      </section>
+      <section id="resources">
+        <h2>Tools and resources</h2>
+        <dl class="tools">
+          <dt>Design</dt><dd>Verilog defines the stations and peripherals. Python assembles programs, compiles filters and constructs boot images.</dd>
+          <dt>Simulation</dt><dd>cocotb drives pin tests. Icarus runs RTL and functional gates. Verilator collects processor coverage. Yosys supplies the logic for the browser simulator.</dd>
+          <dt>Verification</dt><dd>Lean and SAT check selected digital properties. Sigrok decodes pin captures and libmodbus exercises a client transaction.</dd>
+          <dt>Implementation</dt><dd>Tiny Tapeout’s ttihp27a flow uses LibreLane, Yosys, OpenROAD, OpenSTA, Magic and KLayout. gdstk reads the final geometry for inspection.</dd>
+        </dl>
+        <h3>Reproduce the experiments</h3>
+        <p>Install the tools in the <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/experiments.md#reproduce">experiment guide</a>, then run these commands from the repository root.</p>
+<pre><code>make archive
+make bench
+make bench-gates
+make coverage</code></pre>
+        <h3>Next steps</h3>
+        <p>Verify the faster floorplan against the same physical and functional checks. Then test a board with real peers, vary clock mismatch and compare measured margins with the simulator. Fabrication and silicon bring-up remain unconfirmed.</p>
+      </section>
+    </div>
+    <aside>
+      <div class="quick">
+        <h2>Quick links</h2>
+        <a href="studio.html">Programming studio <span>→</span></a>
+        <a href="map.html">Architecture map <span>→</span></a>
+        <a href="layout.html">3D layout inspector <span>→</span></a>
+        <a href="#portrait">Die artwork <span>→</span></a>
+        <a href="#margin">UART margin sweep <span>→</span></a>
+        <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/experiments.md">Experiment guide <span><i class="out" aria-hidden="true"></i></span></a>
+        <h3>Release files</h3>
+        <a href="https://github.com/Unlighter/ASIC-/releases/download/v2.0.0/Weave2-CMOS5L.zip">GDS and reports <span>↓</span></a>
+        <a href="Rivet-Map.zip" download>Offline map and studio <span>↓</span></a>
+        <a href="receipt.json" download>SHA-256 receipt <span>↓</span></a>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer><div class="wrap">
+  <div><strong>Rivet Weave 2</strong><br><a href="https://github.com/Unlighter">Unlighter</a> · <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/verification.md#development-and-attribution">Development and AI use</a></div>
+  <a href="#top">Back to top ↑</a>
+</div></footer>
+</body>
+</html>
