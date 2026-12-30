@@ -59,6 +59,8 @@ jobs:
         include:
           - suite: portable
             run: python3 bench/trial.py && python3 bench/waveforms.py && python3 bench/margin.py
+          - suite: slow-corner
+            run: python3 bench/timing.py
           - suite: routing-power
             run: python3 bench/power.py
           - suite: modbus
@@ -95,3 +97,4 @@ jobs:
             build/bench/replay-*/*.json
             build/bench/replay-*/*.txt
             build/bench/replay-*/*.raw
+            build/bench/slow/edges.txt

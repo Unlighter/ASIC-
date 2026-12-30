@@ -36,3 +36,7 @@ site:
 	python3 test/layout_check.py
 	python3 site/build.py
 	python3 site/check.py
+
+.PHONY: delay
+delay:
+	python3 bench/timing.py

@@ -170,6 +170,8 @@
         </table>
         <p class="note">Static analysis at a 20 ns period with nominal interconnect. The fast SRAM library uses −55 °C. Functional replay does not inject propagation delays.</p>
         <p id="faster">A 60 MHz clock shortens the period by about 3.33 ns. That exceeds the released design’s slow-corner setup margin. The <a href="https://github.com/Unlighter/ASIC-/actions/runs/52690736257">60 MHz experiment</a> reruns placement, routing and timing at 16.666 ns.</p>
+        <h3>Delayed replay at the slow corner</h3>
+        <p>A separate <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/experiments.md#delayed-gate-replay">propagation experiment</a> models 50,120 wire delays and uses the largest rise and fall delay for each cell output. All four stations send two UART characters. All 802 samples match. The 19 transitions on UIO0 arrive 3.999 to 4.061 ns after their clock edges. This simplified model omits conditional timing checks and analog effects.</p>
         <h3 id="margin">UART margin sweep</h3>
         <p>A receiver expects a start bit, eight alternating data bits and a stop bit. What happens if the first transition comes late, or the sender runs slightly fast? Explore 405 simulated combinations. Both RTL and gates accepted 188 and rejected 217, agreeing with the predictions at every point.</p>
         <div class="margin">

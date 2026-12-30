@@ -43,6 +43,14 @@ An [independent interpreter](../bench/lockstep.py) drives [one RTL engine](../be
 
 A separate [experiment](../bench/power.py) replays two UART characters per active transmitter and counts rises on known functional-gate nets over 800 clocks. It joins 25,108 of 27,599 SPEF nets to the trace and sums grounded wire capacitance times 1.2 V squared per rise. The [energy per clock](../evidence/power/activity.json) is 8.3569 pJ with zero transmitters, 8.3992 pJ with one and 8.5416 pJ with four. It excludes unobserved nets, coupling, internal cell energy, leakage, pad loads and delay-dependent glitches. Do not add this partial estimate to the OpenSTA totals.
 
+## Delayed gate replay
+
+At the slow corner, can all four stations still drive two characters at the expected instants? The [replay](../bench/timing.py) serially uploads a short loop with the SPI interface. It measures two 0x55 characters per transmitter at 40 clocks per bit. At 50 MHz this is 1.25 Mbaud. All 802 observations match the expected data, direction and status. The 19 rising and falling transitions on UIO0 occur **3.999 to 4.061 ns** after their respective clock edges in this model.
+
+The source is the final nominal-interconnect slow SDF (1.08 V, 125 °C) from [run 52585947932](https://github.com/Unlighter/ASIC-/actions/runs/52585947932). The importer reads 68,553 IOPATH entries across 25,039 instances, including the SRAMs. It takes the largest rising and falling delays for each output separately and checks the driver and net names of 50,120 interconnect sinks. It ignores the open outputs on 60 dummy clock loads. The resulting 75,223 delays use picosecond resolution and Verilog inertial semantics.
+
+This reduction loses the individual input and condition dependence of cell paths. Timing checks, metastability and analog effects are outside the model. The official multi-corner static timing checks determine the clock claim. To regenerate the [compressed table](../evidence/slow.json.gz), extract the slow SDF under `runs/wokwi/final/sdf` from the GDS_logs artifact and run `python3 bench/timing.py --sdf PATH`. The program verifies the hashes of the original SDF and the reduced data.
+
 ## Reproduce
 
 Install the [simulation dependencies](verification.md), Linux libmodbus5, sigrok-cli and a Chromium executable on PATH. Run from the repository root.
@@ -51,6 +59,7 @@ Install the [simulation dependencies](verification.md), Linux libmodbus5, sigrok
 make bench
 make bench-gates
 make coverage
+make delay
 ```
 
 The first command includes the browser comparison. Gate replay fetches checksum-pinned IHP cell models. The coverage files are under `build/bench/lockstep/`. To re-extract the three original reports, download the GDS_logs artifact from the linked flow and run `python3 bench/power.py --logs GDS_logs.zip`. The importer verifies the artifact digest and release metrics before writing.
