@@ -188,7 +188,50 @@
     "flow": "Classic",
     "version": 1,
     "substituting_steps": {
-      "+OpenROAD.ResizerTimingPostGRT": "OpenROAD.RepairDesignPostGRT"
+      "+OpenROAD.ResizerTimingPostGRT": "OpenROAD.RepairDesignPostGRT",
+      "-OpenROAD.DetailedRouting": "Odb.InsertECOBuffers"
     }
-  }
+  },
+  "INSERT_ECO_BUFFERS": [
+    {
+      "target": "_17297_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        1214.4,
+        491.4
+      ]
+    },
+    {
+      "target": "_25906_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        767.04,
+        506.52
+      ]
+    },
+    {
+      "target": "_22212_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        1435.68,
+        461.16
+      ]
+    },
+    {
+      "target": "_22135_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        1404.96,
+        468.72
+      ]
+    },
+    {
+      "target": "_22634_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        1409.76,
+        309.96
+      ]
+    }
+  ]
 }
