@@ -78,7 +78,11 @@ def portrait():
                             "Standalone experimental macro, with local coordinates.")
     viewer = viewer.replace("Projected metal layers from the routed Rivet layout",
                             "Metal2 artwork geometry in the pinless block")
-    viewer = viewer.replace('"4ad2bd"', '"ffce77"').replace('value=29;', 'value=62;')
+    viewer = viewer.replace("8 × 4 &nbsp; / &nbsp; ROUTED GEOMETRY", "STANDALONE MACRO")
+    viewer = viewer.replace("lower left of the die", "lower left of the block")
+    viewer = viewer.replace("for(let i=6;i>=0;i--){", "for(let i=2;i>=2;i--){")
+    viewer = viewer.replace('<label>Layer spacing', '<label style="display:none">Layer spacing')
+    viewer = viewer.replace("value=29;", "value=62;")
     viewer = viewer.replace('value=-24;', 'value=-10;')
     (ROOT/"artwork.html").write_text(viewer)
 
