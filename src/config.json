@@ -6,7 +6,7 @@
   "PL_RESIZER_SETUP_SLACK_MARGIN": 4.5,
   "GRT_RESIZER_SETUP_SLACK_MARGIN": 4.5,
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.26,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.30,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.3,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
   "CLOCK_PORT": "clk",
@@ -182,5 +182,123 @@
   "CTS_OBSTRUCTION_AWARE": true,
   "EXTRA_EXCLUDED_CELLS": [
     "sg13cmos5l_buf_1"
+  ],
+  "meta": {
+    "flow": "Classic",
+    "version": 1,
+    "substituting_steps": {
+      "+OpenROAD.ResizerTimingPostGRT": "Odb.ECOCellReplacement",
+      "+Odb.ECOCellReplacement": "Odb.InsertECOBuffers"
+    }
+  },
+  "ECO_CELL_REPLACEMENTS": [
+    {
+      "target_instance_rx": "^wire(3720|12498)$",
+      "target_type": "sg13cmos5l_buf_2",
+      "replacement_type": "sg13cmos5l_buf_16",
+      "strict": true
+    },
+    {
+      "target_instance_rx": "^wire(12863|14493)$",
+      "target_type": "sg13cmos5l_buf_2",
+      "replacement_type": "sg13cmos5l_buf_8",
+      "strict": true
+    },
+    {
+      "target_instance_rx": "^_(24932|16570|25485)_$",
+      "target_type": "sg13cmos5l_nor3_1",
+      "replacement_type": "sg13cmos5l_nor3_2",
+      "strict": true
+    }
+  ],
+  "INSERT_ECO_BUFFERS": [
+    {
+      "target": "hold11801/X",
+      "buffer": "sg13cmos5l_buf_8",
+      "placement": [
+        1159.68,
+        517.86
+      ]
+    },
+    {
+      "target": "_18565_/Y",
+      "buffer": "sg13cmos5l_buf_8",
+      "placement": [
+        1163.52,
+        430.92
+      ]
+    },
+    {
+      "target": "_22183_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        1044,
+        257.04
+      ]
+    },
+    {
+      "target": "_25037_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        796.8,
+        207.9
+      ]
+    },
+    {
+      "target": "_21895_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        1183.68,
+        442.26
+      ]
+    },
+    {
+      "target": "_19632_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        466.56,
+        532.98
+      ]
+    },
+    {
+      "target": "_24477_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        538.56,
+        495.18
+      ]
+    },
+    {
+      "target": "_20463_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        634.56,
+        370.44
+      ]
+    },
+    {
+      "target": "_17329_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        377.76,
+        309.96
+      ]
+    },
+    {
+      "target": "_16576_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        705.6,
+        517.86
+      ]
+    },
+    {
+      "target": "_23659_/Y",
+      "buffer": "sg13cmos5l_buf_4",
+      "placement": [
+        1078.56,
+        495.18
+      ]
+    }
   ]
 }
