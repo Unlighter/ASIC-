@@ -66,6 +66,8 @@ def models_for(path, work):
             model.write_text(re.sub(r"wire delayed_[^;]+;", "", cells).replace("delayed_", ""))
         models.append(model)
     models.extend(sorted(Path("test").resolve().glob("RM_*.v")))
+    if "rivet_portrait" in (work/"chip.v").read_text():
+        models.append(Path("test/tb.v").resolve())
     models.append(work/"chip.v")
     return models
 

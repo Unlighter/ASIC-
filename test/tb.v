@@ -35,3 +35,9 @@ module tb ();
   );
 
 endmodule
+
+`ifdef GL_TEST
+// The netlist preserves the pinless block but excludes its RTL definition.
+module rivet_portrait ();
+endmodule
+`endif
