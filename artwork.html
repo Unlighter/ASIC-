@@ -22,14 +22,14 @@ hr{border:none;border-top:1px solid #29444b;margin:15px 0}footer{margin:10px 0 3
 @media(max-width:890px){main{grid-template-columns:1fr}canvas{height:58vh;min-height:360px}#how{font-size:11px}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}hr{display:none}}
 @media(max-width:450px){aside{display:block}hr{display:block}small{font-size:12px}button{padding:7px 9px}}
 </style>
-<header><strong>Rivet</strong><small>CMOS5L &nbsp; / &nbsp; 8 × 4 &nbsp; / &nbsp; ROUTED GEOMETRY</small></header>
+<header><strong>Rivet</strong><small>CMOS5L &nbsp; / &nbsp; STANDALONE MACRO</small></header>
 <h1>Portrait · Metal2 macro</h1>
 <nav id="sites" aria-label="Layout samples"></nav>
 <main>
 <article><canvas id="die" aria-label="Metal2 artwork geometry in the pinless block"></canvas>
 <small id="origin"></small><small id="how">Drag to rotate · Scroll to zoom · Shift + drag to pan</small></article>
 <aside><div><h2>Projection</h2>
-<label>Layer spacing<input type="range" id="gap" min="2" max="60" value="19"></label>
+<label style="display:none">Layer spacing<input type="range" id="gap" min="2" max="60" value="19"></label>
 <label>Elevation<input type="range" id="elev" min="8" max="90" value="29"></label>
 <label>Rotation<input type="range" id="rot" min="-180" max="180" value="-24"></label>
 <div class="row"><button id="plan">Top view</button><button id="reset">Reset</button></div></div>
@@ -38,7 +38,7 @@ hr{border:none;border-top:1px solid #29444b;margin:15px 0}footer{margin:10px 0 3
 </aside>
 </main>
 <footer>
-<p>Standalone experimental macro, with local coordinates. Horizontal coordinates use micrometres from the lower left of the die. Vertical spacing and thickness are illustrative. Only metal and via drawing shapes are shown. A geometric overlap does not establish electrical connectivity.</p>
+<p>Standalone experimental macro, with local coordinates. Horizontal coordinates use micrometres from the lower left of the block. Vertical spacing and thickness are illustrative. Only metal and via drawing shapes are shown. A geometric overlap does not establish electrical connectivity.</p>
 GDS SHA-256 &nbsp;<code id="digest"></code>
 </footer>
 <script>
@@ -96,7 +96,7 @@ function select(r){
   $("origin").textContent=r.w+" × "+r.h+" µm  ·  ("+r.x+", "+r.y+")";
   [...$("sites").children].forEach((b,i)=>b.setAttribute("aria-pressed",r===data.regions[i]));
   $("layers").replaceChildren();
-  for(let i=6;i>=0;i--){
+  for(let i=2;i>=2;i--){
     const l=document.createElement("label"),box=document.createElement("input");
     box.type="checkbox";box.checked=shown[i];
     box.onchange=()=>{shown[i]=box.checked;draw()};
