@@ -12,6 +12,8 @@ on:
       - 'test/bank.v'
       - 'test/qualification.py'
       - 'tools/portrait.py'
+      - 'tools/layout.py'
+      - 'test/layout_check.py'
       - 'site/geometry/**'
       - 'lab/**'
       - '.github/workflows/bench.yml'
@@ -66,6 +68,15 @@ jobs:
             run: python3 bench/timing.py
           - suite: portrait-60mhz
             run: make portrait && python3 bench/qualify.py --reports
+          - suite: portrait-65mhz
+            run: |
+              python3 bench/clock65.py
+              python3 bench/slew.py
+              cmp build/bench/slew.csv evidence/65mhz/slew.csv
+              python3 bench/timing.py --65mhz
+              cmp build/bench/65mhz-slow/edges.txt evidence/65mhz/edges.txt
+              python3 tools/layout.py --65mhz
+              python3 test/layout_check.py --65mhz
           - suite: routing-power
             run: python3 bench/power.py
           - suite: modbus
@@ -104,3 +115,5 @@ jobs:
             build/bench/replay-*/*.raw
             build/bench/slow/edges.txt
             build/bench/portrait-slow/edges.txt
+            build/bench/65mhz-slow/edges.txt
+            build/bench/slew.csv

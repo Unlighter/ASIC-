@@ -1,4 +1,5 @@
-"""Change only the transition constraint on the archived 60 MHz portrait netlist."""
+"""Compare both routed portraits with the same OpenSTA version and 750 ps constraint."""
+import argparse
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -35,7 +36,7 @@ def library(revision, model):
     return dst.name
 
 
-def analyze(corner, revision):
+def analyze(corner, revision, already_strict):
     std = library(revision, STD+corner)
     ram = library(revision, RAM+corner.replace("m40C", "m55C"))
     script = WORK / (corner+".tcl")
@@ -60,15 +61,29 @@ exit
     for warning in re.findall(r"^Warning:.*", run.stdout, re.M):
         check("rivet_portrait not found" in warning, warning)
     original, strict = run.stdout.split("-- transition 750 ps --")
-    check("-- as supplied --" in original and "(VIOLATED)" not in original, corner)
+    check("-- as supplied --" in original, corner)
+    before = [s.split() for s in original.splitlines() if s.endswith("(VIOLATED)")]
     violations = [s.split() for s in strict.splitlines() if s.endswith("(VIOLATED)")]
     check(violations and all(row[-4] == "0.75000" for row in violations), corner)
+    check(before == (violations if already_strict else []), corner+" starting constraint")
     worst = max(violations, key=lambda row: float(row[-3]))
-    print(corner, "library defaults 0, 750 ps", len(violations), "worst", worst[0], worst[-3], "ns")
+    print(corner, "as supplied", len(before), "750 ps", len(violations), "worst", worst[0], worst[-3], "ns")
     return len(violations)
 
 
 if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--65mhz", dest="faster", action="store_true", help="use the 65 MHz layout")
+    args = cli.parse_args()
+    if args.faster:
+        from clock65 import ARCHIVE, SUBMISSION
+        WORK = Path("build/transition65")
+        SDC = ARCHIVE.with_name("resolved.sdc")
+        digest = "3c3363751c071b03b5e384a6fdb9b505ab6c38655de26eab3ac17c969dd82621"
+        expected = {"fast": 1, "typ": 10, "slow": 55}
+    else:
+        digest = "f1f99d4251d91594ff1567ea4e9eea7b896fcc6ae583bddb663c13d8a86d38b8"
+        expected = {"fast": 3, "typ": 19, "slow": 433}
     check(subprocess.check_output(["sta", "-version"], text=True).strip() == "2.0.17",
           "This comparative experiment uses OpenSTA 2.0.17")
     WORK.mkdir(exist_ok=True, parents=True)
@@ -77,9 +92,8 @@ if __name__ == "__main__":
         rev = json.loads(z.read("tt_submission/pdk.json"))["PDK_VERSION"]
         for ext in (".v", ".nom.spef"):
             (WORK/("chip"+ext)).write_bytes(z.read("tt_submission/"+project+ext))
-    check(sha256(SDC.read_bytes()).hexdigest() ==
-          "f1f99d4251d91594ff1567ea4e9eea7b896fcc6ae583bddb663c13d8a86d38b8", "changed SDC")
+    check(sha256(SDC.read_bytes()).hexdigest() == digest, "changed SDC")
     (WORK/"portrait.sdc").write_bytes(SDC.read_bytes())
     for c in corners:
-        count = analyze(c, rev)
-        check(count == {"fast": 3, "typ": 19, "slow": 433}[c.split("_")[0]], c)
+        count = analyze(c, rev, args.faster)
+        check(count == expected[c.split("_")[0]], c)

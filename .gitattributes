@@ -6,3 +6,7 @@ site/geometry/*.gds binary
 evidence/60mhz/*.rpt -text -whitespace
 evidence/60mhz/*.oas binary
 evidence/60mhz/*.xml -text -whitespace
+evidence/65mhz/*.rpt -text -whitespace
+evidence/65mhz/*.oas binary
+evidence/65mhz/*.xml -text -whitespace
+evidence/65mhz/*.sdc -text -whitespace

@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from hashlib import sha256
 from pathlib import Path
 import struct
+import sys
 import zlib
 import json
 from zipfile import ZipFile
@@ -17,10 +18,14 @@ names = ["Metal1","Via1","Metal2","Via2","Metal3","Via3","Metal4"]
 colors = ["34618b","8bbde3","1cb29b","97ecdd","d7723f","ffd29e","edb642"]
 
 
-def extract(artwork=False):
+def extract(artwork=False, faster=False):
     filename = "evidence/Weave2-CMOS5L.zip"
     member = "tt_submission/tt_um_unlighter_weave2.gds"
-    if artwork:
+    if faster:
+        sys.path.insert(0, "bench")
+        from clock65 import ARCHIVE, GDS
+        filename, expected = ARCHIVE, GDS
+    elif artwork:
         from portrait import ARCHIVE, GDS
         filename, expected = ARCHIVE, GDS
     else:
@@ -86,8 +91,9 @@ def archive(digest,arrays,name="Weave2"):
     viewer = viewer.replace('windowAt("Signal paths",540,426)', 'windowAt("Array power",392,673)')
     viewer = viewer.replace('windowAt("Corner",1640,630)', 'windowAt("SRAM edge",1190,153)')
     viewer = viewer.replace('link.download="rivet-', 'link.download="weave2-')
-    if name == "Portrait":
-        page = page.replace("Explore the SRAM tile", "60 MHz · Center artwork")
+    if name in ("Portrait", "Portrait65"):
+        mhz = 65 if name == "Portrait65" else 60
+        page = page.replace("Explore the SRAM tile", f"{mhz} MHz · Center artwork")
         page = page.replace("This movable window", "The Portrait view isolates Metal2. This movable window")
         viewer = viewer.replace('windowAt("Supply trunks",866,351)',
                                 'windowAt("Portrait",862.08,355.32,198,285),windowAt("Supply trunks",866,351)')
@@ -161,13 +167,17 @@ def glb(digest,arrays,name="Weave2"):
 
 if __name__=="__main__":
     cli = ArgumentParser(description=__doc__)
-    cli.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
-    cli.add_argument("--portrait", action="store_true", help="extract the 60 MHz artwork build")
+    build = cli.add_mutually_exclusive_group()
+    build.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
+    build.add_argument("--portrait", action="store_true", help="extract the 60 MHz artwork build")
+    build.add_argument("--65mhz", dest="faster", action="store_true", help="extract 65 MHz layout A")
     args = cli.parse_args()
-    if args.portrait:
-        out = Path("build/layout/portrait")
+    if args.portrait or args.faster:
+        out = Path("build/layout/portrait65" if args.faster else "build/layout/portrait")
         out.mkdir(parents=True, exist_ok=True)
     variant = "Portrait" if args.portrait else "Weave2"
-    digest,arrays = extract(args.portrait)
+    if args.faster:
+        variant = "Portrait65"
+    digest,arrays = extract(args.portrait, args.faster)
     glb(digest,arrays,variant)
     archive(digest,arrays,variant)

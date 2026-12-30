@@ -4,9 +4,11 @@ A reprogrammable protocol emulator for [Jane Street’s ASIC competition](https:
 
 **[Project site](https://unlighter.github.io/ASIC-/)** · [Run the demo](#run-the-bridge) · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [50 MHz release in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
 
-**The [60 MHz portrait build](docs/60mhz.md) passed 10/10 Tiny Tapeout prechecks and 13/13 gate tests.** [Open the centered Metal2 drawing](https://unlighter.github.io/ASIC-/portrait.html), [run four UART transmitters at 1.5 Mbaud](https://unlighter.github.io/ASIC-/studio.html#20) or [inspect the exact build source](https://github.com/Unlighter/ASIC-/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326). The [plain 60 MHz version](https://github.com/Unlighter/ASIC-/actions/runs/52690736257) also passed.
+**[65 MHz portrait experiment](docs/65mhz.md)** · [Open the 3D chip](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/main/evidence/65mhz/Weave2.oas&pdk=ihp-sg13cmos5l) · [Exact source](https://github.com/Unlighter/ASIC-/tree/9431e8e3bfde1cb3569b394851a5877eef501f1c) · [Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52744175786)
 
-The [expanded gate suite](docs/qualification.md) passed **33/33** on both the [50 MHz release](evidence/qualification/50.xml) and the [60 MHz portrait](evidence/qualification/60.xml) in separate local replays. Run `python3 bench/qualify.py 60` to repeat the latter.
+All **33 gate tests and 10 prechecks passed**. Worst setup and hold margins were +1.968 ns and +0.174 ns. Fanout and capacitance violations were zero. The slow corner still flags [23 slew violations on 12 nets](evidence/65mhz/slew.csv). This experiment stays separate from the released chip.
+
+The [expanded tests](docs/qualification.md) also passed in local replays on the [50 MHz release](evidence/qualification/50.xml) and [60 MHz portrait](docs/60mhz.md). [Explore the 60 MHz artwork](https://unlighter.github.io/ASIC-/portrait.html) or [run four UART transmitters at 1.5 Mbaud](https://unlighter.github.io/ASIC-/studio.html#20).
 
 The [root project](info.yaml) preserves the v2.0.0 hardware for the post-release experiments. It builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
 
@@ -131,7 +133,7 @@ Select **Back to map** and pick any block to trace its connections. Drag to pan,
 
 ## What passed
 
-These results belong to the **Weave 2** layout on an 8 × 4 IHP SG13CMOS5L tile. The [Tiny Tapeout build from the repository root](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) used the standard `ttihp27a` flow.
+The diagram and table below cover the **50 MHz Weave 2 release** on an 8 × 4 IHP SG13CMOS5L tile. The [Tiny Tapeout build from the repository root](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) used the standard `ttihp27a` flow.
 
 ```mermaid
 flowchart LR
