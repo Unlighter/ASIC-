@@ -1,6 +1,8 @@
-# Signum
+# Signum (西格纳姆) — New protocols on the same silicon
 
-**Signum** is a reprogrammable protocol emulator ASIC for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors each control two bidirectional pins. Load their programs over SPI or boot from flash. You can stop one processor and replace its program while the other three keep running.
+Signum is a protocol emulator ASIC you can reprogram after fabrication. Four independent processors control two pins each. In the [bridge demo](https://unlighter.github.io/Signum/map.html#bridge), they receive a command over UART, send it to an SPI device and forward the reply over both UART and I²C. You can load a new program over SPI for one processor while the other three keep running.
+
+A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’s open-source protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). The design occupies 8 × 4 Tiny Tapeout tiles on IHP’s 130 nm process. **Signum has not yet been fabricated.** The results below come from simulation, formal proofs and post-layout analysis.
 
 **65 MHz competition candidate · [Build #23](https://github.com/Unlighter/Signum/actions/runs/52841619754) · [Source `af05833`](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout ZIP](evidence/65mhz-clean/tt_submission.zip)**
 
@@ -214,6 +216,8 @@ The [post-release experiments](docs/experiments.md) ran ten new wire formats on 
 
 <details>
 <summary>50 MHz baseline · bridge, proofs and earlier layouts</summary>
+
+After the rename to Signum, [build #24](https://github.com/Unlighter/Signum/actions/runs/52931764200) rebuilt the 50 MHz design on `main`. It passed precheck and all 13 gate tests. The 65 MHz competition candidate remains [build #23](docs/65mhz.md).
 
 The [v2.0.0 build](https://github.com/Unlighter/Signum/actions/runs/52585947932) passed 13 original gate tests. A [later replay](evidence/qualification/50.xml) passed all 33 cases on that netlist. The studio matched RTL in all four SPI modes across 170,040 samples. The mode 2 bridge also matched all 27,040 samples on the routed baseline.
 
