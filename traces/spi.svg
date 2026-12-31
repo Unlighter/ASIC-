@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 345" width="1200" height="345">
+<title>SPI   /   mode 2 · 50 MHz  ·  SCK 2.5 MHz  ·  MSB first</title>
+<rect width="1200" height="345" fill="#091421" rx="9"/>
+<g font-family="DejaVu Sans Mono,monospace" font-size="17">
+<text x="23.00" y="33" font-size="22" fill="#f0f6fc" text-anchor="start">SPI   /   mode 2</text>
+<text x="1170.00" y="33" font-size="18" fill="#9dc0dc" text-anchor="end">50 MHz  ·  SCK 2.5 MHz  ·  MSB first</text>
+<path d="M0 51H1200" stroke="#243746"/>
+<path d="M216.27 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="216.27" y="332" font-size="15" fill="#93abc1" text-anchor="middle">9900</text>
+<path d="M329.45 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="329.45" y="332" font-size="15" fill="#93abc1" text-anchor="middle">9925</text>
+<path d="M442.64 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="442.64" y="332" font-size="15" fill="#93abc1" text-anchor="middle">9950</text>
+<path d="M555.82 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="555.82" y="332" font-size="15" fill="#93abc1" text-anchor="middle">9975</text>
+<path d="M669.00 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="669.00" y="332" font-size="15" fill="#93abc1" text-anchor="middle">10000</text>
+<path d="M782.18 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="782.18" y="332" font-size="15" fill="#93abc1" text-anchor="middle">10025</text>
+<path d="M895.36 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="895.36" y="332" font-size="15" fill="#93abc1" text-anchor="middle">10050</text>
+<path d="M1008.55 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="1008.55" y="332" font-size="15" fill="#93abc1" text-anchor="middle">10075</text>
+<path d="M1121.73 52V312" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="1121.73" y="332" font-size="15" fill="#93abc1" text-anchor="middle">10100</text>
+<text x="23.00" y="332" font-size="15" fill="#93abc1" text-anchor="start">Cycle</text>
+<rect x="303.29" y="63" width="88.55" height="29" rx="3" fill="#163754"/>
+<text x="347.56" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D7</text>
+<rect x="393.84" y="63" width="88.55" height="29" rx="3" fill="#12403f"/>
+<text x="438.11" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D6</text>
+<rect x="484.38" y="63" width="88.55" height="29" rx="3" fill="#163754"/>
+<text x="528.65" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D5</text>
+<rect x="574.93" y="63" width="88.55" height="29" rx="3" fill="#12403f"/>
+<text x="619.20" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D4</text>
+<rect x="665.47" y="63" width="88.55" height="29" rx="3" fill="#163754"/>
+<text x="709.75" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D3</text>
+<rect x="756.02" y="63" width="88.55" height="29" rx="3" fill="#12403f"/>
+<text x="800.29" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D2</text>
+<rect x="846.56" y="63" width="88.55" height="29" rx="3" fill="#163754"/>
+<text x="890.84" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D1</text>
+<rect x="937.11" y="63" width="88.55" height="29" rx="3" fill="#12403f"/>
+<text x="981.38" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">D0</text>
+<text x="23.00" y="127" font-size="17" fill="#5bedaf" text-anchor="start">SELECT UO2</text>
+<path d="M171 132H1167" stroke="#2c4154"/>
+<path d="M171 132H257.02V108H1071.93V132H1167V132H171Z" fill="#5bedaf" fill-opacity=".105"/>
+<path d="M171 132H257.02V108H1071.93V132H1167" fill="none" stroke="#5bedaf" stroke-width="2.4"/>
+<text x="23.00" y="179" font-size="17" fill="#64c5ff" text-anchor="start">SCK    UIO3</text>
+<path d="M171 184H1167" stroke="#2c4154"/>
+<path d="M171 160H347.56V184H392.84V160H438.11V184H483.38V160H528.65V184H573.93V160H619.20V184H664.47V160H709.75V184H755.02V160H800.29V184H845.56V160H890.84V184H936.11V160H981.38V184H1026.65V160H1167V184H171Z" fill="#64c5ff" fill-opacity=".105"/>
+<path d="M171 160H347.56V184H392.84V160H438.11V184H483.38V160H528.65V184H573.93V160H619.20V184H664.47V160H709.75V184H755.02V160H800.29V184H845.56V160H890.84V184H936.11V160H981.38V184H1026.65V160H1167" fill="none" stroke="#64c5ff" stroke-width="2.4"/>
+<text x="23.00" y="231" font-size="17" fill="#ffcb73" text-anchor="start">MOSI   UIO2</text>
+<path d="M171 236H1167" stroke="#2c4154"/>
+<path d="M171 236H483.38V212H664.47V236H755.02V212H845.56V236H936.11V212H1167V236H171Z" fill="#ffcb73" fill-opacity=".105"/>
+<path d="M171 236H483.38V212H664.47V236H755.02V212H845.56V236H936.11V212H1167" fill="none" stroke="#ffcb73" stroke-width="2.4"/>
+<text x="23.00" y="283" font-size="17" fill="#c59afe" text-anchor="start">MISO   UIO4</text>
+<path d="M171 288H1167" stroke="#2c4154"/>
+<path d="M171 264H483.38V288H845.56V264H936.11V288H1167V288H171Z" fill="#c59afe" fill-opacity=".105"/>
+<path d="M171 264H483.38V288H845.56V264H936.11V288H1167" fill="none" stroke="#c59afe" stroke-width="2.4"/>
+</g></svg>

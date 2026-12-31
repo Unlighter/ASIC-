@@ -1,0 +1,80 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Layer explorer layout and controls.
+ */
+*{box-sizing:border-box}
+body{margin:0;color:#152d45;background:#f6f9fc;font:15px/1.5 system-ui,sans-serif;accent-color:#1668a2}
+main,header{margin:auto;width:min(1480px,96%)}
+header,.bar,.status,.home,.gap,.jump,.layers div label,.options-grid label{display:flex;align-items:center}
+header{height:66px;gap:20px;color:#456079}
+a{color:#115f99;text-underline-offset:3px}
+.home{gap:10px;font-size:23px;font-weight:bold;letter-spacing:-1px;text-decoration:none;color:#112f51}
+header span{border-left:1px solid #b3c6d6;padding-left:20px}
+.return{margin-left:auto;text-decoration:none}
+button,.bar a{font:inherit;font-size:13px;font-weight:550;line-height:1.4;background:white;color:#234866;border:1px solid #ccd9e6;padding:6px 11px;border-radius:5px;cursor:pointer;text-decoration:none}
+button:hover{background:#e7eff6}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #37abf5;outline-offset:-3px}
+#view{position:relative;overflow:hidden;background:#070f1a;color:#b8cfde;border-radius:8px 8px 0 0}
+#chip{display:block;width:100%;height:clamp(420px,min(55vw,66vh),830px);touch-action:none;cursor:grab}
+#chip:active{cursor:grabbing}
+.bar,.status{position:absolute;left:16px;right:16px;gap:6px;pointer-events:none}
+.bar{top:15px}
+.bar button,.status button,.bar a{color:#e0f0fc;background:#0d1b2dd9;border-color:#354b60;pointer-events:auto}
+.bar button:hover,.status button:hover,.bar a:hover,#play[aria-pressed=true]{background:#204662}
+#png,.bar a{margin-left:auto}
+.status{bottom:12px;justify-content:space-between;font:12px/1.4 ui-monospace,monospace}
+.status button{width:34px;height:33px;padding:0;font-size:19px;margin-left:4px}
+#level{background:#08131fcb;padding:5px 7px;border-radius:3px}
+.panel{display:grid;grid-template-columns:minmax(255px,24%) 1fr;border:1px solid #d8e2ec;border-radius:0 0 8px 8px;background:#fff;gap:28px;padding:20px 24px 24px}
+h2{font-size:17px;line-height:30px;margin:0;letter-spacing:-.3px}
+.gap{justify-content:space-between}
+.options h2{margin-bottom:13px}
+.options,.layers{font-size:14px}
+#amount{color:#50718c;font-variant-numeric:tabular-nums}
+#spread{display:block;margin:9px 0 16px;width:100%}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 8px}
+.jump{flex-wrap:wrap;gap:5px;margin-top:17px}
+.jump button{font-size:12px;padding:5px 7px}
+input[type=checkbox]{height:16px;width:16px;margin:0 7px 0 0}
+label,input{cursor:pointer}
+.layers{border-left:1px solid #dbe3ec;padding-left:25px}
+#layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(174px,1fr));gap:10px 25px;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.row i{height:11px;width:11px;box-shadow:inset 0 0 0 1px #19385722;margin-right:6px;border-radius:2px}
+.row button{padding:3px 8px;font-size:12px}
+.row button[aria-pressed=true]{background:#164e74;color:white}
+.info{color:#4b657a;font-size:14px;max-width:1020px;padding:6px 0 20px}
+.compact,.mini .full,.mini header{display:none}
+.mini,.mini #view{background:transparent}
+.mini main{width:100%}
+.mini #chip{height:100vh}
+.mini .bar{top:auto;bottom:12px;justify-content:center}
+.mini .bar .compact{display:block;margin-left:0}
+.mini .status{display:none}
+@media(max-width:840px){
+.panel{grid-template-columns:1fr;gap:17px;padding:17px}
+.layers{padding:14px 0 0;border:0;border-top:1px solid #dbe3ec}
+#chip{height:clamp(325px,70vw,500px)}
+#layers{grid-template-columns:1fr 1fr;gap:12px 20px}
+}
+@media(max-width:540px){
+header span{display:none}
+main,header{width:100%}
+header,.info{padding:0 12px}
+.bar,.status{left:8px;right:8px;gap:4px}
+.bar button,.bar a{padding:7px 8px;font-size:12px}
+.status{font-size:10px}
+#chip{height:285px}
+#view{border-radius:0}
+.panel{padding:12px}
+#layers{gap:10px 12px}
+.layers{font-size:12px}
+.row button{font-size:11px;padding:5px}
+.status button{width:29px}
+.row i{width:8px;height:10px;margin-right:4px}
+.row input{width:14px;height:14px;margin-right:4px}
+}
+@media(max-width:390px){#png{display:none}.row i{display:none}.mini .bar button,.mini .bar a{padding:6px}}
+.home img{background:#123555;border-radius:6px;padding:3px}

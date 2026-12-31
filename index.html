@@ -41,7 +41,7 @@ Signum - Project guide and interactive chip explorer.
   <div class="hero">
     <div class="wrap stage">
       <div class="intro">
-        <div class="kicker">Tiny Tapeout &nbsp; / &nbsp; 65 MHz artwork build</div>
+        <div class="kicker">Tiny Tapeout &nbsp; / &nbsp; 65 MHz · build #23</div>
         <h1>Signum</h1>
         <p>Four programmable processors share eight pins. Load new protocols over SPI, or boot from flash. Reprogram one station while the other three keep running.</p>
         <div class="actions">
@@ -50,26 +50,7 @@ Signum - Project guide and interactive chip explorer.
         </div>
       </div>
       <div class="exhibit" id="model">
-        <div id="camera" tabindex="0" role="group" aria-label="Routed die overview. Drag to rotate or use the arrow keys. Use plus and minus to zoom.">
-          <div id="die" class="m2">
-            <div class="base"></div>
-            <img src="level0.png" alt="Metal 1" draggable="false" style="--i:0">
-            <img src="level1.png" alt="Via 1" draggable="false" style="--i:1">
-            <img src="level2.png" alt="Metal 2" draggable="false" style="--i:2">
-            <img src="level3.png" alt="Via 2" draggable="false" style="--i:3">
-            <img src="level4.png" alt="Metal 3" draggable="false" style="--i:4">
-            <img src="level5.png" alt="Via 3" draggable="false" style="--i:5">
-            <img src="level6.png" alt="Metal 4" draggable="false" style="--i:6">
-          </div>
-        </div>
-        <div class="controls">
-          <span class="hint">Drag to rotate</span>
-          <button id="metal" aria-pressed="true">All layers</button>
-          <button id="separate" aria-pressed="false">Separate layers</button>
-          <button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
-          <button id="reset" aria-label="Reset camera">↺</button>
-          <a href="portrait65.html">Full 3D <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
-        </div>
+        <iframe src="stack.html?embed" title="Signum 65 MHz die. Drag to rotate or select Explode to separate the drawing layers."></iframe>
       </div>
     </div>
   </div>
@@ -139,6 +120,17 @@ Signum - Project guide and interactive chip explorer.
         </div>
         <p id="decode" aria-live="polite"></p>
         <div class="downloads"><a id="rerun" class="more">Run in studio →</a><a id="spi" download>SPI binary</a><a id="trace" download>Raw trace</a><a id="project" download>Project JSON</a></div>
+        <details>
+          <summary>Gate-level traces from the 50 MHz reference layout</summary>
+          <p>Follow the first SPI reply, 0xC2, through UART and I²C. Each axis counts cycles of the clock printed above it. The two USB cases use separate interface clocks.</p>
+          <figure><img class="wide" loading="lazy" src="traces/spi.svg" alt="SPI mode 2, request 0x35 and response 0xC2"></figure>
+          <figure><img class="wide" loading="lazy" src="traces/uart.svg" alt="UART reply 0xC2"></figure>
+          <figure><img class="wide" loading="lazy" src="traces/i2c.svg" alt="I²C address 0x52 and byte 0xC2 acknowledged"></figure>
+          <figure><img class="wide" loading="lazy" src="traces/usb-full.svg" alt="USB full-speed DATA0"></figure>
+          <figure><img class="wide" loading="lazy" src="traces/usb-low.svg" alt="USB low-speed NAK"></figure>
+          <figure><img class="wide" loading="lazy" src="traces/ethernet.svg" alt="Ethernet reply suppressed by bad FCS"></figure>
+          <a href="traces/Signum-traces.zip" download>Download the four VCD captures</a>
+        </details>
         <h3 id="trial">The post-release draw</h3>
         <p>The four selected formats came from <a href="https://github.com/Unlighter/Signum/blob/main/docs/trial.md">rules committed before round 6,771,776</a>. The table also includes the six remaining formats. A separate parser checks timing and payload, while sigrok reads the resolved wires. The hashes include outputs, enables and markers across all 65,124 samples.</p>
         <table><thead><tr><th>Transaction</th><th>Selection</th><th>Samples</th><th>Clock</th></tr></thead><tbody id="runs"></tbody></table>
@@ -149,7 +141,12 @@ Signum - Project guide and interactive chip explorer.
       </section>
       <section id="layout">
         <h2>Physical layout</h2>
-        <p>The model at the top of the page starts with Metal2 isolated on the <a href="#portrait">65 MHz artwork build</a>. The original v2.0.0 release runs at 50 MHz. Its layout remains the baseline for the protocol draw, pin replays and UART sweep.</p>
+        <p>Open the <a href="stack.html">65 MHz layer explorer</a> to separate the drawing layers in build #23. The four SRAMs sit near the long edges of the die. The gold symbol and inscription are display overlays. Select <a href="stack.html#original">Original layout</a> to reveal the recorded Metal2 artwork.</p>
+        <figure>
+          <a href="stack.html#logic"><img class="wide" src="signum-cells.svg" loading="lazy" alt="Standard cell rows and an enlarged inverter with input A and output Y"></a>
+          <figcaption>The outlined cell is an inverter. Its gate connects to input A and its output is Y. Geometry from the IHP standard cell library, Apache 2.0.</figcaption>
+        </figure>
+        <div class="downloads"><a class="more" href="stack.html#explode">Exploded view →</a><a href="stack.html#logic">Logic cells</a><a href="stack.html#sram">SRAM</a></div>
         <h3>Release layout at 50 MHz</h3>
         <p>Four SRAM blocks sit in two pairs near the long edges of a 1,724.16 × 710.64 µm tile. Supply stripes follow the memory pin locations. A geometry check compares the final GDS against all 416 SRAM power pins and the 36 full-height supply trunks.</p>
         <figure>

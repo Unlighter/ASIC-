@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+Copyright (c) 2026 Aditya Bhoj
+SPDX-License-Identifier: Apache-2.0
+Signum - Interactive layer explorer.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signum · Layer explorer</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="stack.css">
+<script src="stack-data.js" defer></script>
+<script src="stack.js" defer></script>
+</head>
+<body>
+<header><a href="./" class="home"><img src="logo.svg" width="34" height="34" alt="">Signum</a>
+<span>Layer explorer</span>
+<a class="return" href="./#layout">Project guide →</a></header>
+<main>
+<section id="view" aria-label="Die projection">
+<canvas tabindex="0" id="chip" aria-label="65 MHz layout. Drag to rotate. Shift-drag to pan. Use the arrow keys, plus and minus, or 0 to reset."></canvas>
+<div class="bar">
+  <button id="reset">Reset</button><button id="top">Top</button>
+  <button id="explode">Explode</button><button id="play">Play</button>
+  <button id="png" class="full">Save PNG</button>
+  <a href="stack.html" class="compact" target="_top">Full view →</a>
+</div>
+<div class="status"><span id="level" role="status">Loading layers…</span><div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div></div>
+</section>
+<div class="panel full">
+<section class="options">
+<h2>View</h2>
+<div class="gap"><label for="spread">Layer spacing</label><output id="amount" for="spread"></output></div>
+<input type="range" id="spread" min="0" max="100" value="0">
+<div class="options-grid">
+<label><input type="checkbox" id="labels" checked> Labels</label>
+<label><input type="checkbox" id="lighting" checked> Lighting</label>
+<label><input type="checkbox" id="symbol" checked> Emblem</label>
+<label><input type="checkbox" id="inscription" checked> Inscription</label>
+</div>
+<div class="jump"><button id="original">Original layout</button><button id="logic">Logic cells</button><button id="sram">SRAM</button></div>
+</section>
+<section class="layers">
+<div class="gap"><h2>Drawing layers</h2><button id="all">Show all</button></div>
+<div id="layers"></div>
+</section>
+</div>
+<div class="full info">
+<p>Drag to rotate. Scroll or pinch to zoom. Shift-drag, right-drag or use two fingers to pan. Zoom in for individual rectangles. Press <kbd>0</kbd> to reset.</p>
+<p><b>Build #23</b> · IHP SG13CMOS5L · 1,724.16 × 710.64 µm. Colors, lighting and vertical spacing are illustrative. The gold emblem and inscription are display overlays. Select <b>Original layout</b> to see the recorded center artwork.</p>
+<p><a href="portrait65.html">Inspect routed metal</a> · <a href="portrait65.oas" download>Original OASIS</a> · <a href="https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/Signum/portrait65.oas&amp;pdk=ihp-sg13cmos5l">Tiny Tapeout viewer →</a> · <a href="https://github.com/Unlighter/Signum/blob/main/docs/65mhz.md">Timing checks →</a></p>
+</div>
+</main>
+</body></html>

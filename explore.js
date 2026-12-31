@@ -2,12 +2,11 @@
  * Copyright (c) 2026 Aditya Bhoj
  * SPDX-License-Identifier: Apache-2.0
  *
- * Signum - Layer controls, pin traces and timing plots.
+ * Signum - Site navigation, pin traces and timing plots.
  */
 
 "use strict";
 const get = id => document.getElementById(id);
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const fmt = n => n.toLocaleString("en-US", {maximumFractionDigits: 3});
 const menu = get("menu");
 menu.onclick = () => menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true");
@@ -25,61 +24,6 @@ function highlight() {
 }
 addEventListener("scroll", highlight, {passive:true});
 highlight();
-
-const camera = get("camera"), die = get("die");
-let tilt = 42, angle = -17, scale = 1, spaced = false, drag;
-function project() {
-  const small = camera.clientWidth < 435;
-  const shift = spaced ? (small ? 13 : 21) : 2;
-  die.style.setProperty("--gap", shift+"px");
-  die.style.transform = "scale("+scale+") rotateX("+tilt+"deg) rotateZ("+angle+"deg) translateZ("+(-shift*3)+"px)";
-  get("separate").setAttribute("aria-pressed", spaced);
-  get("separate").textContent = spaced ? "Stack layers" : "Separate layers";
-}
-function zoom(step) {
-  scale = clamp(scale+step, .55, 1.5);
-  project();
-}
-get("minus").onclick = () => zoom(-.1);
-get("plus").onclick = () => zoom(.1);
-function metalOnly(enabled) {
-  die.classList.toggle("m2", enabled);
-  get("metal").setAttribute("aria-pressed", enabled);
-  get("metal").textContent = enabled ? "All layers" : "Metal2";
-}
-get("metal").onclick = () => {
-  spaced = false;
-  metalOnly(!die.classList.contains("m2"));
-  project();
-};
-get("reset").onclick = () => { metalOnly(true); tilt=42; angle=-17; scale=1; spaced=false; project(); };
-get("separate").onclick = () => { metalOnly(false); spaced=!spaced; project(); };
-camera.onpointerdown = e => {
-  camera.setPointerCapture(e.pointerId);
-  drag = {x:e.clientX, y:e.clientY, tilt, angle, id:e.pointerId};
-};
-camera.onlostpointercapture = () => { drag = null; };
-camera.onpointermove = e => {
-  if (!drag || drag.id !== e.pointerId) return;
-  angle = drag.angle + (e.clientX - drag.x) * .4;
-  tilt = clamp(drag.tilt - (e.clientY - drag.y)*.45, 0, 82);
-  project();
-};
-camera.onkeydown = e => {
-  switch(e.key) {
-    case "ArrowUp": tilt = Math.min(82, tilt+5); break;
-    case "ArrowDown": tilt = Math.max(0, tilt-5); break;
-    case "ArrowRight": angle += 5; break;
-    case "ArrowLeft": angle -= 5; break;
-    case "+": case "=": zoom(.1); break;
-    case "-": zoom(-.1); break;
-    case "0": get("reset").click(); break;
-    default: return;
-  }
-  e.preventDefault();
-  project();
-};
-new ResizeObserver(project).observe(camera);
 
 const formats = get("protocol"), wave = get("wave"), slider = get("zoom"), position = get("position");
 const frequency = hz => hz >= 1e6 ? fmt(hz/1e6)+" MHz" : fmt(hz/1e3)+" kHz";

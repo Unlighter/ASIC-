@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 189" width="1200" height="189">
+<title>UART   /   0xC2 · 50 MHz  ·  115,200 baud  ·  8N1</title>
+<rect width="1200" height="189" fill="#091421" rx="9"/>
+<g font-family="DejaVu Sans Mono,monospace" font-size="17">
+<text x="23.00" y="33" font-size="22" fill="#f0f6fc" text-anchor="start">UART   /   0xC2</text>
+<text x="1170.00" y="33" font-size="18" fill="#9dc0dc" text-anchor="end">50 MHz  ·  115,200 baud  ·  8N1</text>
+<path d="M0 51H1200" stroke="#243746"/>
+<path d="M229.59 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="229.59" y="176" font-size="15" fill="#93abc1" text-anchor="middle">10000</text>
+<path d="M327.24 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="327.24" y="176" font-size="15" fill="#93abc1" text-anchor="middle">10500</text>
+<path d="M424.88 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="424.88" y="176" font-size="15" fill="#93abc1" text-anchor="middle">11000</text>
+<path d="M522.53 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="522.53" y="176" font-size="15" fill="#93abc1" text-anchor="middle">11500</text>
+<path d="M620.18 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="620.18" y="176" font-size="15" fill="#93abc1" text-anchor="middle">12000</text>
+<path d="M717.82 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="717.82" y="176" font-size="15" fill="#93abc1" text-anchor="middle">12500</text>
+<path d="M815.47 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="815.47" y="176" font-size="15" fill="#93abc1" text-anchor="middle">13000</text>
+<path d="M913.12 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="913.12" y="176" font-size="15" fill="#93abc1" text-anchor="middle">13500</text>
+<path d="M1010.76 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="1010.76" y="176" font-size="15" fill="#93abc1" text-anchor="middle">14000</text>
+<path d="M1108.41 52V156" stroke="#284053" stroke-dasharray="4 4"/>
+<text x="1108.41" y="176" font-size="15" fill="#93abc1" text-anchor="middle">14500</text>
+<text x="23.00" y="176" font-size="15" fill="#93abc1" text-anchor="start">Cycle</text>
+<rect x="245.24" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
+<text x="286.61" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">Start</text>
+<rect x="329.99" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
+<text x="371.37" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
+<rect x="414.75" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
+<text x="456.13" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">1</text>
+<rect x="499.51" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
+<text x="540.89" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
+<rect x="584.27" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
+<text x="625.64" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
+<rect x="669.02" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
+<text x="710.40" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
+<rect x="753.78" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
+<text x="795.16" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
+<rect x="838.54" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
+<text x="879.92" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">1</text>
+<rect x="923.30" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
+<text x="964.68" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">1</text>
+<rect x="1008.05" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
+<text x="1049.43" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">Stop</text>
+<text x="23.00" y="127" font-size="17" fill="#5bedaf" text-anchor="start">TX   UIO5</text>
+<path d="M171 132H1167" stroke="#2c4154"/>
+<path d="M171 108H244.24V132H413.75V108H498.51V132H837.54V108H1167V132H171Z" fill="#5bedaf" fill-opacity=".105"/>
+<path d="M171 108H244.24V132H413.75V108H498.51V132H837.54V108H1167" fill="none" stroke="#5bedaf" stroke-width="2.4"/>
+</g></svg>
