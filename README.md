@@ -1,5 +1,19 @@
 # Signum《西格纳姆》— New protocols on the same silicon 
 
+<p>
+  <a href="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml?query=branch%3Aexperiment%2F65mhz-local" title="65 MHz GDS, precheck and gate tests"><img src="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml/badge.svg?branch=experiment%2F65mhz-local" alt="65 MHz GDS, precheck and gate tests"></a>
+  <a href="https://github.com/Unlighter/Signum/actions/workflows/weave2.yml?query=branch%3Amain" title="Signum verification, Lean proofs and FPGA routing"><img src="https://github.com/Unlighter/Signum/actions/workflows/weave2.yml/badge.svg?branch=main" alt="Signum verification, Lean proofs and FPGA routing"></a>
+  <a href="https://github.com/Unlighter/Signum/actions/workflows/docs.yaml?query=branch%3Amain" title="Tiny Tapeout documentation"><img src="https://github.com/Unlighter/Signum/actions/workflows/docs.yaml/badge.svg?branch=main" alt="Tiny Tapeout documentation"></a>
+  <a href="https://github.com/Unlighter/Signum/actions/workflows/limits.yml?query=branch%3Amain" title="65 MHz electrical limits"><img src="https://github.com/Unlighter/Signum/actions/workflows/limits.yml/badge.svg?branch=main" alt="65 MHz electrical limits"></a>
+</p>
+
+<a href="https://raw.githubusercontent.com/Unlighter/Signum/main/docs/signum-65mhz.svg" title="View the full-size illustration">
+  <picture>
+    <source media="(max-width: 560px)" srcset="docs/signum-65mhz.svg" width="134">
+    <img align="left" src="docs/signum-65mhz.svg" width="222" alt="...Can I fix all 23 violations and still hit 65MHz?">
+  </picture>
+</a>
+
 Signum is a protocol emulator ASIC you can reprogram after fabrication. Four independent processors control two pins each. In the [bridge demo](https://unlighter.github.io/Signum/map.html#bridge), they receive a command over UART, send it to an SPI device and forward the reply over both UART and I²C. You can load a new program over SPI for one processor while the other three keep running.
 
 A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’s open-source protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). The design occupies 8 × 4 Tiny Tapeout tiles on IHP’s 130 nm process. **Signum has not yet been fabricated.** The results below come from simulation, formal proofs and post-layout analysis.
