@@ -1,4 +1,4 @@
-# Signum (西格纳姆) — New protocols on the same silicon
+# Signum 《西格纳姆》— New protocols on the same silicon 
 
 Signum is a protocol emulator ASIC you can reprogram after fabrication. Four independent processors control two pins each. In the [bridge demo](https://unlighter.github.io/Signum/map.html#bridge), they receive a command over UART, send it to an SPI device and forward the reply over both UART and I²C. You can load a new program over SPI for one processor while the other three keep running.
 
