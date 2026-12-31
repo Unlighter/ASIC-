@@ -124,7 +124,7 @@ Signum - Project guide and interactive chip explorer.
           <li><h3>Set the clock and start together</h3><p>Choose the clock for the intended bit rate. At 50 MHz, 40 clocks span 800 ns. Command <code>0x40</code> launches the selected ready stations together. Use the studio’s marker track and breakpoints to inspect the first missed deadline.</p></li>
           <li><h3>Boot without a host</h3><p>Export two flash images. A hardware loader reads slot zero at reset and checks the commands, frame CRCs and final CRC-32 before launch. If the image fails, it clears the stations and tries the second slot at <code>0x8000</code>. Two failures return control to SPI.</p></li>
         </ol>
-        <p><a class="more" href="https://github.com/Unlighter/Signum/blob/main/docs/weave.md#pins-and-instructions">Instruction set →</a> &nbsp; <a class="more" href="https://github.com/Unlighter/Signum/blob/main/docs/weave2.md#start-without-a-host">Flash image format →</a></p>
+        <p><a class="more" href="https://github.com/Unlighter/Signum/blob/main/docs/isa.md#pins-and-instructions">Instruction set →</a> &nbsp; <a class="more" href="https://github.com/Unlighter/Signum/blob/main/docs/architecture.md#start-without-a-host">Flash image format →</a></p>
       </section>
       <section id="waveforms">
         <h2>Pin waveforms</h2>
@@ -153,11 +153,11 @@ Signum - Project guide and interactive chip explorer.
         <h3>Release layout at 50 MHz</h3>
         <p>Four SRAM blocks sit in two pairs near the long edges of a 1,724.16 × 710.64 µm tile. Supply stripes follow the memory pin locations. A geometry check compares the final GDS against all 416 SRAM power pins and the 36 full-height supply trunks.</p>
         <figure>
-          <a href="layout.html"><img class="wide" loading="lazy" src="weave2-sram.jpg" alt="Gold Metal4 supply trunks passing above the lower signal layers at an SRAM edge" width="1280" height="720"></a>
+          <a href="layout.html"><img class="wide" loading="lazy" src="signum-sram.jpg" alt="Gold Metal4 supply trunks passing above the lower signal layers at an SRAM edge" width="1280" height="720"></a>
           <figcaption>Array power near the upper SRAM. The 50 MHz inspector reconstructs 4,440,009 rectangles from seven drawing layers. Vertical spacing is illustrative.</figcaption>
         </figure>
-        <div class="downloads"><a class="more" href="layout.html">Inspect the routed die →</a><a href="https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&amp;pdk=ihp-sg13cmos5l">Tiny Tapeout viewer <i class="out" aria-hidden="true"></i></a>
-        <a href="Weave2.oas" download>OASIS</a><a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Weave2.glb">GLB (102 MiB)</a></div>
+        <div class="downloads"><a class="more" href="layout.html">Inspect the routed die →</a><a href="https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/Signum.oas&amp;pdk=ihp-sg13cmos5l">Tiny Tapeout viewer <i class="out" aria-hidden="true"></i></a>
+        <a href="Signum.oas" download>OASIS</a><a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Signum.glb">GLB (102 MiB)</a></div>
         <h3 id="portrait">A portrait in the central metal layer</h3>
         <div class="illustration">
           <div class="etching"><img src="portrait.svg" width="160" height="240" loading="lazy" alt="Black-and-white portrait traced from the rectangles in the experimental Metal2 block"></div>
@@ -261,7 +261,7 @@ make portrait</code></pre>
         <a href="https://github.com/Unlighter/Signum/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326">Build source <span>→</span></a>
         <a href="https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/60mhz/tt_submission.zip">Routed design (ZIP) <span>↓</span></a>
         <h3>v2.0.0 release files</h3>
-        <a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Weave2-CMOS5L.zip">GDS and reports <span>↓</span></a>
+        <a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Signum-CMOS5L.zip">GDS and reports <span>↓</span></a>
         <a href="Signum-Map.zip" download>Offline map and studio <span>↓</span></a>
         <a href="receipt.json" download>SHA-256 receipt <span>↓</span></a>
       </div>

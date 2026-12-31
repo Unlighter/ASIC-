@@ -126,7 +126,7 @@ async function init(){
   };
   document.getElementById("save").onclick=()=>{
     const link=document.createElement("a");
-    link.href=canvas.toDataURL();link.download="signum-"+region.x+"-"+region.y+".png";link.click()
+    link.href=canvas.toDataURL();link.download="portrait-"+region.x+"-"+region.y+".png";link.click()
   };
   const $=s=>document.getElementById(s), canvas=$("die"), ctx=canvas.getContext("2d");
 $("digest").textContent=data.digest;
