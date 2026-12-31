@@ -1,9 +1,15 @@
 <!doctype html>
+<!--
+Copyright (c) 2026 Aditya Bhoj
+SPDX-License-Identifier: Apache-2.0
+
+Signum - Project guide and interactive chip explorer.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rivet Weave 2 | Programmable protocol emulator</title>
+<title>Signum | Programmable protocol emulator</title>
 <meta name="description" content="Explore the architecture, live programs, routed layout and verification results for a four-station Tiny Tapeout ASIC.">
 <link rel="icon" href="logo.svg">
 <link rel="stylesheet" href="screen.css">
@@ -14,10 +20,10 @@
 <a class="skip" href="#overview">Skip to project</a>
 <header>
   <div class="wrap bar">
-    <a href="#top" class="brand"><img width="45" height="45" src="logo.svg" alt="">Rivet</a>
+    <a href="#top" class="brand"><img width="45" height="45" src="logo.svg" alt="">Signum</a>
     <span class="subtitle">Protocol Emulator ASIC Competition</span>
-    <a class="external" href="https://github.com/Unlighter/ASIC-">GitHub <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
-    <a class="external release" href="https://github.com/Unlighter/ASIC-/releases/tag/v2.0.0">Release v2.0.0 <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
+    <a class="external" href="https://github.com/Unlighter/Signum">GitHub <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
+    <a class="external release" href="https://github.com/Unlighter/Signum/releases/tag/v2.0.0">Release v2.0.0 <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
   </div>
 </header>
 <nav aria-label="Project navigation">
@@ -36,8 +42,8 @@
     <div class="wrap stage">
       <div class="intro">
         <div class="kicker">Tiny Tapeout &nbsp; / &nbsp; 65 MHz artwork build</div>
-        <h1>Rivet Weave 2</h1>
-        <p>Four processors on one chip. Program the timing, exchange bytes and recover from a broken transaction while the other stations keep running.</p>
+        <h1>Signum</h1>
+        <p>Four programmable processors share eight pins. Load new protocols over SPI, or boot from flash. Reprogram one station while the other three keep running.</p>
         <div class="actions">
           <a class="btn fill" href="map.html">Explore the chip <span aria-hidden="true">→</span></a>
           <a class="btn outline" href="#waveforms">View pin traces</a>
@@ -79,7 +85,7 @@
       <section id="overview">
         <h2>Project overview</h2>
         <p class="lead">What does it take to add a protocol after a chip has been laid out?</p>
-        <p>Rivet is a programmable digital interface for <a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">Jane Street’s ASIC design competition</a>. A host loads short programs into four stations. One can listen for a UART byte while a second decides whether to forward it. Two more can talk to different peripherals, each on its own schedule.</p>
+        <p>Signum is a reprogrammable protocol emulator ASIC for <a href="https://blog.janestreet.com/protocol-emulator-asic-competition/">Jane Street’s ASIC design competition</a>. A host loads short programs into four stations. One can listen for a UART byte while a second decides whether to forward it. Two more can talk to different peripherals, each on its own schedule.</p>
         <p>To test that idea, we froze the hardware, published a selection rule and used a public random draw to pick four new transactions. The resulting programs sent stereo audio, LED data, a wireless charging message and keyboard frames. All four worked on the released gate netlist. Six more transmitters and a real Modbus client followed.</p>
         <a class="more" href="#trial">Read the experiment →</a>
       </section>
@@ -113,12 +119,12 @@
        delay 38
        jump again</code></pre>
           </li>
-          <li><h3>Assign the wires</h3><p>Choose the station that owns the required pad pair. Set the output enables in the program. Release an open-drain line to send a high level and use a pull-up. Check the <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/info.md">reset and wiring guide</a> before connecting a host.</p></li>
+          <li><h3>Assign the wires</h3><p>Choose the station that owns the required pad pair. Set the output enables in the program. Release an open-drain line to send a high level and use a pull-up. Check the <a href="https://github.com/Unlighter/Signum/blob/main/docs/info.md">reset and wiring guide</a> before connecting a host.</p></li>
           <li><h3>Load over SPI</h3><p>Export a binary stream. Each 32-bit mode-0 frame carries an eight-bit command, 16 bits of data and CRC-8. Two frames write one word into a stopped station. Read the reply on the next frame. A bad length or checksum leaves the command unexecuted.</p></li>
           <li><h3>Set the clock and start together</h3><p>Choose the clock for the intended bit rate. At 50 MHz, 40 clocks span 800 ns. Command <code>0x40</code> launches the selected ready stations together. Use the studio’s marker track and breakpoints to inspect the first missed deadline.</p></li>
           <li><h3>Boot without a host</h3><p>Export two flash images. A hardware loader reads slot zero at reset and checks the commands, frame CRCs and final CRC-32 before launch. If the image fails, it clears the stations and tries the second slot at <code>0x8000</code>. Two failures return control to SPI.</p></li>
         </ol>
-        <p><a class="more" href="https://github.com/Unlighter/ASIC-/blob/main/docs/weave.md#pins-and-instructions">Instruction set →</a> &nbsp; <a class="more" href="https://github.com/Unlighter/ASIC-/blob/main/docs/weave2.md#start-without-a-host">Flash image format →</a></p>
+        <p><a class="more" href="https://github.com/Unlighter/Signum/blob/main/docs/weave.md#pins-and-instructions">Instruction set →</a> &nbsp; <a class="more" href="https://github.com/Unlighter/Signum/blob/main/docs/weave2.md#start-without-a-host">Flash image format →</a></p>
       </section>
       <section id="waveforms">
         <h2>Pin waveforms</h2>
@@ -134,7 +140,7 @@
         <p id="decode" aria-live="polite"></p>
         <div class="downloads"><a id="rerun" class="more">Run in studio →</a><a id="spi" download>SPI binary</a><a id="trace" download>Raw trace</a><a id="project" download>Project JSON</a></div>
         <h3 id="trial">The post-release draw</h3>
-        <p>The four selected formats came from <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/trial.md">rules committed before round 6,771,776</a>. The table also includes the six remaining formats. A separate parser checks timing and payload, while sigrok reads the resolved wires. The hashes include outputs, enables and markers across all 65,124 samples.</p>
+        <p>The four selected formats came from <a href="https://github.com/Unlighter/Signum/blob/main/docs/trial.md">rules committed before round 6,771,776</a>. The table also includes the six remaining formats. A separate parser checks timing and payload, while sigrok reads the resolved wires. The hashes include outputs, enables and markers across all 65,124 samples.</p>
         <table><thead><tr><th>Transaction</th><th>Selection</th><th>Samples</th><th>Clock</th></tr></thead><tbody id="runs"></tbody></table>
         <p class="note">These transmit tests cover specific transactions. For PS/2, sigrok decodes the first byte and the independent parser checks both frames. A successful Qi packet says nothing about analog power transfer.</p>
         <h3>A live client over a virtual serial port</h3>
@@ -150,8 +156,8 @@
           <a href="layout.html"><img class="wide" loading="lazy" src="weave2-sram.jpg" alt="Gold Metal4 supply trunks passing above the lower signal layers at an SRAM edge" width="1280" height="720"></a>
           <figcaption>Array power near the upper SRAM. The 50 MHz inspector reconstructs 4,440,009 rectangles from seven drawing layers. Vertical spacing is illustrative.</figcaption>
         </figure>
-        <div class="downloads"><a class="more" href="layout.html">Inspect the routed die →</a><a href="https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&amp;pdk=ihp-sg13cmos5l">Tiny Tapeout viewer <i class="out" aria-hidden="true"></i></a>
-        <a href="Weave2.oas" download>OASIS</a><a href="https://github.com/Unlighter/ASIC-/releases/download/v2.0.0/Weave2.glb">GLB (102 MiB)</a></div>
+        <div class="downloads"><a class="more" href="layout.html">Inspect the routed die →</a><a href="https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&amp;pdk=ihp-sg13cmos5l">Tiny Tapeout viewer <i class="out" aria-hidden="true"></i></a>
+        <a href="Weave2.oas" download>OASIS</a><a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Weave2.glb">GLB (102 MiB)</a></div>
         <h3 id="portrait">A portrait in the central metal layer</h3>
         <div class="illustration">
           <div class="etching"><img src="portrait.svg" width="160" height="240" loading="lazy" alt="Black-and-white portrait traced from the rectangles in the experimental Metal2 block"></div>
@@ -167,7 +173,7 @@
       </section>
       <section id="testing">
         <h2>Verification</h2>
-        <p>For the 50 MHz release, the official <a href="https://github.com/Unlighter/ASIC-/actions/runs/52585947932">Tiny Tapeout ttihp27a run</a> passed 10 prechecks and 13 functional gate tests. Routing, KLayout design rules, layout versus schematic and antenna checks reported zero final errors.</p>
+        <p>For the 50 MHz release, the official <a href="https://github.com/Unlighter/Signum/actions/runs/52585947932">Tiny Tapeout ttihp27a run</a> passed 10 prechecks and 13 functional gate tests. Routing, KLayout design rules, layout versus schematic and antenna checks reported zero final errors.</p>
         <h3 id="timing65">Closing timing at 65 MHz</h3>
         <p>The first route flagged 23 pins on 12 nets in the slow corner. Spreading the cells and repeating electrical repair reduced that to seven pins. Five local buffers cleared the remaining violations under the same 0.75 ns limit.</p>
         <table><thead><tr><th>15.384 ns build</th><th>Setup slack</th><th>Hold slack</th></tr></thead>
@@ -175,7 +181,7 @@
           <tr><td>Typical · 1.20 V · 25 °C</td><td>+6.465 ns</td><td>+0.366 ns</td></tr>
           <tr><td>Slow · 1.08 V · 125 °C</td><td>+1.801 ns</td><td>+0.143 ns</td></tr></tbody>
         </table>
-        <p><a href="https://github.com/Unlighter/ASIC-/actions/runs/52841619754">Tiny Tapeout build #23</a> passed all 10 prechecks and 33 gate tests. Its <a href="https://github.com/Unlighter/ASIC-/actions/runs/52856630749">electrical audit</a> found zero slew, fanout and capacitance violations in all three corners. The <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/65mhz.md">verification report</a> compares the signoff results with two separate timing runs, including 19 flagged pins in an older OpenSTA version.</p>
+        <p><a href="https://github.com/Unlighter/Signum/actions/runs/52841619754">Tiny Tapeout build #23</a> passed all 10 prechecks and 33 gate tests. Its <a href="https://github.com/Unlighter/Signum/actions/runs/52856630749">electrical audit</a> found zero slew, fanout and capacitance violations in all three corners. The <a href="https://github.com/Unlighter/Signum/blob/main/docs/65mhz.md">verification report</a> compares the signoff results with two separate timing runs, including 19 flagged pins in an older OpenSTA version.</p>
         <p><a href="studio.html#21">Run four UART senders at 1.625 Mbaud →</a> The same program passed all 802 samples in the reduced delay replay. UIO0 transitions arrived 4.475 to 4.543 ns after launch.</p>
         <h3>Release timing at 50 MHz</h3>
         <table><thead><tr><th>Corner</th><th>Setup slack</th><th>Hold slack</th></tr></thead>
@@ -187,14 +193,14 @@
         <h3 id="faster">What changed at 60 MHz?</h3>
         <p>Shortening the period by 3.33 ns used more than the original slow-corner margin. Both new layouts ask the timing optimizer for extra setup margin during placement and global routing. The artwork also reserves space at the center and raises the placement density target from 44% to 46%.</p>
         <table><thead><tr><th>16.666 ns build</th><th>Worst setup</th><th>Worst hold</th></tr></thead>
-          <tbody><tr><td><a href="https://github.com/Unlighter/ASIC-/actions/runs/52690736257">Plain</a></td><td>+1.899 ns</td><td>+0.232 ns</td></tr>
-          <tr><td><a href="https://github.com/Unlighter/ASIC-/actions/runs/52692654229">Portrait</a></td><td>+2.182 ns</td><td>+0.045 ns</td></tr></tbody>
+          <tbody><tr><td><a href="https://github.com/Unlighter/Signum/actions/runs/52690736257">Plain</a></td><td>+1.899 ns</td><td>+0.232 ns</td></tr>
+          <tr><td><a href="https://github.com/Unlighter/Signum/actions/runs/52692654229">Portrait</a></td><td>+2.182 ns</td><td>+0.045 ns</td></tr></tbody>
         </table>
-        <p>Both 60 MHz runs passed all 10 Tiny Tapeout prechecks and all 13 functional gate tests. <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/60mhz.md">Read the physical verification report</a> or <a href="https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/ASIC-/portrait.oas&amp;pdk=ihp-sg13cmos5l">open the portrait in Tiny Tapeout’s viewer</a>.</p>
+        <p>Both 60 MHz runs passed all 10 Tiny Tapeout prechecks and all 13 functional gate tests. <a href="https://github.com/Unlighter/Signum/blob/main/docs/60mhz.md">Read the physical verification report</a> or <a href="https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/Signum/portrait.oas&amp;pdk=ihp-sg13cmos5l">open the portrait in Tiny Tapeout’s viewer</a>.</p>
         <p>In the reduced delay replay, four stations each send two 0x55 characters at 1.5 Mbaud. All 802 samples match at 60 MHz. The 19 transitions on UIO0 arrive 4.192 to 4.248 ns after the clock edge. <a href="studio.html#20">Run the same four programs at 60 MHz →</a></p>
         <p>The portrait leaves a smaller hold margin. Both designs report zero setup and hold violations across all three corners. One noncritical power-pin warning identifies the intentionally pinless art block. The supply check covers all four SRAMs.</p>
         <h3>Delayed replay of the 50 MHz release</h3>
-        <p>A separate <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/experiments.md#delayed-gate-replay">propagation experiment</a> models 50,120 wire delays and uses the largest rise and fall delay for each cell output. All four stations send two UART characters. All 802 samples match. The 19 transitions on UIO0 arrive 3.999 to 4.061 ns after their clock edges. This simplified model omits conditional timing checks and analog effects.</p>
+        <p>A separate <a href="https://github.com/Unlighter/Signum/blob/main/docs/experiments.md#delayed-gate-replay">propagation experiment</a> models 50,120 wire delays and uses the largest rise and fall delay for each cell output. All four stations send two UART characters. All 802 samples match. The 19 transitions on UIO0 arrive 3.999 to 4.061 ns after their clock edges. This simplified model omits conditional timing checks and analog effects.</p>
         <h3 id="margin">UART margin sweep</h3>
         <p>A receiver expects a start bit, eight alternating data bits and a stop bit. What happens if the first transition comes late, or the sender runs slightly fast? Explore 405 simulated combinations. Both RTL and gates accepted 188 and rejected 217, agreeing with the predictions at every point.</p>
         <div class="margin">
@@ -205,7 +211,7 @@
             <output id="result" aria-live="polite"></output>
           </div>
         </div>
-        <p>At 40 clocks per bit, the first-bit window spans −19 to +20 clocks. Without initial skew, periods of 39 through 42 clocks pass. <a href="https://github.com/Unlighter/ASIC-/blob/main/formal/Aperture.lean">The Lean proof</a> establishes the bounds for the assumed sample schedule. Analog noise and board timing remain unmeasured.</p>
+        <p>At 40 clocks per bit, the first-bit window spans −19 to +20 clocks. Without initial skew, periods of 39 through 42 clocks pass. <a href="https://github.com/Unlighter/Signum/blob/main/formal/Aperture.lean">The Lean proof</a> establishes the bounds for the assumed sample schedule. Analog noise and board timing remain unmeasured.</p>
         <h3>Power estimates</h3>
         <p>At the typical corner, post-route estimates for the 60 MHz versions are 15.070 mW for the plain die and 15.377 mW for the portrait. These are two separately routed designs. The difference cannot be attributed solely to the artwork.</p>
         <p>The original post-route OpenSTA reports estimate core power at 50 MHz using assumed switching activity. These figures exclude the external hardware.</p>
@@ -213,7 +219,7 @@
           <div><span>Fast</span><i style="width:99.46%"></i><b>15.913 mW</b></div>
           <div><span>Typical</span><i style="width:78.46%"></i><b>12.554 mW</b></div>
           <div><span>Slow</span><i style="width:63.11%"></i><b>10.098 mW</b></div>
-          <figcaption>OpenSTA core estimates by process, voltage and temperature corner. <a href="https://github.com/Unlighter/ASIC-/tree/main/evidence/power">Inspect original reports</a></figcaption>
+          <figcaption>OpenSTA core estimates by process, voltage and temperature corner. <a href="https://github.com/Unlighter/Signum/tree/main/evidence/power">Inspect original reports</a></figcaption>
         </figure>
         <p>A second test measures a smaller quantity. Over 800 clocks it counts rising transitions on 25,108 routed nets and multiplies by grounded wire capacitance and voltage squared. Zero, one and four UART senders give 8.3569, 8.3992 and 8.5416 pJ per clock respectively. This excludes cell energy, coupling and delay-dependent glitches.</p>
         <h3>What the checks establish</h3>
@@ -221,7 +227,7 @@
         <details><summary>Formal verification and negative controls</summary><p>Lean compares a reference step with Yosys-extracted functions for 199 state bits and 139 output bits. Other proofs cover launch conditions, CRC folding and an assembled I²C program. SAT checks the station, ring, engine and receiver. It must detect 32 targeted errors. Memory reads remain unconstrained. The scope excludes analog behavior and a complete system proof.</p></details>
         <details><summary>Mutation testing and independent decoding</summary><p>The peripheral campaign records the first differing observation for 40 edits to flash logic and 70 to the receiver. On the protocol side, sigrok checks raw wire traffic independently of the assembler. A second observer must reject a deliberately incorrect payload in each of the ten transmitter experiments.</p></details>
         <details><summary>Browser and FPGA checks</summary><p>For the serial bridge, all four SPI modes match the RTL over 170,040 samples in the browser. Mode 2 also matches the released netlist over 27,040 samples. An ECP5 place-and-route run exercises an FPGA implementation with inferred memory. Physical board tests and silicon measurements remain open.</p></details>
-        <a class="more" href="https://github.com/Unlighter/ASIC-/blob/main/docs/verification.md">Reproduce the checks →</a>
+        <a class="more" href="https://github.com/Unlighter/Signum/blob/main/docs/verification.md">Reproduce the checks →</a>
       </section>
       <section id="resources">
         <h2>Tools and resources</h2>
@@ -232,7 +238,7 @@
           <dt>Implementation</dt><dd>Tiny Tapeout’s ttihp27a flow uses LibreLane, Yosys, OpenROAD, OpenSTA, Magic and KLayout. gdstk reads the final geometry for inspection.</dd>
         </dl>
         <h3>Reproduce the experiments</h3>
-        <p>Install the tools in the <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/experiments.md#reproduce">experiment guide</a>, then run these commands from the repository root.</p>
+        <p>Install the tools in the <a href="https://github.com/Unlighter/Signum/blob/main/docs/experiments.md#reproduce">experiment guide</a>, then run these commands from the repository root.</p>
 <pre><code>make archive
 make bench
 make bench-gates
@@ -250,20 +256,20 @@ make portrait</code></pre>
         <a href="portrait.html">60 MHz layout inspector <span>→</span></a>
         <a href="layout.html">50 MHz layout inspector <span>→</span></a>
         <a href="#margin">UART margin sweep <span>→</span></a>
-        <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/experiments.md">Experiment guide <span><i class="out" aria-hidden="true"></i></span></a>
+        <a href="https://github.com/Unlighter/Signum/blob/main/docs/experiments.md">Experiment guide <span><i class="out" aria-hidden="true"></i></span></a>
         <h3>60 MHz artwork files</h3>
-        <a href="https://github.com/Unlighter/ASIC-/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326">Build source <span>→</span></a>
-        <a href="https://raw.githubusercontent.com/Unlighter/ASIC-/main/evidence/60mhz/tt_submission.zip">Routed design (ZIP) <span>↓</span></a>
+        <a href="https://github.com/Unlighter/Signum/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326">Build source <span>→</span></a>
+        <a href="https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/60mhz/tt_submission.zip">Routed design (ZIP) <span>↓</span></a>
         <h3>v2.0.0 release files</h3>
-        <a href="https://github.com/Unlighter/ASIC-/releases/download/v2.0.0/Weave2-CMOS5L.zip">GDS and reports <span>↓</span></a>
-        <a href="Rivet-Map.zip" download>Offline map and studio <span>↓</span></a>
+        <a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Weave2-CMOS5L.zip">GDS and reports <span>↓</span></a>
+        <a href="Signum-Map.zip" download>Offline map and studio <span>↓</span></a>
         <a href="receipt.json" download>SHA-256 receipt <span>↓</span></a>
       </div>
     </aside>
   </div>
 </main>
 <footer><div class="wrap">
-  <div><strong>Rivet Weave 2</strong><br><a href="https://github.com/Unlighter">Unlighter</a> · <a href="https://github.com/Unlighter/ASIC-/blob/main/docs/verification.md#development-and-attribution">Development and AI use</a></div>
+  <div><strong>Signum</strong><br><a href="https://github.com/Unlighter">Aditya Bhoj</a> · <a href="https://github.com/Unlighter/Signum/blob/main/docs/verification.md#development-and-attribution">Development and AI use</a></div>
   <a href="#top">Back to top ↑</a>
 </div></footer>
 </body>

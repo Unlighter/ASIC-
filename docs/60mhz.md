@@ -1,6 +1,6 @@
-# Weave 2 at 60 MHz
+# Signum at 60 MHz
 
-[Open the full 3D die](https://unlighter.github.io/ASIC-/portrait.html) · [Run four UART senders](https://unlighter.github.io/ASIC-/studio.html#20) · [Exact build source](https://github.com/Unlighter/ASIC-/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326) · [Tiny Tapeout build](https://github.com/Unlighter/ASIC-/actions/runs/52692654229)
+[Open the full 3D die](https://unlighter.github.io/Signum/portrait.html) · [Run four UART senders](https://unlighter.github.io/Signum/studio.html#20) · [Exact build source](https://github.com/Unlighter/Signum/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326) · [Tiny Tapeout build](https://github.com/Unlighter/Signum/actions/runs/52692654229)
 
 The artwork build uses the same four-station instruction set and the same four 256 × 32 SRAMs as v2.0.0. The original 50 MHz submission remains at the repository root so the [public draw](trial.md) and its released hardware can be verified. The 60 MHz builds are separate physical implementations. The branch names below identify experiments. Use the linked commit IDs for reproducibility.
 
@@ -12,11 +12,11 @@ The original slow corner had 2.941 ns to spare at 20 ns. Shortening the period t
 
 | Build | Period | Worst setup | Worst hold | Typical core estimate |
 |---|---:|---:|---:|---:|
-| [Original release](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) | 20 ns | +2.941 ns | +0.226 ns | 12.554 mW |
-| [Plain 60 MHz](https://github.com/Unlighter/ASIC-/actions/runs/52690736257) | 16.666 ns | +1.899 ns | +0.232 ns | 15.070 mW |
-| [Portrait 60 MHz](https://github.com/Unlighter/ASIC-/actions/runs/52692654229) | 16.666 ns | +2.182 ns | +0.045 ns | 15.377 mW |
+| [Original release](https://github.com/Unlighter/Signum/actions/runs/52585947932) | 20 ns | +2.941 ns | +0.226 ns | 12.554 mW |
+| [Plain 60 MHz](https://github.com/Unlighter/Signum/actions/runs/52690736257) | 16.666 ns | +1.899 ns | +0.232 ns | 15.070 mW |
+| [Portrait 60 MHz](https://github.com/Unlighter/Signum/actions/runs/52692654229) | 16.666 ns | +2.182 ns | +0.045 ns | 15.377 mW |
 
-Both 60 MHz builds use the official Tiny Tapeout ttihp27a action. The plain build at [c675388](https://github.com/Unlighter/ASIC-/tree/c675388d0446d8b30ff1b571f1ad1243453db7d7) has the more comfortable hold margin. The [portrait build](../evidence/60mhz) improves setup at the cost of a smaller positive hold margin. These are extracted static timing and estimated activity figures. Board and silicon performance remain unmeasured.
+Both 60 MHz builds use the official Tiny Tapeout ttihp27a action. The plain build at [c675388](https://github.com/Unlighter/Signum/tree/c675388d0446d8b30ff1b571f1ad1243453db7d7) has the more comfortable hold margin. The [portrait build](../evidence/60mhz) improves setup at the cost of a smaller positive hold margin. These are extracted static timing and estimated activity figures. Board and silicon performance remain unmeasured.
 
 | Portrait corner | Setup | Hold |
 |---|---:|---:|
@@ -28,11 +28,11 @@ The fast SRAM model uses −55 °C. Both layouts report zero setup, hold, slew, 
 
 ## Inspect the artwork
 
-The illustrated floorplan reserves a 177.60 × 264.60 µm region centered on (862.08, 355.32) µm. The pinless block contains 1,837 rectangles on Metal2. It leaves the upper two routing layers open. Its [drawing source and generator](https://github.com/Unlighter/ASIC-/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326/art) are specific to that branch. The illustration is a generated monochrome interpretation of a supplied reference. The underlying character is third-party material. Confirm reproduction rights before using this version for fabrication or a competition submission.
+The illustrated floorplan reserves a 177.60 × 264.60 µm region centered on (862.08, 355.32) µm. The pinless block contains 1,837 rectangles on Metal2. It leaves the upper two routing layers open. Its [drawing source and generator](https://github.com/Unlighter/Signum/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326/art) are specific to that branch. The illustration is a generated monochrome interpretation of a supplied reference. The underlying character is third-party material. Confirm reproduction rights before using this version for fabrication or a competition submission.
 
 The [checker](../tools/portrait.py) clips the final Metal2 geometry in the macro footprint and takes the symmetric difference against the placed mask. Both GDS and OASIS contain 18,462.4704 µm² of artwork and zero difference at 1 nm precision. The browser and GLB exports reconstruct 4,391,421 drawing rectangles across seven layers. Vertical spacing and the overview’s density colors aid inspection.
 
-Open the [full die](https://unlighter.github.io/ASIC-/portrait.html) for an initial top view of the center with only Metal2 visible. Switch to **SRAM edge** to restore all layers, or use the individual controls. For [Tiny Tapeout’s 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/ASIC-/portrait.oas&pdk=ihp-sg13cmos5l), load the [OASIS file](../evidence/60mhz/Weave2.oas) and isolate Metal2.
+Open the [full die](https://unlighter.github.io/Signum/portrait.html) for an initial top view of the center with only Metal2 visible. Switch to **SRAM edge** to restore all layers, or use the individual controls. For [Tiny Tapeout’s 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/Signum/portrait.oas&pdk=ihp-sg13cmos5l), load the [OASIS file](../evidence/60mhz/Weave2.oas) and isolate Metal2.
 
 ## Reproduce the checks
 
@@ -45,7 +45,7 @@ python3 tools/layout.py --portrait
 python3 test/layout_check.py --portrait
 ```
 
-The [official submission ZIP](../evidence/60mhz/tt_submission.zip) is unmodified. It includes the routed netlist, SPEF, both layout streams, statistics, design inputs and the build identity. To rerun the physical action from the [source commit](https://github.com/Unlighter/ASIC-/commit/d96cf0b1659e17c1d779c9438d73bd93a662e326), select the gds workflow on experiment/portrait. Only the physical inputs are authoritative within that source snapshot. Its older README and released-chip experiments describe the 50 MHz baseline. See this page for the new results.
+The [official submission ZIP](../evidence/60mhz/tt_submission.zip) is unmodified. It includes the routed netlist, SPEF, both layout streams, statistics, design inputs and the build identity. To rerun the physical action from the [source commit](https://github.com/Unlighter/Signum/commit/d96cf0b1659e17c1d779c9438d73bd93a662e326), select the gds workflow on experiment/portrait. Only the physical inputs are authoritative within that source snapshot. Its older README and released-chip experiments describe the 50 MHz baseline. See this page for the new results.
 
 Host and station tests use a 16.666 ns test clock. Interface-specific tests keep their required clocks, including Ethernet at 50 MHz and USB at 24 or 48 MHz. Do not speed up a wire format by changing the system clock without retiming its program.
 

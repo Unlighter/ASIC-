@@ -1,9 +1,15 @@
 <!doctype html>
+<!--
+Copyright (c) 2026 Aditya Bhoj
+SPDX-License-Identifier: Apache-2.0
+
+Signum - Offline architecture and verification map.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rivet · Weave 2 · 65 MHz diagrams</title>
+<title>Signum · 65 MHz diagrams</title>
 <style>
 :root{color-scheme:dark;--line:#30363d;--text:#d1d7de;--muted:#aeb6c0}
 *{box-sizing:border-box}
@@ -86,7 +92,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);gap:16px}
 </head>
 <body>
 <header>
-  <strong>Rivet · Weave 2 · 65 MHz</strong>
+  <strong>Signum · 65 MHz</strong>
   <div id="map-tools">
     <select id="sheet" aria-label="Diagram">
       <option value="chip">Architecture</option>
@@ -135,7 +141,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);gap:16px}
   </footer>
 </main>
 <div id="load" role="status" hidden>Starting the studio and running the bridge…</div>
-<iframe hidden id="studio" title="Weave 2 protocol studio"></iframe>
+<iframe hidden id="studio" title="Signum protocol studio"></iframe>
 <!--MAP-->
 <noscript>Enable JavaScript to use the diagrams and the embedded studio.</noscript>
 <script>

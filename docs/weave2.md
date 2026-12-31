@@ -1,22 +1,22 @@
-# Rivet Weave 2
+# Signum
 
-**What happens if one bit changes on the wire?** Download [the offline studio](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Weave.html) and open it in a recent Chromium browser. Choose **Ethernet · clean FCS** and press **Run**. On UIO0 and UIO1 the reply starts after the complete input frame. Select **Markers & events**. M0 is high for all 288 reply clocks. Switch to **Ethernet · injected error** and run again. B counts the rejection, D counts the injection and A stays silent.
+**What happens if one bit changes on the wire?** Download [the offline studio](https://raw.githubusercontent.com/Unlighter/Signum/main/lab/Signum.html) and open it in a recent Chromium browser. Choose **Ethernet · clean FCS** and press **Run**. On UIO0 and UIO1 the reply starts after the complete input frame. Select **Markers & events**. M0 is high for all 288 reply clocks. Switch to **Ethernet · injected error** and run again. B counts the rejection, D counts the injection and A stays silent.
 
 Both examples execute the same four programs. In the injected version a bit flips at symbol 124 before the CRC calculation. Clear bit 5 of the receiver mode by changing 47 to 15 and rerun. The reply returns. To change the payload, build a different [reply program](../weave/v2/rmii.py) and paste it into station A.
 
 ## Submission
 
-The [65 MHz candidate](65mhz.md) uses the [build #23 configuration](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [root project](../info.yaml) preserves the 50 MHz baseline. Both target `tt_um_unlighter_weave2`. Each processor has a private 256 × 32 SRAM. The four stations share a byte ring, a dual-slot flash loader and a programmable two-bit receiver. The [pin guide](info.md) covers reset and external connections. [Earlier architectures](history.md) have separate pinouts and results. [Development and AI use](verification.md#development-and-attribution) apply to this version.
+The [65 MHz candidate](65mhz.md) uses the [build #23 configuration](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [root project](../info.yaml) preserves the 50 MHz baseline. Both target `tt_um_unlighter_weave2`. Each processor has a private 256 × 32 SRAM. The four stations share a byte ring, a dual-slot flash loader and a programmable two-bit receiver. The [pin guide](info.md) covers reset and external connections. [Earlier architectures](history.md) have separate pinouts and results. [Development and AI use](verification.md#development-and-attribution) apply to this version.
 
 ### Physical evidence
 
-[Build #23](65mhz.md#official-checks) passed 10 prechecks and 33 functional gate cases. Its worst setup and hold margins at 65 MHz were +1.801 ns and +0.143 ns. [Explore the 65 MHz layout](https://unlighter.github.io/ASIC-/portrait65.html).
+[Build #23](65mhz.md#official-checks) passed 10 prechecks and 33 functional gate cases. Its worst setup and hold margins at 65 MHz were +1.801 ns and +0.143 ns. [Explore the 65 MHz layout](https://unlighter.github.io/Signum/portrait65.html).
 
 ### Archived 50 MHz release
 
-[Open Weave 2 in the Tiny Tapeout 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l). The URL pins the [OASIS file](../evidence/Weave2.oas) to a Git commit. If loading the model directly fails, download the file and drop it on [the viewer](https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l). Look for `tt_um_unlighter_weave2` at the top left. Use a browser with WebGL enabled. Initial processing can take a while on machines without hardware acceleration.
+[Open Signum in the Tiny Tapeout 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l). The URL pins the [OASIS file](../evidence/Weave2.oas) to a Git commit. If loading the model directly fails, download the file and drop it on [the viewer](https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l). Look for `tt_um_unlighter_weave2` at the top left. Use a browser with WebGL enabled. Initial processing can take a while on machines without hardware acceleration.
 
-The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) produced an 8×4 IHP SG13CMOS5L layout with four SRAMs. [Download the archive](../evidence/Weave2-CMOS5L.zip) or [inspect the receipt](../evidence/receipt.json). The archive includes the exact root design inputs, routed netlist, SPEF, GDS, OASIS, LEF, timing summaries, power connectivity and precheck and gate test reports.
+The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/Signum/actions/runs/52585947932) produced an 8×4 IHP SG13CMOS5L layout with four SRAMs. [Download the archive](../evidence/Weave2-CMOS5L.zip) or [inspect the receipt](../evidence/receipt.json). The archive includes the exact root design inputs, routed netlist, SPEF, GDS, OASIS, LEF, timing summaries, power connectivity and precheck and gate test reports.
 
 | Nominal interconnect, 20 ns clock | Worst setup slack | Worst hold slack |
 |---|---:|---:|
@@ -24,11 +24,11 @@ The [50 MHz Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52
 | Typical, 1.20 V, 25 °C | +9.194 ns | +0.467 ns |
 | Slow, 1.08 V, 125 °C | +2.941 ns | +0.865 ns |
 
-The fast SRAM library uses −55 °C. The build reports zero final routing, KLayout DRC, LVS, antenna, power-grid, fanout, slew and capacitance violations. KLayout is the DRC engine for this build. The separate GDS check finds physical overlap at all 416 SRAM supply pins and verifies all 36 LEF supply trunks against Metal4 drawing and pin layers. All [ten prechecks](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735726) and [13 functional gate tests](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735697) passed. The latter include flash startup and fallback, USB at both speeds, Ethernet, the programmable receiver and the four-station capacity and isolation tests.
+The fast SRAM library uses −55 °C. The build reports zero final routing, KLayout DRC, LVS, antenna, power-grid, fanout, slew and capacitance violations. KLayout is the DRC engine for this build. The separate GDS check finds physical overlap at all 416 SRAM supply pins and verifies all 36 LEF supply trunks against Metal4 drawing and pin layers. All [ten prechecks](https://github.com/Unlighter/Signum/actions/runs/52585947932/job/162760735726) and [13 functional gate tests](https://github.com/Unlighter/Signum/actions/runs/52585947932/job/162760735697) passed. The latter include flash startup and fallback, USB at both speeds, Ethernet, the programmable receiver and the four-station capacity and isolation tests.
 
 The [additional replay](../weave/v2/gates.py) clocks the exact archived Verilog netlist with functional cell models. It serially uploads each of the eight built-in studio projects and the mode 2 serial bridge. It checks UO, UIO data and UIO enables against [RTL trace hashes](../evidence/captures.json) after each launch. For the bridge, all 27,040 observations of these pins agree with the closed-loop RTL test. These checks exclude propagation delays. The separate timing analysis above uses extracted parasitics.
 
-[An earlier 60 MHz attempt](https://github.com/Unlighter/ASIC-/actions/runs/52316993818) failed setup by 2.87 ns and left routing and DRC errors. At 50 MHz a [previous revision](https://github.com/Unlighter/ASIC-/actions/runs/52499726072) passed precheck with one transition and two load violations. Excluding the weakest buffer fixed those electrical limits. Shorter clock trunks and extra hold margin resolved the remaining hold failure. The table describes the released layout only. Pad timing, board interoperability and fabricated silicon remain unmeasured.
+[An earlier 60 MHz attempt](https://github.com/Unlighter/Signum/actions/runs/52316993818) failed setup by 2.87 ns and left routing and DRC errors. At 50 MHz a [previous revision](https://github.com/Unlighter/Signum/actions/runs/52499726072) passed precheck with one transition and two load violations. Excluding the weakest buffer fixed those electrical limits. Shorter clock trunks and extra hold margin resolved the remaining hold failure. The table describes the released layout only. Pad timing, board interoperability and fabricated silicon remain unmeasured.
 
 Run from the repository root with Python, gdstk 1.0.3 and NumPy. The archive check compares the project inputs with the release and runs offline. The gate replay downloads two digest-checked IHP cell libraries. The gate replay uses Icarus and sigrok-cli. The tour uses Chromium, Playwright and FFmpeg.
 
@@ -95,17 +95,17 @@ PYTHONPATH=weave python3 weave/v2/usb_in.py 127 15 --data ff > build/data.w
 PYTHONPATH=weave python3 weave/v2/usb_in.py 127 15 --low-speed > build/nak.w
 ```
 
-The first image samples a full-speed IN token at four clocks per bit using 48 MHz. The second samples low speed at sixteen clocks per bit using 24 MHz. UIO0 is D+ and UIO1 is D−. The programs match one compiled token including sync, PID, address, endpoint, CRC5, stuffing and EOP. They check the two wires on successive clocks in each cell. A mismatch enters a timed recovery handler. Replies use stuffed NRZI and either NAK or DATA0 with a compiled CRC16. The compiler checks the 256-word limit after stuffing. The tests assume aligned digital inputs. This does not establish USB compliance, clock recovery, arbitrary packet parsing, handshake retries or enumeration on Weave 2.
+The first image samples a full-speed IN token at four clocks per bit using 48 MHz. The second samples low speed at sixteen clocks per bit using 24 MHz. UIO0 is D+ and UIO1 is D−. The programs match one compiled token including sync, PID, address, endpoint, CRC5, stuffing and EOP. They check the two wires on successive clocks in each cell. A mismatch enters a timed recovery handler. Replies use stuffed NRZI and either NAK or DATA0 with a compiled CRC16. The compiler checks the 256-word limit after stuffing. The tests assume aligned digital inputs. This does not establish USB compliance, clock recovery, arbitrary packet parsing, handshake retries or enumeration on Signum.
 
 ### Ethernet at two bits per clock
 
 With the system clock at 50 MHz the interface carries 100 Mbit/s in each direction. The test peer supplies a clean valid interval and aligned pairs like an RMII receiver. It sends seven 55 bytes, D5, a 60-byte Ethernet II body and a four-byte FCS. The receiver checks the first 32 pairs, CRC residue DEBB20E3 and EtherType 88B5. The field begins at pair 80 and its register value is B588. Configure limit 288 and mode 15 decimal.
 
 ```sh
-PYTHONPATH=weave python3 weave/v2/rmii.py --payload 5249564554 > build/answer.w
+PYTHONPATH=weave python3 weave/v2/rmii.py --payload 5349474e554d > build/answer.w
 ```
 
-The compiler turns a reply into a sequence of drive instructions and timed holds. A waits for acceptance, leaves an idle interval, then sends 288 pairs on UIO1:0 with UO1 high. The default reply fits 60 words. It has fixed addresses and payload. Incoming frames during transmission are not queued. The pin test checks the complete frame, a 57-clock gap, FCS residue and silence after the selected fault. Physical use requires an external PHY and appropriate handling of carrier, clock and valid. There is no analog front end, CRS_DV reconciliation or full MAC.
+The compiler turns a reply into a sequence of drive instructions and timed holds. A waits for acceptance, leaves an idle interval, then sends 288 pairs on UIO1:0 with UO1 high. The default payload is ASCII `SIGNUM` and the reply uses 64 instruction words. The studio replay retains the original five-byte payload so its pin trace matches the archived capture. It has fixed addresses and payload. Incoming frames during transmission are not queued. The pin test checks the complete frame, a 57-clock gap, FCS residue and silence after the selected fault. Physical use requires an external PHY and appropriate handling of carrier, clock and valid. There is no analog front end, CRS_DV reconciliation or full MAC.
 
 ## Connect UART, SPI and I²C in one image
 
@@ -141,7 +141,7 @@ The [31 regression cases](../evidence/routes.json) include structured sources, a
 
 ## Debug and reproduce
 
-The [studio](../lab/Weave.html) is a single downloadable HTML file. Its 20 presets include the original eight demonstrations and [twelve new tests](experiments.md). The map also includes a separate bridge project. It compiles four programs, lists words and source lines, simulates all four stations together, breaks on PC, saves projects and exports VCD, SPI or two-slot flash. A straight-line timed block uses `.rate`, `.at` and `.end` to align instructions to absolute symbol deadlines rounded to the nearest clock. Variable control flow inside the block is rejected. This is a local schedule check. Other paths can still jump into the block.
+The [studio](../lab/Signum.html) is a single downloadable HTML file. Its 20 presets include the original eight demonstrations and [twelve new tests](experiments.md). The map also includes a separate bridge project. It compiles four programs, lists words and source lines, simulates all four stations together, breaks on PC, saves projects and exports VCD, SPI or two-slot flash. A straight-line timed block uses `.rate`, `.at` and `.end` to align instructions to absolute symbol deadlines rounded to the nearest clock. Variable control flow inside the block is rejected. This is a local schedule check. Other paths can still jump into the block.
 
 Yosys lowers the complete digital top to 17,783 combinational operations and 2,029 flip-flops for the browser. These counts describe the simulator. Four synchronous memories are modeled separately. WebAssembly uses two-state values with unknowns mapped to zero. Fast preload deposits idle SRAM, metadata and receiver settings directly. Serial upload exercises the SPI input. Flash boot reads the two-slot image through the simulated pins. The original eight examples match Icarus for 3,591 output samples, each covering UO, UIO data and UIO enables. Sigrok separately checks the SPI byte and both USB replies.
 
@@ -160,7 +160,7 @@ PYTHONPATH=weave:tools python3 weave/v2/challenge.py --seed 0x01234567 --count 2
 
 [The separate mutation campaign](../evidence/mutations.json) records the first externally visible difference for 40 flash and 70 receiver edits. The operator list comes from [the shared generator](../test/mutations.py). Two structural reset-loop edits are excluded. One breaks loop termination in simulation. Two data-path changes survived the initial suite. A high-to-low injected bit and disabling reception while valid remains high now expose them. This measures observable differences from the baseline, including status changes. It does not imply complete error coverage.
 
-The board-neutral [ECP5 route](https://github.com/Unlighter/ASIC-/actions/runs/52624665919/job/162847625349) used 7,148 of 24,288 combinational sites and four DP16KD blocks. An earlier build on the default speed grade missed the 50 MHz constraint at 46.42 MHz. With the revised permission logic and speed grade 8 the routed estimate reached 69.02 MHz. A physical board, pin constraints and a measured clock remain outstanding.
+The board-neutral [ECP5 route](https://github.com/Unlighter/Signum/actions/runs/52624665919/job/162847625349) used 7,148 of 24,288 combinational sites and four DP16KD blocks. An earlier build on the default speed grade missed the 50 MHz constraint at 46.42 MHz. With the revised permission logic and speed grade 8 the routed estimate reached 69.02 MHz. A physical board, pin constraints and a measured clock remain outstanding.
 
 ## Local hardening and the six-hour limit
 

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Waveform illustrations from checked pin samples.
+
 """Draw pin states from simulated output data and enables after checking trace digests."""
 from argparse import ArgumentParser
 from pathlib import Path
@@ -16,7 +21,7 @@ PLOTS = [
 def diagram():
     evidence = json.loads(Path("evidence/trial.json").read_text())
     rows = ['<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="494" viewBox="0 0 1000 494">',
-            '<title>Rivet RTL pin captures from the four drawn protocols</title>',
+            '<title>Signum RTL pin captures from the four drawn protocols</title>',
             '<rect width="1000" height="494" fill="#10151b"/>',
             '<g font-family="monospace" font-size="14" fill="#f2f6fa">']
     y = 29

@@ -1,3 +1,10 @@
+/-
+Copyright (c) 2026 Aditya Bhoj
+SPDX-License-Identifier: Apache-2.0
+
+Signum - Timing bounds for the UART sample schedule.
+-/
+
 import Std
 
 /- Integer sampling model for the 8N1 sweep. Time zero is the start edge.

@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Mailbox and station interconnect assertions.
+ */
+
 // Check actual top-level wiring, including wrap-around and simultaneous
     // host activity. A valid consumer never reads an empty slot.
     genvar k;

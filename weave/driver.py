@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Host commands for loading, delegating and launching stations.
+
 """Emit (command, data) writes. Pass a tools.host.Port to apply on hardware."""
 
 

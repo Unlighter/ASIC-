@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Cycle-by-cycle browser and RTL comparison.
+
 """Cross-check the workbench against the Python tools and Icarus, clock by clock."""
 from pathlib import Path
 from hashlib import sha256
@@ -114,5 +119,5 @@ if __name__=="__main__":
                     "weave/v2/replay.v",*work.glob("[a-z]*.v")],check=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium") or shutil.which("google-chrome"))
-        exercise(browser,Path(sys.argv[1]) if len(sys.argv)>1 else work/"Weave.html")
+        exercise(browser,Path(sys.argv[1]) if len(sys.argv)>1 else work/"Signum.html")
         browser.close()

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Independent checks of the serial bridge captures.
+
 """Decode the closed-loop adapter captures without consulting the station model."""
 from hashlib import sha256
 import json
@@ -53,7 +58,7 @@ def check(mode):
 
 def compare_browser(browser,mode,expected):
     page = browser.new_page()
-    page.set_content(Path("lab/Weave.html").read_text())
+    page.set_content(Path("lab/Signum.html").read_text())
     page.wait_for_function("document.getElementById('status').textContent==='Clock 535'")
     page.set_input_files("#file",work/f"adapter-{mode}.json")
     page.wait_for_function("trace.length===1")

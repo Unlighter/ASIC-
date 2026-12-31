@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - XBee API frame monitor.
+
 # XBee unescaped API frame. Restrict length to 1..255 and report type.
 sync: recv r0 a
       xori r0 126

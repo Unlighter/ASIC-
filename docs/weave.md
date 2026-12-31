@@ -1,4 +1,4 @@
-# Weave 2 instruction set
+# Signum instruction set
 
 [Hardware](../src/) · [Program the chip](weave2.md#program-the-chip) · [Assembler](../weave/asm.py) · [Verification](verification.md)
 

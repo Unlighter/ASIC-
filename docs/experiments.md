@@ -1,10 +1,10 @@
 # What can the released chip do with new programs?
 
-The baseline is [v2.0.0](https://github.com/Unlighter/ASIC-/releases/tag/v2.0.0). The [experiment workflow](../.github/workflows/bench.yml) checks the hardware inputs, assembler, capture fixture, archive and selection rules before testing. No changes to the memory size, pin assignments or instruction set enter the trial.
+The baseline is [v2.0.0](https://github.com/Unlighter/Signum/releases/tag/v2.0.0). The [experiment workflow](../.github/workflows/bench.yml) checks the hardware inputs, assembler, capture fixture, archive and selection rules before testing. The [baseline check](../tools/frozen.py) accounts for the name and comment changes described in [verification](verification.md). No changes to the memory size, pin assignments or instruction set enter the trial.
 
 ## A public draw, then ten transmitters
 
-[Publish the rules](trial.md), wait for the [specified round](../evidence/round.json), then derive four choices and payloads. The [commit](https://github.com/Unlighter/ASIC-/commit/ed82cb9ae3ee892677b6134d812dc29196836eb4) is visible in a [workflow run](https://github.com/Unlighter/ASIC-/actions/runs/52630050177) started before the round. This makes the selection reproducible. It cannot prove when anyone first thought about a protocol.
+[Publish the rules](trial.md), wait for the [specified round](../evidence/round.json), then derive four choices and payloads. The [commit](https://github.com/Unlighter/Signum/commit/ed82cb9ae3ee892677b6134d812dc29196836eb4) is visible in a [workflow run](https://github.com/Unlighter/Signum/actions/runs/52630050177) started before the round. This makes the selection reproducible. It cannot prove when anyone first thought about a protocol.
 
 ![Actual RTL pin windows with decoder output](drawn-pins.svg)
 
@@ -39,7 +39,7 @@ An [independent interpreter](../bench/lockstep.py) drives [one RTL engine](../be
 
 ## Power and activity
 
-[OpenSTA reports](../evidence/power) from the [original flow](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) estimate 12.554 mW at 1.20 V and 25 °C, 15.913 mW at the fast corner and 10.098 mW at the slow corner. The reports use estimated activity at 50 MHz and exclude board power. None is a silicon measurement.
+[OpenSTA reports](../evidence/power) from the [original flow](https://github.com/Unlighter/Signum/actions/runs/52585947932) estimate 12.554 mW at 1.20 V and 25 °C, 15.913 mW at the fast corner and 10.098 mW at the slow corner. The reports use estimated activity at 50 MHz and exclude board power. None is a silicon measurement.
 
 A separate [experiment](../bench/power.py) replays two UART characters per active transmitter and counts rises on known functional-gate nets over 800 clocks. It joins 25,108 of 27,599 SPEF nets to the trace and sums grounded wire capacitance times 1.2 V squared per rise. The [energy per clock](../evidence/power/activity.json) is 8.3569 pJ with zero transmitters, 8.3992 pJ with one and 8.5416 pJ with four. It excludes unobserved nets, coupling, internal cell energy, leakage, pad loads and delay-dependent glitches. Do not add this partial estimate to the OpenSTA totals.
 
@@ -47,7 +47,7 @@ A separate [experiment](../bench/power.py) replays two UART characters per activ
 
 At the slow corner, can all four stations still drive two characters at the expected instants? The [replay](../bench/timing.py) serially uploads a short loop with the SPI interface. It measures two 0x55 characters per transmitter at 40 clocks per bit. At 50 MHz this is 1.25 Mbaud. All 802 observations match the expected data, direction and status. The 19 rising and falling transitions on UIO0 occur **3.999 to 4.061 ns** after their respective clock edges in this model.
 
-The source is the final nominal-interconnect slow SDF (1.08 V, 125 °C) from [run 52585947932](https://github.com/Unlighter/ASIC-/actions/runs/52585947932). The importer reads 68,553 IOPATH entries across 25,039 instances, including the SRAMs. It takes the largest rising and falling delays for each output separately and checks the driver and net names of 50,120 interconnect sinks. It ignores the open outputs on 60 dummy clock loads. The resulting 75,223 delays use picosecond resolution and Verilog inertial semantics.
+The source is the final nominal-interconnect slow SDF (1.08 V, 125 °C) from [run 52585947932](https://github.com/Unlighter/Signum/actions/runs/52585947932). The importer reads 68,553 IOPATH entries across 25,039 instances, including the SRAMs. It takes the largest rising and falling delays for each output separately and checks the driver and net names of 50,120 interconnect sinks. It ignores the open outputs on 60 dummy clock loads. The resulting 75,223 delays use picosecond resolution and Verilog inertial semantics.
 
 This reduction loses the individual input and condition dependence of cell paths. Timing checks, metastability and analog effects are outside the model. The official multi-corner static timing checks determine the clock claim. To regenerate the [compressed table](../evidence/slow.json.gz), extract the slow SDF under `runs/wokwi/final/sdf` from the GDS_logs artifact and run `python3 bench/timing.py --sdf PATH`. The program verifies the hashes of the original SDF and the reduced data.
 

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Differential tests for generated symbol detectors.
+
 """Compile new detector pairs and check them against a direct suffix oracle.
 
 Run on a frozen receiver and table compiler. The default seed is derived

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Studio replay against the routed netlist.
+
 """Compare all studio examples against the archived functional netlist."""
 import json
 from pathlib import Path

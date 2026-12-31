@@ -4,7 +4,7 @@ The [65 MHz build #23](65mhz.md) passed [all 33 official gate cases](../evidence
 
 | Chip | Original action | Expanded functional replay |
 |---|---|---|
-| 50 MHz release | [13 passed](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) | [33 passed, 0 skipped](../evidence/qualification/50.xml) |
+| 50 MHz release | [13 passed](https://github.com/Unlighter/Signum/actions/runs/52585947932) | [33 passed, 0 skipped](../evidence/qualification/50.xml) |
 | 60 MHz portrait | [13 passed](../evidence/60mhz/gates.xml) | [33 passed, 0 skipped](../evidence/qualification/60.xml) |
 
 ## What the tests exercise

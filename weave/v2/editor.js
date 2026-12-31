@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Station debugging, waveforms and project export.
+ */
+
 "use strict";
 const $=id=>document.getElementById(id);
 const hex=(n,k=2)=>n.toString(16).toUpperCase().padStart(k,"0");
@@ -160,7 +167,7 @@ function paint() {
 }
 function vcd() {
     const fields=["input","ui","out","oe","uo","events","pcA","pcB","pcC","pcD"];
-    let s="$timescale 1ps $end\n$scope module weave2 $end\n";
+    let s="$timescale 1ps $end\n$scope module signum $end\n";
     fields.forEach((f,i)=>s+="$var wire 8 "+String.fromCharCode(i+65)+" "+f+" $end\n");
     s+="$upscope $end\n$enddefinitions $end\n";
     trace.forEach((t,j)=>{
@@ -173,7 +180,7 @@ function vcd() {
 function download(name,data) {
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));
-    a.download="weave2."+name;a.click();
+    a.download="signum."+name;a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 }
 async function init() {

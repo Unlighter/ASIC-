@@ -1,4 +1,9 @@
-name: Weave 2
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Processor, protocol and physical verification.
+
+name: Signum
 on:
   workflow_dispatch:
   push:
@@ -109,7 +114,7 @@ jobs:
           python-version: '3.11'
       - run: pip install playwright==1.55.0 -r test/requirements.txt
       - run: make replay
-      - run: python3 weave/v2/labtest.py lab/Weave.html
+      - run: python3 weave/v2/labtest.py lab/Signum.html
       - run: python3 bench/gallery.py
       - run: make adapter
       - run: cmp build/weave2/adapter-2.json examples/weave2-bridge.json
@@ -117,7 +122,7 @@ jobs:
         with:
           name: circuit-studio
           path: |
-            build/weave2/Weave.html
+            build/weave2/Signum.html
             build/weave2/adapter-*.json
             build/weave2/*.raw
             build/weave2/*.txt

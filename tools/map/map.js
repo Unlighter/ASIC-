@@ -1,7 +1,14 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Map navigation, evidence panels and live simulation.
+ */
+
 "use strict";
 
 const $ = id => document.getElementById(id);
-const guide = "https://github.com/Unlighter/ASIC-/blob/main/docs/weave2.md";
+const guide = "https://github.com/Unlighter/Signum/blob/main/docs/weave2.md";
 const canvas = $("canvas");
 function escapeText(value) {
     const span = document.createElement("span");
@@ -94,7 +101,7 @@ const notes = {
         bus:"Both wires need pull-ups. The target stretches the first transfer by 137 clocks and rejects the second address. D issues STOP and the third transaction succeeds."
     },
     checks: {
-        rtl:"Build #23 uses commit " + reports.commit.slice(0,7) + ". The main branch keeps the 50 MHz Weave 2 hardware for earlier experiments.",
+        rtl:"Build #23 uses commit " + reports.commit.slice(0,7) + ". The main branch keeps the 50 MHz Signum hardware for earlier experiments.",
         config:"The source sets a 15.384 ns clock period, 0.250 ns clock uncertainty and 0.750 ns maximum transition. Tighter cell limits still apply.",
         proof:"Lean checks processor traces, flash launch and CRC folding. Yosys SAT checks selected station, receiver and ring properties. The proofs exclude physical timing.",
         sim:"Run make pins for portable memory and make ihp for the IHP models in the build #23 checkout.",
@@ -266,7 +273,7 @@ $("svg").onclick = () => {
     const a = document.createElement("a");
     const source = new XMLSerializer().serializeToString($("sheet-"+sheet).content.firstElementChild);
     a.href = URL.createObjectURL(new Blob([source], {type:"image/svg+xml"}));
-    a.download = "Rivet-"+sheet+".svg";
+    a.download = "Signum-"+sheet+".svg";
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };

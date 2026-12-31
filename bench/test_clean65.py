@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Negative tests for physical signoff.
+
 """Negative controls for the routed netlist and electrical acceptance checks."""
 import json
 import unittest

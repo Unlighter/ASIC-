@@ -1,7 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54">
-<g fill="none" stroke-linecap="round" stroke-width="4">
-<path stroke="#56d9cf" d="M6 43V14l8-8h24l9 9v9l-7 7H26"/>
-<path stroke="white" d="M15 46V15h19l4 4v2l-4 3H21l23 23"/>
-</g>
-<g fill="#56d9cf"><circle cx="6" cy="43" r="3.5"/><circle cx="32" cy="46" r="3.5"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54" fill="none">
+  <!--
+    Copyright (c) 2026 Aditya Bhoj
+    SPDX-License-Identifier: Apache-2.0
+    Signum - Project mark.
+  -->
+  <title>Signum</title>
+  <path d="M44 9H16L8 17V21L14 27H40L46 33V37L38 45H10"
+        stroke="white" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#56d9cf">
+    <circle cx="44" cy="9" r="4.5"/>
+    <circle cx="10" cy="45" r="4.5"/>
+    <circle cx="23" cy="18" r="2.5"/>
+    <circle cx="31" cy="36" r="2.5"/>
+  </g>
 </svg>

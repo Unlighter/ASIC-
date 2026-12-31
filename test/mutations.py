@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Single-site operator mutation catalogue.
+
 import re
 
 # Omit <= (also the Verilog assignment operator), part-select +: and

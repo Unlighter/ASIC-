@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Static site assembly from layout and replay results.
+
 """Build a self-contained GitHub Pages directory from checked layout and pin data."""
 from hashlib import sha256
 import json
@@ -78,9 +83,9 @@ def portrait():
     viewer = Path("lab/die-view.html").read_text()
     viewer = viewer.replace("/*GDS*/null", json.dumps(data)).replace("data.regions[1]", "data.regions[0]")
     viewer = viewer.replace("Inside the interconnect", "Portrait · Metal2 macro")
-    viewer = viewer.replace("These are three windows from the verified Rivet layout.",
+    viewer = viewer.replace("These are three windows from the verified Signum layout.",
                             "Standalone experimental macro, with local coordinates.")
-    viewer = viewer.replace("Projected metal layers from the routed Rivet layout",
+    viewer = viewer.replace("Projected metal layers from the routed Signum layout",
                             "Metal2 artwork geometry in the pinless block")
     viewer = viewer.replace("8 × 4 &nbsp; / &nbsp; ROUTED GEOMETRY", "STANDALONE MACRO")
     viewer = viewer.replace("lower left of the die", "lower left of the block")
@@ -93,7 +98,7 @@ def portrait():
 
 def lab():
     traces = {}
-    studio = Path("lab/Weave.html").read_text()
+    studio = Path("lab/Signum.html").read_text()
     from timing import PROGRAM
     before, rest = studio.split("const DEMOS=", 1)
     demos, end = json.JSONDecoder().raw_decode(rest)
@@ -135,9 +140,9 @@ def lab():
     }
     window.addEventListener("hashchange", loadExample);
     loadExample();"""))
-    with ZipFile("lab/Rivet-Map.zip") as archive:
-        (ROOT/"map.html").write_bytes(archive.read("Rivet-Map.html"))
-    for path in ["lab/Rivet-Map.zip", "evidence/Weave2.oas", "evidence/receipt.json",
+    with ZipFile("lab/Signum-Map.zip") as archive:
+        (ROOT/"map.html").write_bytes(archive.read("Signum-Map.html"))
+    for path in ["lab/Signum-Map.zip", "evidence/Weave2.oas", "evidence/receipt.json",
                  "docs/weave2-sram.jpg", "docs/uart-margin.svg"]:
         shutil.copy(path, ROOT)
 

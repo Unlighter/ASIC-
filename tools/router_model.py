@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Cycle model of the Relay processor.
+
 """One system clock of the Relay processor. The peer supplies queue replies."""
 class Router:
     def __init__(self):

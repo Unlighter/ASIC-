@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Modbus RTU interoperability over a pseudo-terminal.
+
 """An unmodified libmodbus RTU client talks to all four simulated stations over a PTY."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor

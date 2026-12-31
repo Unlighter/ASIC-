@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Lossless geometry checks for the HTML and GLB viewers.
+
 """Reconstruct every drawing rectangle from the browser map and the GLB."""
 from argparse import ArgumentParser
 from base64 import b64decode
@@ -59,7 +64,7 @@ def check(work, name):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     build = cli.add_mutually_exclusive_group()
-    build.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
+    build.add_argument("--weave2", action="store_true", help="Signum is the default")
     build.add_argument("--portrait", action="store_true")
     build.add_argument("--65mhz", dest="faster", action="store_true")
     build.add_argument("--clean65", action="store_true")

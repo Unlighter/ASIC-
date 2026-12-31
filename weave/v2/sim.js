@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - WebAssembly simulation and pin sampling.
+ */
+
 /* Keep all control, pin synchronizers, handshakes and CPU logic in the
    synthesized circuit. The debugger can preload an idle image directly. */
 "use strict";

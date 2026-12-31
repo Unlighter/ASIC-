@@ -1,3 +1,10 @@
+/-
+Copyright (c) 2026 Aditya Bhoj
+SPDX-License-Identifier: Apache-2.0
+
+Signum - Processor transitions and correspondence with extracted RTL.
+-/
+
 -- Independent specification of one station's processor. Inputs include
 -- arbitrary instruction bits, hazards, debug selection and reset each cycle.
 abbrev State := BitVec 199

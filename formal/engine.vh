@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Instruction retirement and fault assertions.
+ */
+
 wire executing = active && !reset && !stop && !pause;
     wire aborted = executing && (!legal || op == 31 || op == 24 ||
         (op == 27 && pin != ins[20]) || (blocked && age >= ins[11:0]));

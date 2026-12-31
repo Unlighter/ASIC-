@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Build 23 buffer and netlist comparison.
+
 """Check the five physical repairs and the full 65 MHz acceptance criteria offline."""
 import gzip
 from hashlib import sha256

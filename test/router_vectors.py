@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Cycle comparison for byte-stream programs.
+
 """Protocol peers drive the Python model, then Icarus checks every cycle."""
 from collections import deque
 from pathlib import Path

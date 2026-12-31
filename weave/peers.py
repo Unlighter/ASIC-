@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - External peers for the SPI and station pin tests.
+
 """Pin-only tests. No simulator memory access or instruction injection."""
 import os
 import cocotb

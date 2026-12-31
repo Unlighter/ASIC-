@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Modbus RTU register-read monitor.
+
 # Monitor aligned eight-byte FC03 requests. Accept unit 1, quantity 1.
 # Return the starting register address on B only for a zero CRC residue.
 start: li r0 255

@@ -1,3 +1,10 @@
+/-
+Copyright (c) 2026 Aditya Bhoj
+SPDX-License-Identifier: Apache-2.0
+
+Signum - Byte ALU reference operations.
+-/
+
 -- Independent operations for the eight-bit station ALU.
 def action (f : BitVec 4) (x y : BitVec 8) : BitVec 8 :=
   if f = 0 then y else if f = 1 then x+y else if f = 2 then x-y

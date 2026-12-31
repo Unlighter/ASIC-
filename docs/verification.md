@@ -1,6 +1,6 @@
-# Verifying Rivet Weave 2
+# Verifying Signum
 
-Start with the [65 MHz report](65mhz.md) and [build #23 inputs](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [README](../README.md#run-the-65-mhz-source) shows how to run all 33 cases with either SRAM model at that exact revision. Use `python3 bench/clean65.py` on `main` to check the archived result.
+Start with the [65 MHz report](65mhz.md) and [build #23 inputs](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [README](../README.md#run-the-65-mhz-source) shows how to run all 33 cases with either SRAM model at that exact revision. Use `python3 bench/clean65.py` on `main` to check the archived result.
 
 The [root configuration](../info.yaml) on `main` preserves the 50 MHz release. Both layouts use `tt_um_unlighter_weave2`. The commands below run from the repository root on `main`. The [history page](history.md) records earlier implementations.
 
@@ -60,7 +60,7 @@ These arguments cover specific digital properties. They assume the documented re
 
 The [GDS workflow](../.github/workflows/gds.yaml) uses the official Tiny Tapeout `ttihp27a` action and runs its precheck and gate jobs on the same build. The [archive](../evidence/Weave2-CMOS5L.zip) includes the routed layout and reports. The [receipt](../evidence/receipt.json) identifies the build commit, workflow and hashes. For the measured setup and hold margins, see [physical evidence](weave2.md#physical-evidence).
 
-Tiny Tapeout built [commit `595a305`](https://github.com/Unlighter/ASIC-/commit/595a3053318c2f54e69198871d07fc1ecd84cbb5) in [run 52585947932](https://github.com/Unlighter/ASIC-/actions/runs/52585947932). The release adds the resulting files and reorganizes the supporting tools and documentation. All 39 tracked build and gate-test inputs match that commit. The [packager](../weave/v2/release.py) compares those files against Git when preparing the archive. The offline check uses their recorded SHA-256 digests and checks the standalone [3D layout](../evidence/Weave2.oas) against the archived OASIS bytes.
+Tiny Tapeout built [commit `595a305`](https://github.com/Unlighter/Signum/commit/595a3053318c2f54e69198871d07fc1ecd84cbb5) in [run 52585947932](https://github.com/Unlighter/Signum/actions/runs/52585947932). The release adds the resulting files and reorganizes the supporting tools and documentation. The original receipt covers 39 build and gate-test inputs. For this release, [the comparison code](../tools/frozen.py) removes only the leading Signum notices, restores the original title in the metadata and pin guide, and restores an obsolete SRAM comment. It then checks the original bytes against the receipt. The archived files are unchanged. New builds require an exact match without this conversion. The [packager](../weave/v2/release.py) compares those files against Git when preparing the archive. The offline check uses their recorded SHA-256 digests and checks the standalone [3D layout](../evidence/Weave2.oas) against the archived OASIS bytes.
 
 To reproduce the evidence bundle from the original run, download the four artifacts as ZIPs. Run this in a Git checkout that includes the build commit. The command replaces the local bundle, viewer file and receipt.
 

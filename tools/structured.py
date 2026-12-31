@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Compiler for structured byte-stream programs.
+
 """Compile structured byte programs to Relay assembly without running user code."""
 import argparse
 import ast

@@ -1,4 +1,9 @@
-"""Prepare Weave 2 for portable simulation, formal checks and FPGA synthesis.
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Portable SRAM substitution for the station array.
+
+"""Prepare Signum for portable simulation, formal checks and FPGA synthesis.
 
 Tiny Tapeout compiles src/ directly. Only the SRAM macro and its port buffers
 need a substitute when building without the physical cell library.

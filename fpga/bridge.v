@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - FPGA synthesis and placement wrapper.
+ */
+
 // Board-neutral wrapper for a placement experiment. Supply real pin
 // constraints and check electrical compatibility before programming a board.
 `default_nettype none

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Self-contained browser studio builder.
+
 """Build a network-independent workbench from the circuit, examples and editor."""
 from pathlib import Path
 import binascii
@@ -23,9 +28,11 @@ def examples():
     frame = b"\x55"*7+b"\xd5"+body+binascii.crc32(body).to_bytes(4,"little")
     pairs = [(b>>k)&3 for b in frame for k in range(0,8,2)]
     lines = [f"{i+8} {x<<6:02x} 80" for i,x in enumerate(pairs) if not i or pairs[i-1]!=x]
+    # Keep the payload used to record the archived Ethernet pin traces.
+    captured_reply = responder(reply(b"RIVET"))
     for fault in [False,True]:
         yield dict(title="Ethernet · "+("injected error" if fault else "clean FCS"), hz=50000000,
-                   code=[responder(reply()),loop,"halt",loop], stim="0 00 00\n"+"\n".join(lines)+"\n296 00 00",
+                   code=[captured_reply,loop,"halt",loop], stim="0 00 00\n"+"\n".join(lines)+"\n296 00 00",
                    cycles=680, receiver=dict(mode=47 if fault else 15,limit=288,offset=80,
                                              pattern=0xb588,injury=0x4000+124),
                    note="UI7 qualifies 288 pairs. A transmits a reply on UIO1:0 only after validation. B counts rejects and D counts injected errors. UO1 marks every TX pair.")
@@ -83,8 +90,8 @@ def build():
     app = "\n".join((src/(name+".js")).read_text() for name in ["compiler","sim","editor"])
     html = html.replace("/*APP*/",app).replace("/*NET*/",(work/"model.json").read_text())
     html = html.replace("/*DEMOS*/",json.dumps([*examples(), *(p for p,_ in presets())],ensure_ascii=False))
-    (work/"Weave.html").write_text(html)
-    print(work/"Weave.html",len(html),"characters")
+    (work/"Signum.html").write_text(html)
+    print(work/"Signum.html",len(html),"characters")
 
 
 if __name__=="__main__":

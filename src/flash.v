@@ -1,3 +1,14 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Serial flash startup and fallback controller.
+ *
+ * Try the primary slot first. Stage commands without starting stations
+ * until the entire image passes validation. Clear incomplete state
+ * before attempting the backup slot.
+ */
+
 // Read a pair of 32 KiB slots with mode-0 SPI. Only commands that prepare
 // stopped programs may run before the whole slot passes its integrity checks.
 // A bad attempt resets the station metadata before a backup can be loaded.

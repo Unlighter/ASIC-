@@ -1,12 +1,12 @@
-# Weave 2 at 65 MHz
+# Signum at 65 MHz
 
-[Source for build #23](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout run](https://github.com/Unlighter/ASIC-/actions/runs/52841619754) · [Unmodified submission ZIP](../evidence/65mhz-clean/tt_submission.zip) · [Explore in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/main/evidence/65mhz-clean/Weave2.oas&pdk=ihp-sg13cmos5l)
+[Source for build #23](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout run](https://github.com/Unlighter/Signum/actions/runs/52841619754) · [Unmodified submission ZIP](../evidence/65mhz-clean/tt_submission.zip) · [Explore in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/65mhz-clean/Weave2.oas&pdk=ihp-sg13cmos5l)
 
 **Build #23 clears the 0.75 ns transition check at every signoff corner.** The worst setup margin is +1.801 ns and worst hold is +0.143 ns. These are post-route estimates for the 65 MHz portrait layout. The repository root still builds the [50 MHz release](../info.yaml). Use commit `af05833730e8fecdb517eb91329c4edd82a98581` to rebuild #23.
 
 ## Official checks
 
-The [ttihp27a workflow](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/.github/workflows/gds.yaml) uses LibreLane 3.1.0 and IHP SG13CMOS5L. The [resolved constraints](../evidence/65mhz-clean/resolved.sdc) use a 15.384 ns clock, 0.250 ns uncertainty, 0.750 ns maximum transition and maximum fanout 10. Tighter library limits still apply. The same constraints were in force for [layout A](65mhz-a.md), including the input and output delays and timing derates.
+The [ttihp27a workflow](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/.github/workflows/gds.yaml) uses LibreLane 3.1.0 and IHP SG13CMOS5L. The [resolved constraints](../evidence/65mhz-clean/resolved.sdc) use a 15.384 ns clock, 0.250 ns uncertainty, 0.750 ns maximum transition and maximum fanout 10. Tighter library limits still apply. The same constraints were in force for [layout A](65mhz-a.md), including the input and output delays and timing derates.
 
 | Post-route report | Setup (ns) | Hold (ns) | Slew violations | Fanout violations | Capacitance violations |
 |---|---:|---:|---:|---:|---:|
@@ -18,21 +18,21 @@ The fast SRAM library uses −55 °C. Route DRC, KLayout DRC, LVS, antenna, powe
 
 The official jobs passed [10/10 prechecks](../evidence/65mhz-clean/precheck.xml) and [33/33 functional gate tests](../evidence/65mhz-clean/gates.xml), with zero skips. The [cases](qualification.md) cover programming, protocol responses and failure recovery. USB and Ethernet use their documented interface clocks. The 65 MHz target applies to timing closure and tests configured for a 15,384 ps period.
 
-The [separate electrical audit](https://github.com/Unlighter/ASIC-/actions/runs/52856630749) passed for #23. It verifies artifact digests, compares source files and constraints with A, and checks each detailed report against the metrics. The [timing summary](../evidence/65mhz-clean/summary.rpt) lists all three corners. The same workflow rejected [#21](https://github.com/Unlighter/ASIC-/actions/runs/52856723668) and [#22](https://github.com/Unlighter/ASIC-/actions/runs/52823765745) despite their successful GDS jobs. Use the [checksums](../evidence/65mhz-clean/SHA256SUMS) to verify the local copies.
+The [separate electrical audit](https://github.com/Unlighter/Signum/actions/runs/52856630749) passed for #23. It verifies artifact digests, compares source files and constraints with A, and checks each detailed report against the metrics. The [timing summary](../evidence/65mhz-clean/summary.rpt) lists all three corners. The same workflow rejected [#21](https://github.com/Unlighter/Signum/actions/runs/52856723668) and [#22](https://github.com/Unlighter/Signum/actions/runs/52823765745) despite their successful GDS jobs. Use the [checksums](../evidence/65mhz-clean/SHA256SUMS) to verify the local copies.
 
 ## How the layout changed
 
 | Trial | Worst setup (ns) | Worst hold (ns) | Slew counts, fast / typical / slow | Typical core power estimate |
 |---|---:|---:|---:|---:|
 | [A · initial 65 MHz layout](65mhz-a.md) | +1.968 | +0.174 | 2 / 8 / 23 | 16.782 mW |
-| [B · larger hold margin](https://github.com/Unlighter/ASIC-/actions/runs/52762798570) | +1.073 | +0.228 | 3 / 9 / 87 | 16.708 mW |
-| [#21 · buffer the first 12 nets](https://github.com/Unlighter/ASIC-/actions/runs/52798932451) | +2.134 | +0.176 | 0 / 3 / 8 | 16.782 mW |
-| [#22 · spread placement](https://github.com/Unlighter/ASIC-/actions/runs/52799048407) | +1.873 | +0.114 | 0 / 0 / 7 | 17.009 mW |
-| [#23 · five local buffers](https://github.com/Unlighter/ASIC-/actions/runs/52841619754) | +1.801 | +0.143 | **0 / 0 / 0** | 17.006 mW |
+| [B · larger hold margin](https://github.com/Unlighter/Signum/actions/runs/52762798570) | +1.073 | +0.228 | 3 / 9 / 87 | 16.708 mW |
+| [#21 · buffer the first 12 nets](https://github.com/Unlighter/Signum/actions/runs/52798932451) | +2.134 | +0.176 | 0 / 3 / 8 | 16.782 mW |
+| [#22 · spread placement](https://github.com/Unlighter/Signum/actions/runs/52799048407) | +1.873 | +0.114 | 0 / 0 / 7 | 17.009 mW |
+| [#23 · five local buffers](https://github.com/Unlighter/Signum/actions/runs/52841619754) | +1.801 | +0.143 | **0 / 0 / 0** | 17.006 mW |
 
 The first repair cleared the original 12 nets, but two other nets failed after routing. A separate trial lowered the target placement density from 46% to 36%, changed routing capacity and repair margins, and ran another electrical repair after global-route timing optimization. That left [seven slow-corner pins on three nets](../evidence/65mhz-clean/before-slew.csv).
 
-The [last change](https://github.com/Unlighter/ASIC-/compare/96f6d77...af05833) inserts five non-inverting `sg13cmos5l_buf_4` cells before detailed routing. Three isolate the drivers `_17297_/Y`, `_25906_/Y` and `_22212_/Y`. The other two isolate `_22135_/Y` and `_22634_/Y`, which had little margin in a separate timing experiment. These names and locations are specific to this synthesis and placement. Recheck them if the toolchain changes.
+The [last change](https://github.com/Unlighter/Signum/compare/96f6d77...af05833) inserts five non-inverting `sg13cmos5l_buf_4` cells before detailed routing. Three isolate the drivers `_17297_/Y`, `_25906_/Y` and `_22212_/Y`. The other two isolate `_22135_/Y` and `_22634_/Y`, which had little margin in a separate timing experiment. These names and locations are specific to this synthesis and placement. Recheck them if the toolchain changes.
 
 The [structural check](../bench/clean65.py) reverses just those five connections and removes outputless filler, decoupling and antenna cells from both exports. The rest of the Verilog must match the [routed netlist from #22](../evidence/65mhz-clean/before.v.gz) byte for byte. This checks connectivity across the repair. It assumes the buffers implement their documented identity function. It does not establish a whole-chip RTL equivalence proof.
 

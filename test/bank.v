@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Selectable simulation and FPGA instruction memory.
+ */
+
 // Portable synchronous SRAM model for simulation and FPGA synthesis.
 `default_nettype none
 module rivet_bank (

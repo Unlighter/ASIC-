@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Transition table compiler for overlapping symbols.
+
 """Compile overlapping two-bit patterns into the 64-entry transition table.
 
 The next state is the longest suffix that is also a proper prefix of a

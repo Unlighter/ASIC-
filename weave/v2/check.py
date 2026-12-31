@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Formal checks of the synthesized next-state logic.
+
 """Prove next-edge assertions from arbitrary state or a station invariant.
 
 An unconstrained SRAM read overapproximates every possible firmware.

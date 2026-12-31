@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Protocol replay on the released design.
+
 """Replay the public draw and the six extra formats on the frozen chip."""
 import argparse
 from hashlib import sha256

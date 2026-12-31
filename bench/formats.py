@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Timing programs for the ten wire formats.
+
 """Generate station programs from timed digital levels. No preloaded trace player."""
 from dataclasses import dataclass
 from itertools import groupby

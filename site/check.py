@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Browser checks for navigation and interactive examples.
+
 """Exercise the static site, including links to the offline simulator."""
 from pathlib import Path
 import json
@@ -33,6 +38,9 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.set_default_timeout(15000)
     page.goto(base)
+    assert page.locator("h1").inner_text() == "Signum"
+    assert page.locator('a[href="https://github.com/Unlighter/Signum"]').count() > 0
+    assert page.locator('a[download][href="Signum-Map.zip"]').count() == 1
     for size in (320, 393, 768, 900, 1440):
         page.set_viewport_size(dict(width=size, height=880))
         assert page.evaluate("document.documentElement.scrollWidth") <= size
@@ -86,6 +94,7 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
     page.goto(base)
     for index, hz in [(20, 60_000_000), (21, 65_000_000)]:
         page.goto(base+f"studio.html#{index}")
+        assert page.title() == "Signum Studio"
         page.wait_for_function("hz => Number(document.querySelector('#hz').value) === hz && "
                                "document.querySelector('#status').innerText === 'Clock 801'", arg=hz)
         assert page.locator("#presets").input_value() == str(index)

@@ -1,4 +1,9 @@
-"""Extract all metal and via drawing layers from the archived Rivet layout."""
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Complete routed layout export to HTML and GLB.
+
+"""Extract all metal and via drawing layers from the archived Signum layout."""
 from base64 import b64encode
 from argparse import ArgumentParser
 from hashlib import sha256
@@ -73,7 +78,7 @@ def archive(digest,arrays,name="Weave2"):
     base = Path("lab/die-view.html").read_text()
     page, script = base.split("<script>")
     page = page.replace("Inside the interconnect","Explore the full die").replace(
-        "These are three windows from the verified Rivet layout.",
+        "These are three windows from the verified Signum layout.",
         "This movable window covers a 1724.16 × 710.64 µm die. The map widens thin lines for visibility.")
     page = page.replace("<main>", """<section id="strip">
       <canvas id="map" aria-label="Choose a location on the complete die"></canvas>
@@ -88,16 +93,15 @@ def archive(digest,arrays,name="Weave2"):
     projection = "const $="+script.split("const $=",1)[1].split("</script>")[0]
     projection = projection.replace("region=r;","region=r;locator(r);")
     viewer = Path("lab/layout-map.js").read_text().replace("/*PROJECTION*/",projection)
-    page = page.replace("Rivet", "Rivet Weave 2").replace("Explore the full die","Explore the SRAM tile")
+    page = page.replace("Explore the full die","Explore the SRAM tile")
     viewer = viewer.replace('windowAt("Clock input",187,698,32,23)', 'windowAt("Clock input",187,699.14,32,23)')
     viewer = viewer.replace('windowAt("Rails",864,351)', 'windowAt("Supply trunks",866,351)')
     viewer = viewer.replace('windowAt("Signal paths",540,426)', 'windowAt("Array power",392,673)')
     viewer = viewer.replace('windowAt("Corner",1640,630)', 'windowAt("SRAM edge",1190,153)')
-    viewer = viewer.replace('link.download="rivet-', 'link.download="weave2-')
     if name in ("Portrait", "Portrait65", "Portrait65-Clean"):
         mhz = 60 if name == "Portrait" else 65
         if name == "Portrait65-Clean":
-            page = page.replace("Rivet Weave 2", "Rivet Weave 2 · GDS #23")
+            page = page.replace("Signum", "Signum · GDS #23")
         page = page.replace("Explore the SRAM tile", f"{mhz} MHz · Center artwork")
         page = page.replace("This movable window", "The Portrait view isolates Metal2. This movable window")
         viewer = viewer.replace('windowAt("Supply trunks",866,351)',
@@ -119,7 +123,7 @@ def archive(digest,arrays,name="Weave2"):
 
 def glb(digest,arrays,name="Weave2"):
     # One reusable outward-facing unit cube. glTF meters are display units.
-    doc = {"asset":{"version":"2.0","generator":"Rivet","extras":{"sha256":digest}},
+    doc = {"asset":{"version":"2.0","generator":"Signum","extras":{"sha256":digest}},
            "scene":0,"scenes":[{"nodes":list(range(7))}],"nodes":[],"meshes":[],
            "materials":[],"accessors":[],"bufferViews":[],
            "extensionsUsed":["EXT_mesh_gpu_instancing"],
@@ -173,7 +177,7 @@ def glb(digest,arrays,name="Weave2"):
 if __name__=="__main__":
     cli = ArgumentParser(description=__doc__)
     build = cli.add_mutually_exclusive_group()
-    build.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
+    build.add_argument("--weave2", action="store_true", help="Signum is the default")
     build.add_argument("--portrait", action="store_true", help="extract the 60 MHz artwork build")
     build.add_argument("--65mhz", dest="faster", action="store_true", help="extract 65 MHz layout A")
     build.add_argument("--clean65", action="store_true", help="extract 65 MHz build #23")

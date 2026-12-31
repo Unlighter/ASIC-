@@ -1,22 +1,22 @@
-# Rivet Weave 2 · 65 MHz
+# Signum
 
-Rivet is a reprogrammable protocol emulator for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors can receive a UART command, exchange a byte over SPI and forward the reply over UART and I²C. Load programs over SPI or boot from flash. Stop and reprogram one station while the other three keep running.
+**Signum** is a reprogrammable protocol emulator ASIC for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors each control two bidirectional pins. Load their programs over SPI or boot from flash. You can stop one processor and replace its program while the other three keep running.
 
-**Competition candidate · [Build #23](https://github.com/Unlighter/ASIC-/actions/runs/52841619754) · [Source `af05833`](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout ZIP](evidence/65mhz-clean/tt_submission.zip)**
+**65 MHz competition candidate · [Build #23](https://github.com/Unlighter/Signum/actions/runs/52841619754) · [Source `af05833`](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout ZIP](evidence/65mhz-clean/tt_submission.zip)**
 
 | 8 × 4 tiles · IHP SG13CMOS5L | Result |
 |---|---|
-| [Tiny Tapeout `ttihp27a`](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/.github/workflows/gds.yaml) | GDS passed · [10/10 prechecks](evidence/65mhz-clean/precheck.xml) · [33/33 gate tests](evidence/65mhz-clean/gates.xml) |
+| [Tiny Tapeout `ttihp27a`](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/.github/workflows/gds.yaml) | GDS passed · [10/10 prechecks](evidence/65mhz-clean/precheck.xml) · [33/33 gate tests](evidence/65mhz-clean/gates.xml) |
 | [Post-route timing](docs/65mhz.md#official-checks) | 65 MHz · worst setup +1.801 ns · worst hold +0.143 ns |
-| [Electrical audit](https://github.com/Unlighter/ASIC-/actions/runs/52857172361) | Zero slew, fanout and capacitance violations at all three signoff corners |
+| [Electrical audit](https://github.com/Unlighter/Signum/actions/runs/52857172361) | Zero slew, fanout and capacitance violations at all three signoff corners |
 
-[Explore the chip](https://unlighter.github.io/ASIC-/) · [Run four UARTs](https://unlighter.github.io/ASIC-/studio.html#21) · [Rotate the 65 MHz die](https://unlighter.github.io/ASIC-/portrait65.html) · [Zoomable map](https://unlighter.github.io/ASIC-/map.html) · [Offline map and studio](lab/Rivet-Map.zip)
+[Explore the chip](https://unlighter.github.io/Signum/) · [Run four UARTs](https://unlighter.github.io/Signum/studio.html#21) · [Rotate the 65 MHz die](https://unlighter.github.io/Signum/portrait65.html) · [Zoomable map](https://unlighter.github.io/Signum/map.html) · [Offline map and studio](lab/Signum-Map.zip)
 
-## Weave 2 architecture
+## Signum architecture
 
-[![Weave 2 signal paths from host SPI and flash to four station SRAMs, the shared receiver and the output pins](docs/weave2-map.svg)](https://unlighter.github.io/ASIC-/map.html#chip)
+[![Signum signal paths from host SPI and flash to four station SRAMs, the shared receiver and the output pins](docs/weave2-map.svg)](https://unlighter.github.io/Signum/map.html#chip)
 
-Select the diagram to follow a signal. Scroll or pinch to zoom, drag to pan and press **0** to reset. [Full-size SVG](docs/weave2-map.svg) · [Startup](https://unlighter.github.io/ASIC-/map.html#boot) · [Inside a station](https://unlighter.github.io/ASIC-/map.html#station) · [Verification map](#what-passed)
+Select the diagram to follow a signal. Scroll or pinch to zoom, drag to pan and press **0** to reset. [Full-size SVG](docs/weave2-map.svg) · [Startup](https://unlighter.github.io/Signum/map.html#boot) · [Inside a station](https://unlighter.github.io/Signum/map.html#station) · [Verification map](#what-passed)
 
 Each station owns two pins and 256 words of 32-bit instruction SRAM, for 4 KiB across the chip. The stations pass bytes, timing markers and program updates around a ring, **A → B → C → D → A**. The optional receiver disables D’s output drivers. During flash boot, UO7, UO1 and UO2 carry chip select, clock and data. In host-only mode UO7 reports a bad frame.
 
@@ -100,7 +100,7 @@ Both flash slots use the same checks. The loader streams writes into stopped sta
 
 ## Run the bridge
 
-The [interactive bridge](https://unlighter.github.io/ASIC-/map.html#bridge) uses a **50 MHz reference** for its UART, SPI and I²C timings. The [65 MHz example](https://unlighter.github.io/ASIC-/studio.html#21) runs four UARTs in parallel at 1.625 Mbaud.
+The [interactive bridge](https://unlighter.github.io/Signum/map.html#bridge) uses a **50 MHz reference** for its UART, SPI and I²C timings. The [65 MHz example](https://unlighter.github.io/Signum/studio.html#21) runs four UARTs in parallel at 1.625 Mbaud.
 
 ```mermaid
 flowchart LR
@@ -116,7 +116,7 @@ flowchart LR
 
 The marker from B tells C **when** to sample. C reads the reply from the SPI target on UIO4. The target returns `C2 55 8E` for the UART requests `35 81 0F`.
 
-1. Extract [Rivet-Map.zip](lab/Rivet-Map.zip) and open **Rivet-Map.html** in Chromium. It works offline.
+1. Extract [Signum-Map.zip](lab/Signum-Map.zip) and open **Signum-Map.html** in Chromium. It works offline.
 2. Choose **Run the bridge**. The studio runs the four programs with recorded target inputs and opens station D.
 3. Look for **R5 = 02** and **R6 = 01**. Two I²C writes succeeded. The target rejected the middle address, and D recovered without a reset.
 
@@ -130,16 +130,16 @@ To try the [65 MHz program](examples/weave2-uart65.json) offline, select **65 MH
 
 ## What passed
 
-[![Build 23 verification paths from the source and timing constraints to the routed netlist, layout and timing reports](docs/weave2-checks.svg)](https://unlighter.github.io/ASIC-/map.html#checks)
+[![Build 23 verification paths from the source and timing constraints to the routed netlist, layout and timing reports](docs/weave2-checks.svg)](https://unlighter.github.io/Signum/map.html#checks)
 
-[Inspect individual checks](https://unlighter.github.io/ASIC-/map.html#checks) · [Full-size SVG](docs/weave2-checks.svg) · [Official reports](docs/65mhz.md) · [Artifact IDs](evidence/65mhz-clean/origin.json) · [Checksums](evidence/65mhz-clean/SHA256SUMS)
+[Inspect individual checks](https://unlighter.github.io/Signum/map.html#checks) · [Full-size SVG](docs/weave2-checks.svg) · [Official reports](docs/65mhz.md) · [Artifact IDs](evidence/65mhz-clean/origin.json) · [Checksums](evidence/65mhz-clean/SHA256SUMS)
 
 <details>
 <summary>Verification arrows · build #23</summary>
 
 ```mermaid
 flowchart LR
-  rtl["Weave 2 RTL<br/>af05833"] --> sim["RTL simulation<br/>Two SRAM models"]
+  rtl["Signum RTL<br/>af05833"] --> sim["RTL simulation<br/>Two SRAM models"]
   rtl --> proof["Formal checks<br/>Lean · Yosys SAT"]
   rtl --> flow["Tiny Tapeout<br/>ttihp27a · 65 MHz"]
   config["Physical constraints<br/>15.384 ns clock"] --> flow
@@ -165,19 +165,19 @@ flowchart LR
 | [Lean and SAT](docs/verification.md#proof-boundaries) | The processor proof checks 199 state bits and 139 output bits. Separate checks cover boot, CRC updates and selected station, receiver and ring properties. |
 | [Repair comparison](docs/65mhz.md#how-the-layout-changed) | Five local buffers cleared the last slew violations. After reversing those five connections and removing outputless physical cells, the remaining netlist matches build #22 byte for byte. |
 | [65 MHz timing replay](docs/65mhz.md#timing-cross-check) | All 802 sampled pin states matched. The reduced slow-corner model put 19 output transitions between 4.475 and 4.543 ns after launch. |
-| [Physical layout](docs/65mhz.md#inspect-the-layout) | Both 3D exports reproduce 4,464,378 rectangles across four metal and three via layers. [Open in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/3c93d31e0e16e8f7353dc724ce74aeed0f40b891/evidence/65mhz-clean/Weave2.oas&pdk=ihp-sg13cmos5l) or [download OASIS](evidence/65mhz-clean/Weave2.oas). |
+| [Physical layout](docs/65mhz.md#inspect-the-layout) | Both 3D exports reproduce 4,464,378 rectangles across four metal and three via layers. [Open in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/3c93d31e0e16e8f7353dc724ce74aeed0f40b891/evidence/65mhz-clean/Weave2.oas&pdk=ihp-sg13cmos5l) or [download OASIS](evidence/65mhz-clean/Weave2.oas). |
 
 **Timing scope.** The official flow and a separate OpenROAD 26Q4 replay agree at the 0.75 ns transition limit. A [legacy OpenSTA 2.0.17 replay](evidence/65mhz-clean/legacy-slow.rpt) flags 19 slow-corner pins. The 65 MHz result is a static timing target. Silicon speed and board power remain unmeasured. USB and Ethernet use their own interface clocks and aligned digital inputs with suitable [external hardware](docs/info.md#external-hardware).
 
-## Reproduce Weave 2
+## Reproduce Signum
 
-**Build #23 uses [`af05833730e8fecdb517eb91329c4edd82a98581`](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581).** This page on `main` hosts the reports and verification tools. The hardware files at the root of `main` preserve the 50 MHz v2.0.0 baseline for the earlier experiments. Use the pinned revision below to rebuild the 65 MHz chip.
+**Build #23 uses [`af05833730e8fecdb517eb91329c4edd82a98581`](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581).** This page on `main` hosts the reports and verification tools. The hardware files at the root of `main` preserve the 50 MHz v2.0.0 baseline for the earlier experiments. Use the pinned revision below to rebuild the 65 MHz chip. The [build history](docs/history.md) explains why older archives and the physical top cell retain their original names.
 
 | Review task | Files |
 |---|---|
-| Inspect the physical build | [RTL](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581/src) · [Top module](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/top.v) · [Pinout](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml) · [Placement and routing](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/config.json) |
-| Program the four stations | [Instruction set](docs/weave.md#pins-and-instructions) · [Assembler](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/weave/asm.py) · [Example programs](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581/weave/examples) · [Programming guide](docs/weave2.md#program-the-chip) |
-| Review verification | [Tests](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581/test) · [Method](docs/verification.md) · [Formal proof scope](docs/verification.md#proof-boundaries) · [Development and AI use](docs/verification.md#development-and-attribution) |
+| Inspect the physical build | [RTL](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581/src) · [Top module](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/top.v) · [Pinout](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml) · [Placement and routing](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/config.json) |
+| Program the four stations | [Instruction set](docs/weave.md#pins-and-instructions) · [Assembler](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/weave/asm.py) · [Example programs](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581/weave/examples) · [Programming guide](docs/weave2.md#program-the-chip) |
+| Review verification | [Tests](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581/test) · [Method](docs/verification.md) · [Formal proof scope](docs/verification.md#proof-boundaries) · [Development and AI use](docs/verification.md#development-and-attribution) |
 
 ### Verify the archived result
 
@@ -208,16 +208,16 @@ The center of the tile includes a supplied character portrait on Metal2. Permiss
 
 ## What changed after the hardware freeze?
 
-The [post-release experiments](docs/experiments.md) ran ten new wire formats on the frozen **50 MHz** chip and connected an unmodified Modbus client to the RTL. The [studio](https://unlighter.github.io/ASIC-/studio.html) includes all twelve examples. The same transmitter and Modbus cases are part of the 65 MHz gate suite.
+The [post-release experiments](docs/experiments.md) ran ten new wire formats on the frozen **50 MHz** chip and connected an unmodified Modbus client to the RTL. The [studio](https://unlighter.github.io/Signum/studio.html) includes all twelve examples. The same transmitter and Modbus cases are part of the 65 MHz gate suite.
 
 [![Four simulated pin traces from the public draw](docs/drawn-pins.svg)](docs/experiments.md)
 
 <details>
 <summary>50 MHz baseline · bridge, proofs and earlier layouts</summary>
 
-The [v2.0.0 build](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) passed 13 original gate tests. A [later replay](evidence/qualification/50.xml) passed all 33 cases on that netlist. The studio matched RTL in all four SPI modes across 170,040 samples. The mode 2 bridge also matched all 27,040 samples on the routed baseline.
+The [v2.0.0 build](https://github.com/Unlighter/Signum/actions/runs/52585947932) passed 13 original gate tests. A [later replay](evidence/qualification/50.xml) passed all 33 cases on that netlist. The studio matched RTL in all four SPI modes across 170,040 samples. The mode 2 bridge also matched all 27,040 samples on the routed baseline.
 
-[Physical evidence](docs/weave2.md#archived-50-mhz-release) · [Original release](https://github.com/Unlighter/ASIC-/releases/tag/v2.0.0) · [60 MHz trials](docs/60mhz.md) · [Development history](docs/history.md)
+[Physical evidence](docs/weave2.md#archived-50-mhz-release) · [Original release](https://github.com/Unlighter/Signum/releases/tag/v2.0.0) · [60 MHz trials](docs/60mhz.md) · [Development history](docs/history.md)
 
 </details>
 

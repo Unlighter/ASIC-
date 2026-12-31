@@ -2,7 +2,7 @@
 
 **Historical results.** [Build #23](65mhz.md) cleared the transition violations under the same signoff constraints. This page preserves the original comparison and commands for reproducing the failures.
 
-[Exact source](https://github.com/Unlighter/ASIC-/tree/9431e8e3bfde1cb3569b394851a5877eef501f1c) · [Official run](https://github.com/Unlighter/ASIC-/actions/runs/52744175786) · [Original Tiny Tapeout ZIP](../evidence/65mhz/tt_submission.zip) · [Open the 3D die](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/main/evidence/65mhz/Weave2.oas&pdk=ihp-sg13cmos5l)
+[Exact source](https://github.com/Unlighter/Signum/tree/9431e8e3bfde1cb3569b394851a5877eef501f1c) · [Official run](https://github.com/Unlighter/Signum/actions/runs/52744175786) · [Original Tiny Tapeout ZIP](../evidence/65mhz/tt_submission.zip) · [Open the 3D die](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/65mhz/Weave2.oas&pdk=ihp-sg13cmos5l)
 
 **65 MHz meets setup and hold at all three reported corners. The transition check remains open.** The 15.384 ns build has +1.968 ns worst setup and +0.174 ns worst hold. The slow corner flags 23 pins on 12 nets. That includes two SRAM address inputs with tighter limits than the global 0.75 ns setting.
 
@@ -11,12 +11,12 @@
 | Layout | Setup | Hold | Slew · fast / typical / slow | Worst fanout / capacitance counts | Nominal estimated core power |
 |---|---:|---:|---:|---:|---:|
 | [60 MHz portrait](60mhz.md) | +2.182 ns | +0.045 ns | 0 / 0 / 0 under library defaults | 0 / 0 | 15.377 mW |
-| [65 MHz A · reference](https://github.com/Unlighter/ASIC-/actions/runs/52744175786) | +1.968 ns | +0.174 ns | 2 / 8 / 23 | 0 / 0 | 16.782 mW |
-| [65 MHz B](https://github.com/Unlighter/ASIC-/actions/runs/52762798570) | +1.073 ns | +0.228 ns | 3 / 9 / 87 | 0 / 0 | 16.708 mW |
+| [65 MHz A · reference](https://github.com/Unlighter/Signum/actions/runs/52744175786) | +1.968 ns | +0.174 ns | 2 / 8 / 23 | 0 / 0 | 16.782 mW |
+| [65 MHz B](https://github.com/Unlighter/Signum/actions/runs/52762798570) | +1.073 ns | +0.228 ns | 3 / 9 / 87 | 0 / 0 | 16.708 mW |
 
-Both 65 MHz runs used Tiny Tapeout’s [ttihp27a workflow](https://github.com/Unlighter/ASIC-/blob/9431e8e3bfde1cb3569b394851a5877eef501f1c/.github/workflows/gds.yaml), IHP SG13CMOS5L, 0.25 ns clock uncertainty, maximum fanout 10 and maximum transition 0.75 ns. These are post-route estimates. Neither silicon frequency nor board power has been measured.
+Both 65 MHz runs used Tiny Tapeout’s [ttihp27a workflow](https://github.com/Unlighter/Signum/blob/9431e8e3bfde1cb3569b394851a5877eef501f1c/.github/workflows/gds.yaml), IHP SG13CMOS5L, 0.25 ns clock uncertainty, maximum fanout 10 and maximum transition 0.75 ns. These are post-route estimates. Neither silicon frequency nor board power has been measured.
 
-Only [src/config.json changed between A and B](https://github.com/Unlighter/ASIC-/compare/9431e8e3bfde1cb3569b394851a5877eef501f1c...83e1089a54efd769bca8c242dcafc018a7717049). A uses 46% target placement density, shorter wire limits, 36% slew repair margins and 0.26/0.30 ns placement and global routing hold targets. B uses 44% density, longer wire limits, 20/24% slew repair margins and 0.23/0.27 ns hold targets. The setup repair targets are 4.5 and 3.8 ns respectively. These guide optimization. The final timing checks use the same clock and uncertainty.
+Only [src/config.json changed between A and B](https://github.com/Unlighter/Signum/compare/9431e8e3bfde1cb3569b394851a5877eef501f1c...83e1089a54efd769bca8c242dcafc018a7717049). A uses 46% target placement density, shorter wire limits, 36% slew repair margins and 0.26/0.30 ns placement and global routing hold targets. B uses 44% density, longer wire limits, 20/24% slew repair margins and 0.23/0.27 ns hold targets. The setup repair targets are 4.5 and 3.8 ns respectively. These guide optimization. The final timing checks use the same clock and uncertainty.
 
 B has 54 ps more hold margin. A improves hold by 129 ps over the 60 MHz portrait while leaving 895 ps more setup margin and 64 fewer slow-corner violations than B. A is the reference archive for subsequent electrical checks. **Use commit 9431e8e for A.** The experiment branch tip is B. The repository root keeps the 50 MHz v2.0.0 design so that the [post-release trials](experiments.md) remain reproducible.
 

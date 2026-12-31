@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Signoff criteria for 65 MHz routing experiments.
+
 """Qualify physical-only variants against the fixed 65 MHz signoff conditions."""
 import argparse
 import csv
@@ -13,7 +18,7 @@ from zipfile import ZipFile
 
 from clock65 import ARCHIVE, SUBMISSION, ROOT, checks, corners, require, verify_tests
 
-REPO = "Unlighter/ASIC-"
+REPO = "Unlighter/Signum"
 LIMITS = ("slew", "fanout", "cap")
 ZERO = ("route__drc_errors", "route__antenna_violation__count", "klayout__drc_error__count",
         "design__lvs_error__count", "design__power_grid_violation__count",
@@ -89,7 +94,10 @@ def inspect_run(work, run, commit):
     items = json.loads(subprocess.check_output(["gh","api",api]))["artifacts"]
     with get_artifact(work, items, "tt_submission") as z:
         actual = json.loads(z.read("tt_submission/commit_id.json"))
-        require(actual["commit"] == commit and actual["workflow_url"] == source, "run identity")
+        # Renaming a repository does not rewrite a previously published ZIP.
+        legacy = f"https://github.com/Unlighter/ASIC-/actions/runs/{run}"
+        require(actual["commit"] == commit and actual["workflow_url"] in (source, legacy),
+                "run identity")
         stats = signoff(z)
     lines, failures = violations(stats)
     summary = f"## [65 MHz physical results]({source})\n\n" + "\n".join(lines) + "\n"

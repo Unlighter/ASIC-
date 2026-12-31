@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Navigation, diagram geometry and pin replay tests.
+
 """Check the extracted, network-independent map and its real bridge trace."""
 from hashlib import sha256
 import json
@@ -85,7 +90,7 @@ def inspect_sheets(page):
             if name == "checks" and key == "proof":
                 doc = "verification.md"
             targets = anchors(ROOT / "docs" / doc)
-            assert url == "https://github.com/Unlighter/ASIC-/blob/main/docs/" + doc
+            assert url == "https://github.com/Unlighter/Signum/blob/main/docs/" + doc
             assert fragment in targets, (key, fragment)
         checked += len(keys)
         page.click("#focus")

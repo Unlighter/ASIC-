@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Two-state WebAssembly model from the Yosys netlist.
+
 """Lower the four-station Yosys netlist to a two-state WebAssembly simulator.
 
 Each bit occupies one byte. State updates are simultaneous. The four

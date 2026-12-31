@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Original 65 MHz routing audit.
+
 """Audit the archived 65 MHz Tiny Tapeout run, including its open slew violations."""
 import argparse
 import csv

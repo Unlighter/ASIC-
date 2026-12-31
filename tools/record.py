@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Fixed-record filter compiler.
+
 """Compile a fixed-record filter into a loop, independent of record length."""
 import argparse
 import json

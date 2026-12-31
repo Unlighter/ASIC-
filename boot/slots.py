@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Dual-slot serial flash image builder.
+
 """Build a pair of flash slots for the board-side loader."""
 import argparse
 import struct

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" data-sheet="checks" viewBox="0 0 1142 861" width="1142" height="861" font-family="Arial, Liberation Sans, sans-serif" font-size="17" text-anchor="middle" fill="#dedede">
-<title>Rivet · Build #23 · 65 MHz</title>
+<title>Signum · Build #23 · 65 MHz</title>
 <defs>
 <marker id="checks-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#c6c9cd"/></marker>
 </defs>
@@ -21,7 +21,7 @@
 <path data-from="sta" data-to="timing" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 696H829Q837 696 837 688V682Q837 674 845 674H888" marker-end="url(#checks-arrow)"/>
 <path data-from="sta" data-to="limits" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 724H829Q837 724 837 732V772Q837 780 845 780H888" marker-end="url(#checks-arrow)"/>
 <g data-node="rtl"><rect x="26" y="143" width="176" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
-<text x="114" y="176">Weave 2 RTL</text>
+<text x="114" y="176">Signum RTL</text>
 <text x="114" y="198">af05833</text>
 </g>
 <g data-node="config"><rect x="26" y="377" width="176" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>

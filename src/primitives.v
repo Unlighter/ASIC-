@@ -1,5 +1,13 @@
-// Reach uses the Relay data path and a synchronous 1024 by 32 instruction
-// store. Each fetch is followed by a commit or a wait for a handshake.
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Station SRAM, port buffers and register operations.
+ *
+ * Each bank is a single 256 x 32 IHP macro. Portable builds substitute
+ * test/bank.v and keep the register operations below.
+ */
+
 `default_nettype none
 module rivet_bank (
     input wire clk, write,

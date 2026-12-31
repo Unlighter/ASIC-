@@ -1,6 +1,6 @@
 ## How it works
 
-Rivet Weave 2 runs four independent programs. Each station has 256 words of synchronous SRAM, eight byte registers, a serial shifter, a programmable CRC and an exception vector. Each owns one pair of bidirectional pins and one marker output. A one-byte queue links each station to the next. All four programs can start on the same clock. A host can replace one stopped station while its neighbors run.
+Signum runs four independent programs. Each station has 256 words of synchronous SRAM, eight byte registers, a serial shifter, a programmable CRC and an exception vector. Each owns one pair of bidirectional pins and one marker output. A one-byte queue links each station to the next. All four programs can start on the same clock. A host can replace one stopped station while its neighbors run.
 
 The host sends 32-bit SPI frames, MSB first, using mode 0. The first byte is a command, the middle two are its argument and the last is CRC-8 with polynomial 07 hex and initial value zero. The first 16 response bits report the preceding command. Deassert CS between frames. A bad frame cannot change a program.
 

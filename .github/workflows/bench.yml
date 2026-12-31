@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Replays against the released design and later layouts.
+
 name: Released chip experiments
 on:
   workflow_dispatch:
@@ -6,6 +11,8 @@ on:
     paths:
       - 'bench/**'
       - 'src/**'
+      - 'tools/frozen.py'
+      - 'test/freeze.py'
       - 'info.yaml'
       - 'weave/**'
       - 'evidence/**'
@@ -31,12 +38,8 @@ jobs:
           fetch-depth: 0
       - name: Check the public baseline and its exact physical inputs
         run: |
-          base=4dfcbe14845bfae83ba1cf052544f3cdc612f21f
-          test "$(git rev-list -1 v2.0.0)" = "$base"
-          git diff --exit-code "$base" HEAD -- src info.yaml .github/workflows/gds.yaml \
-              weave/asm.py weave/driver.py weave/examples/uart.w weave/v2/replay.v \
-              test/bank.v tools/host.py evidence/{Weave2-CMOS5L.zip,Weave2.oas,receipt.json}
-          git diff --exit-code ed82cb9ae3ee892677b6134d812dc29196836eb4 HEAD -- docs/trial.md bench/draw.py
+          python3 tools/frozen.py
+          python3 test/freeze.py
           python3 bench/draw.py
 
   engine:

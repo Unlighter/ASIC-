@@ -1,4 +1,9 @@
-"""Bundle the README diagrams, the Weave studio and its archived test results.
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Offline diagrams, simulation and verification data.
+
+"""Bundle the README diagrams, Signum Studio and its archived test results.
 
 Run from the repository root. Only the Python standard library is required.
 """
@@ -17,8 +22,8 @@ from diagrams import diagrams
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 EVIDENCE = ROOT / "evidence"
-ASSET = ROOT / "lab/Rivet-Map.zip"
-OUTPUT = ROOT / "build/map/Rivet-Map.html"
+ASSET = ROOT / "lab/Signum-Map.zip"
+OUTPUT = ROOT / "build/map/Signum-Map.html"
 
 
 def require(condition, message):
@@ -58,7 +63,8 @@ def read_evidence(svg):
         require(build["CLOCK_PERIOD"] == 15.384 and build["MAX_TRANSITION_CONSTRAINT"] == 0.75,
                 "expected the 65 MHz build with a 750 ps transition limit")
     require("65 MHz" in svg["flow"] and run["commit"][:7] in svg["rtl"], "refresh map revision")
-    stats["url"] = run["workflow_url"]
+    # Validate the historical URL above, but link to the repository's current name.
+    stats["url"] = run["workflow_url"].replace("/Unlighter/ASIC-/", "/Unlighter/Signum/")
     stats["commit"] = run["commit"]
     stats["timing"] = []
     stats["limits"] = []
@@ -101,7 +107,7 @@ def page(sheets):
             "review the bridge instructions")
     # Use the same editor and synthesized circuit. Make this project the
     # initial demo so all of the editor's original controls remain available.
-    studio = (ROOT / "lab/Weave.html").read_text(encoding="utf8")
+    studio = (ROOT / "lab/Signum.html").read_text(encoding="utf8")
     marker = "const DEMOS=["
     require(studio.count(marker) == 1, "studio preset declaration changed")
     uart = json.loads((ROOT / "examples/weave2-uart65.json").read_bytes())

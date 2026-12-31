@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - SPI framing and host transactions.
+
 """Dependency-free SPI host. Usable with MicroPython machine.SPI or a mock."""
 
 

@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Station instruction assembler.
+#
+# Resolve labels in instruction words and check operands before encoding.
+# A station accepts at most 256 instructions.
+
 """Assembler for one Weave station. All labels are word addresses."""
 from dataclasses import dataclass
 import re

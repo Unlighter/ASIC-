@@ -1,4 +1,9 @@
-"""Package unedited Weave 2 action outputs or check a previously packed build."""
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Submission archive packaging and provenance checks.
+
+"""Package unedited Tiny Tapeout action outputs or check a previously packed build."""
 import argparse
 import csv
 from hashlib import sha256
@@ -12,7 +17,8 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-sys.path.insert(0,"weave")
+sys.path[:0] = ["weave", "tools"]
+from frozen import released_bytes
 from contacts import contacts, interface, require
 import gdstk
 
@@ -20,7 +26,9 @@ bundle = Path("evidence/Weave2-CMOS5L.zip")
 receipt = Path("evidence/receipt.json")
 stage = Path("build/submission")
 project = "tt_um_unlighter_weave2"
-repo = "https://github.com/Unlighter/ASIC-"
+repo = "https://github.com/Unlighter/Signum"
+legacy_repo = "https://github.com/Unlighter/ASIC-"
+legacy_commit = "595a3053318c2f54e69198871d07fc1ecd84cbb5"
 macro = "RM_IHPSG13_1P_256x32_c2_bm_bist"
 sources = ["info.yaml", "src/config.json", "src/supply.tcl", f"src/macros/{macro}.v"]
 sources += [f"src/{name}.v" for name in ("control","engine","station","primitives","top")]
@@ -66,6 +74,13 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def reader_from_identity(identity):
+    # Reconstruct just the original release. Fresh builds must match verbatim.
+    if identity["commit"] == legacy_commit and identity["repo"] == legacy_repo:
+        return released_bytes
+    return lambda name: Path(name).read_bytes()
+
+
 def reports(files):
     for kind, expected in (("gatelevel_test_results", tests), ("precheck_reports", checks)):
         xml = ElementTree.fromstring(files[kind+"/results.xml"])
@@ -90,8 +105,9 @@ def reports(files):
             [Path(f).name for f in sources[4:]], "wrong synthesis inputs")
     require(read("pdk")["PDK"] == "ihp-sg13cmos5l", "wrong process")
     identity = read("commit_id")
-    require(identity["repo"] == repo and re.fullmatch(r"[a-f0-9]{40}", identity["commit"])
-            and re.fullmatch(re.escape(repo)+r"/actions/runs/[0-9]+", identity["workflow_url"]),
+    expected = legacy_repo if identity["commit"] == legacy_commit else repo
+    require(identity["repo"] == expected and re.fullmatch(r"[a-f0-9]{40}", identity["commit"])
+            and re.fullmatch(re.escape(expected)+r"/actions/runs/[0-9]+", identity["workflow_url"]),
             "wrong project")
     stats = dict(csv.reader(files["tt_submission/stats/metrics.csv"].decode().splitlines()))
     require(int(stats["design__instance__count__macros"]) == 4, "macro count")
@@ -114,17 +130,18 @@ def reports(files):
     return identity
 
 
-def match_root(files):
+def match_root(files, read):
     for name in sources + ["docs/info.md", "LICENSE"]:
-        require(files[name] == Path(name).read_bytes(), "root input mismatch "+name)
-    print("Matched root RTL, SRAM declarations, power grid, configuration and pinout")
+        require(files[name] == read(name), "root input mismatch "+name)
+    print("Matched RTL, SRAM declarations, power grid, configuration and pinout")
 
 
 def pack(submission, precheck, gates, logs):
     with ZipFile(submission) as archive:
         files = {p:archive.read(p) for p in archive.namelist()
                  if p.startswith("tt_submission/") or p in sources or p in ("docs/info.md","LICENSE")}
-    match_root(files)
+    read = reader_from_identity(json.loads(files["tt_submission/commit_id.json"]))
+    match_root(files, read)
     for path, folder in [(precheck,"precheck_reports"), (gates,"gatelevel_test_results")]:
         with ZipFile(path) as archive:
             files[folder+"/results.xml"] = archive.read("results.xml")
@@ -141,7 +158,7 @@ def pack(submission, precheck, gates, logs):
     # Packaging requires the original commit. Consumers only need the ZIP.
     for name in inputs + ["LICENSE"]:
         original = subprocess.check_output(["git", "show", identity["commit"] + ":" + name])
-        require(original == Path(name).read_bytes(), "build commit mismatch " + name)
+        require(original == read(name), "build commit mismatch " + name)
     stage.mkdir(exist_ok=True, parents=True)
     temp = stage/bundle.name
     with ZipFile(temp,"w") as archive:
@@ -149,7 +166,7 @@ def pack(submission, precheck, gates, logs):
             archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)
     inspect(temp)
     record = {"upstream":identity, "sha256":digest(temp.read_bytes()),
-              "source":{p:digest(Path(p).read_bytes()) for p in inputs},
+              "source":{p:digest(read(p)) for p in inputs},
               "files":{p:digest(files[p]) for p in sorted(files)}}
     Path("evidence/Weave2.oas").write_bytes(files[f"tt_submission/{project}.oas"])
     bundle.write_bytes(temp.read_bytes())
@@ -159,14 +176,15 @@ def pack(submission, precheck, gates, logs):
 def verify():
     record = json.loads(receipt.read_text())
     require(record["sha256"] == digest(bundle.read_bytes()), "archive hash")
-    require(record["source"] == {p:digest(Path(p).read_bytes()) for p in inputs},
+    read = reader_from_identity(record["upstream"])
+    require(record["source"] == {p:digest(read(p)) for p in inputs},
             "source files changed")
     with ZipFile(bundle) as archive:
         require(len(set(archive.namelist())) == len(archive.namelist()), "duplicate member")
         files = {p:archive.read(p) for p in archive.namelist()}
     require({p:digest(data) for p,data in files.items()} == record["files"], "content hashes")
     require(record["upstream"] == reports(files), "run mismatch")
-    match_root(files)
+    match_root(files, read)
     require(files[f"tt_submission/{project}.oas"] == Path("evidence/Weave2.oas").read_bytes(),
             "3D viewer layout differs from the submission")
     inspect(bundle)

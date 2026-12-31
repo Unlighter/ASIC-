@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Orthogonal routing for the README diagrams.
+
 """Route the README's left-to-right Mermaid graphs for the offline viewer.
 
 The README owns every block, arrow and label. The tables below only position
@@ -8,7 +13,7 @@ from html import escape
 import re
 
 SHEETS = {
-    "chip": ("Weave 2", {
+    "chip": ("Architecture", {
         "spi": (32, 174, 176), "frame": (268, 174, 190),
         "reply": (550, 70, 198), "miso": (840, 70, 172),
         "flash": (32, 422, 176), "loader": (268, 422, 190),
@@ -107,7 +112,7 @@ def render(name, graph):
            f'viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
            'font-family="Arial, Liberation Sans, sans-serif" font-size="17" '
            'text-anchor="middle" fill="#dedede">',
-           f'<title>Rivet · {title}</title>', '<defs>',
+           f'<title>Signum · {title}</title>', '<defs>',
            f'<marker id="{name}-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" '
            'orient="auto-start-reverse" markerUnits="userSpaceOnUse">'
            '<path d="M0 0L9 5L0 10Z" fill="#c6c9cd"/></marker>', '</defs>',

@@ -1,3 +1,11 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Tiny Tapeout simulation harness.
+ * Adapted for Signum from the Tiny Tapeout Verilog template.
+ */
+
 `default_nettype none
 `timescale 1ns / 1ps
 

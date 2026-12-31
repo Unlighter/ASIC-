@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Fault injection for flash and receive logic.
+
 """Exhaust the shared operator catalogue on both new peripheral RTL files.
 
 The oracle is a cycle-level differential trace at the public module
@@ -14,6 +19,7 @@ import sys
 sys.path[:0] = ["test","tools","boot","weave"]
 from host import packet
 from mutations import candidates
+from frozen import released_bytes
 from patterns import table
 from rmii import ethernet, symbols
 from slots import slot
@@ -165,7 +171,8 @@ def simulate(text):
 
 def campaign(name,stream):
     bench(name,stream)
-    source = (Path("src")/(name+".v")).read_text()
+    # The published mutation indices refer to the pre-header RTL.
+    source = released_bytes(f"src/{name}.v").decode()
     reference = simulate(source)
     assert reference and not any(b"x" in row or b"z" in row for row in reference)
     results = []

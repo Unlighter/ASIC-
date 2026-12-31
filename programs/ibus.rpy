@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - FlySky iBUS channel frame validation.
+
 # FlySky iBUS 32-byte channel packet. Subtract the 30 bytes from 0xffff.
 while True:
     if recv_a() == 32:

@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Ethernet response program generator.
+
 """Compile a fixed Ethernet II reply for an aligned two-bit PHY interface.
 
 The wire receiver on D filters the input and pulses station A. Mark 1
@@ -42,13 +47,16 @@ def responder(frame, gap=52):
     return source
 
 
-def reply(payload=b"RIVET"):
+DEFAULT_PAYLOAD = b"SIGNUM"
+
+
+def reply(payload=DEFAULT_PAYLOAD):
     return ethernet(bytes.fromhex("020000000002"),bytes.fromhex("020000000001"),0x88b5,payload)
 
 
 if __name__=="__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--payload",type=bytes.fromhex,default=b"RIVET")
+    cli.add_argument("--payload",type=bytes.fromhex,default=DEFAULT_PAYLOAD)
     cli.add_argument("--gap",type=int,default=52)
     args = cli.parse_args()
     print(responder(reply(args.payload),args.gap),end="")

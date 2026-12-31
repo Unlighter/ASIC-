@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Slow-corner delay replay.
+
 """Replay pin traffic with a reduced slow-corner propagation model.
 
 This diagnostic uses a simplified model. The maximum rise and fall times

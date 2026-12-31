@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Pelco-D camera pan command filter.
+
 # Follow the pan speed of camera 3 on validated seven-byte commands.
 while True:
     if recv_a() == 255:

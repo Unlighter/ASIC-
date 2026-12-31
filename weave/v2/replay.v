@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Host-driven pin replay fixture.
+ */
+
 // Compare the browser and RTL over pins only. Issue real mode-0 SPI commands
 // and sample after each system clock, starting at the group launch edge.
 `timescale 1ns/1ps

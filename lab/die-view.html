@@ -1,8 +1,14 @@
 <!doctype html>
+<!--
+Copyright (c) 2026 Aditya Bhoj
+SPDX-License-Identifier: Apache-2.0
+
+Signum - Interactive metal and via cross sections.
+-->
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rivet · Inside the routed chip</title>
+<title>Signum · Inside the routed chip</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1660px;background:#091317;color:#f0f5ee;font:16px/1.5 system-ui,sans-serif;padding:0 4vw}
 header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;padding:23px 0;border-bottom:1px solid #274047}
@@ -22,11 +28,11 @@ hr{border:none;border-top:1px solid #29444b;margin:15px 0}footer{margin:10px 0 3
 @media(max-width:890px){main{grid-template-columns:1fr}canvas{height:58vh;min-height:360px}#how{font-size:11px}aside{display:grid;grid-template-columns:1fr 1fr;gap:20px}hr{display:none}}
 @media(max-width:450px){aside{display:block}hr{display:block}small{font-size:12px}button{padding:7px 9px}}
 </style>
-<header><strong>Rivet</strong><small>CMOS5L &nbsp; / &nbsp; 8 × 4 &nbsp; / &nbsp; ROUTED GEOMETRY</small></header>
+<header><strong>Signum</strong><small>CMOS5L &nbsp; / &nbsp; 8 × 4 &nbsp; / &nbsp; ROUTED GEOMETRY</small></header>
 <h1>Inside the interconnect</h1>
 <nav id="sites" aria-label="Layout samples"></nav>
 <main>
-<article><canvas id="die" aria-label="Projected metal layers from the routed Rivet layout"></canvas>
+<article><canvas id="die" aria-label="Projected metal layers from the routed Signum layout"></canvas>
 <small id="origin"></small><small id="how">Drag to rotate · Scroll to zoom · Shift + drag to pan</small></article>
 <aside><div><h2>Projection</h2>
 <label>Layer spacing<input type="range" id="gap" min="2" max="60" value="19"></label>
@@ -38,7 +44,7 @@ hr{border:none;border-top:1px solid #29444b;margin:15px 0}footer{margin:10px 0 3
 </aside>
 </main>
 <footer>
-<p>These are three windows from the verified Rivet layout. Horizontal coordinates use micrometres from the lower left of the die. Vertical spacing and thickness are illustrative. Only metal and via drawing shapes are shown. A geometric overlap does not establish electrical connectivity.</p>
+<p>These are three windows from the verified Signum layout. Horizontal coordinates use micrometres from the lower left of the die. Vertical spacing and thickness are illustrative. Only metal and via drawing shapes are shown. A geometric overlap does not establish electrical connectivity.</p>
 GDS SHA-256 &nbsp;<code id="digest"></code>
 </footer>
 <script>

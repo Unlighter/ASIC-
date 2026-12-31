@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Legacy timed-lane image encoder.
+
 """Rivet assembler and image writer. All durations include the issue edge."""
 import argparse
 import re

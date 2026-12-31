@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Flash and symbol-link pin tests.
+
 """Pin-only peers for the optional SPI flash and the two-bit input."""
 import binascii
 import random

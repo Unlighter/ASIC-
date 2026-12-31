@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Clock and latch control for a 16-bit gamepad.
+
 # Classic 16-bit controller poll. UIO2 is clock, UIO3 is latch, UI4 is data.
 # 24.576 MHz. Active-low button states arrive B first.
 .trap retry

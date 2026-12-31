@@ -1,3 +1,8 @@
+# Copyright (c) 2026 Aditya Bhoj
+# SPDX-License-Identifier: Apache-2.0
+#
+# Signum - Camera path and video export for the routed die.
+
 """Render a silent camera tour from the layout browser with ffmpeg and Chromium."""
 from pathlib import Path
 from argparse import ArgumentParser
@@ -7,7 +12,7 @@ import subprocess
 from playwright.sync_api import sync_playwright
 
 cli = ArgumentParser(description=__doc__)
-cli.add_argument("--weave2", action="store_true", help="Weave 2 is the default")
+cli.add_argument("--weave2", action="store_true", help="Signum is the default")
 cli.parse_args()
 name = "Weave2"
 work = Path("build/layout/weave2")
