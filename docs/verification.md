@@ -1,6 +1,8 @@
 # Verifying Rivet Weave 2
 
-Start with the [submission configuration](../info.yaml). Tiny Tapeout reads [src/](../src) directly. The top is `tt_um_unlighter_weave2` at 50 MHz. All commands below run from the repository root. The [history page](history.md) records earlier implementations.
+Start with the [65 MHz report](65mhz.md) and [build #23 inputs](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [README](../README.md#run-the-65-mhz-source) shows how to run all 33 cases with either SRAM model at that exact revision. Use `python3 bench/clean65.py` on `main` to check the archived result.
+
+The [root configuration](../info.yaml) on `main` preserves the 50 MHz release. Both layouts use `tt_um_unlighter_weave2`. The commands below run from the repository root on `main`. The [history page](history.md) records earlier implementations.
 
 For tests added after v2.0.0, follow the [experiment guide](experiments.md). It covers protocol selection, decoder limits, margin measurements, processor lockstep and power estimates.
 
@@ -40,7 +42,7 @@ python3 tools/map/check.py
 | `python3 bench/timing.py --65mhz` | Replay layout A with reduced slow-corner delays. Use `--clean65` instead for build #23 |
 | `make archive` | Verify the archive digest, chip identity, input files, reports, test inventories and SRAM supply connections |
 | `gates.py` | Simulate the delivered netlist with functional models and match all nine programs against [RTL samples](../evidence/captures.json) |
-| `tools/map/check.py` | Open the bundled map offline, check navigation, and compare 27,040 bridge samples including output enables |
+| `tools/map/check.py` | Check all five offline diagrams and compare 27,040 bridge samples and 802 samples from the 65 MHz UART demo |
 
 The [pin tests](../weave/peers.py) load the programs through the public interface. The [I²C target](../weave/bus.py) stretches the clock and rejects transfers. The [link tests](../weave/v2/links.py) include both USB speeds, flash fallback, Ethernet and the programmable receiver. The serial bridge is an additional replay. The 27,040-sample trace is included in the 170,040 samples across all four SPI modes.
 
@@ -53,6 +55,8 @@ The [boot proof](../formal/Boot.lean) checks launch conditions against the loade
 These arguments cover specific digital properties. They assume the documented reset, clock and interface conditions. They leave SRAM circuitry, external devices, physical timing and whole-chip behavior outside the proof.
 
 ## Physical checks
+
+[Build #23 and its independent timing replay](65mhz.md#timing-cross-check) cover the 65 MHz layout. The following packaging instructions apply to the archived 50 MHz release.
 
 The [GDS workflow](../.github/workflows/gds.yaml) uses the official Tiny Tapeout `ttihp27a` action and runs its precheck and gate jobs on the same build. The [archive](../evidence/Weave2-CMOS5L.zip) includes the routed layout and reports. The [receipt](../evidence/receipt.json) identifies the build commit, workflow and hashes. For the measured setup and hold margins, see [physical evidence](weave2.md#physical-evidence).
 

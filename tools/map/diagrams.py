@@ -59,18 +59,22 @@ SHEETS = {
         "b-target": (-14, 0), "target-c": (0, -14, 1054), "b-c": (14, 14),
         "c-tx": (-14, 0, 1264), "c-d": (14, 0, 1264)
     }),
-    "checks": ("Verification", {
-        "rtl": (32, 328, 160), "proof": (365, 74, 212),
-        "tb": (790, 186, 220), "studio": (790, 74, 220),
-        "flow": (365, 474, 212), "net": (790, 349, 220),
-        "route": (790, 610, 220), "compare": (1224, 186, 234),
-        "gates": (1224, 365, 234), "precheck": (1224, 496, 234),
-        "layout": (1224, 610, 234), "timing": (1224, 724, 234),
+    "checks": ("Build #23 · 65 MHz", {
+        "rtl": (26, 181, 176), "config": (26, 415, 176),
+        "sim": (286, 60, 198), "proof": (286, 181, 198), "flow": (286, 400, 198),
+        "cases": (580, 60, 204), "net": (580, 218, 204),
+        "route": (580, 490, 204), "sta": (580, 710, 204),
+        **{k: (890, y, 222) for k, y in (
+            ("gates", 125), ("delay", 218), ("buffers", 308),
+            ("precheck", 396), ("layout", 490), ("geometry", 584),
+            ("timing", 674), ("limits", 780))}
     }, {
-        "rtl-proof": (-15, 0, 247), "rtl-tb": (0, 0, 298),
-        "rtl-flow": (15, 0, 298), "flow-net": (-13, 0), "flow-route": (13, 0),
-        "studio-compare": (0, -18), "net-compare": (-16, 18),
-        "net-gates": (16, 0), "route-precheck": (-16, 0), "route-timing": (16, 0),
+        "rtl-sim": (-12, 0), "rtl-flow": (12, -15, 236),
+        "config-flow": (0, 15), "flow-net": (-18, 0, 520),
+        "flow-route": (0, 0, 550), "flow-sta": (18, 0, 520),
+        "net-gates": (-14, 0), "net-buffers": (14, 0),
+        "route-precheck": (-18, 0), "route-geometry": (18, 0),
+        "sta-timing": (-14, 0), "sta-limits": (14, 0),
     }),
 }
 

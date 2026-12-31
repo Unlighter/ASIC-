@@ -27,46 +27,60 @@ def require(condition, message):
 
 
 def read_evidence(svg):
-    receipt = json.loads((EVIDENCE / "receipt.json").read_bytes())
-    path = EVIDENCE / "Weave2-CMOS5L.zip"
-    require(sha256(path.read_bytes()).hexdigest() == receipt["sha256"], "archive digest")
+    root = EVIDENCE / "65mhz-clean"
+    receipt = json.loads((root / "origin.json").read_bytes())
+    run = receipt["commit_id"]
+    require(run["commit"] == "af05833730e8fecdb517eb91329c4edd82a98581"
+            and run["workflow_url"] == "https://github.com/Unlighter/ASIC-/actions/runs/52841619754",
+            "unexpected build for the map")
+    path = root / "tt_submission.zip"
+    require("sha256:" + sha256(path.read_bytes()).hexdigest()
+            == receipt["artifacts"]["tt_submission"]["digest"], "archive digest")
+    hashes = {name: digest for digest, name in
+              (row.split() for row in (root / "SHA256SUMS").read_text().splitlines())}
     stats = {}
+    for key, count, description in (("precheck", 10, "prechecks"), ("gates", 33, "gate tests")):
+        report = root / (key + ".xml")
+        require(sha256(report.read_bytes()).hexdigest() == hashes[report.name], report.name)
+        xml = ET.parse(report)
+        names = [case.attrib["name"] for case in xml.iter("testcase")]
+        require(not any(el.tag in ("skipped", "failure", "error") for el in xml.iter()),
+                f"{key} contains unsuccessful cases")
+        require(len(names) == len(set(names)) == count, f"{key} test inventory")
+        require(svg[key].strip() == f"{count}/{count} {description}", f"refresh {key} in README")
+        stats[key] = names
     with ZipFile(path) as archive:
-        for key, member in (("precheck", "precheck_reports"),
-                            ("gates", "gatelevel_test_results")):
-            xml = ET.fromstring(archive.read(member + "/results.xml"))
-            names = [case.attrib["name"] for case in xml.iter("testcase")]
-            require(not any(el.tag in ("skipped", "failure", "error") for el in xml.iter()),
-                    f"{key} contains unsuccessful cases")
-            count = len(names)
-            require(count == len(set(names)) and count > 0, f"{key} test inventory")
-            description = "prechecks" if key == "precheck" else "gate tests"
-            require(svg[key].strip() == f"{count}/{count} {description}", f"refresh {key} in README")
-            stats[key] = names
         files = archive.read("tt_submission/stats/metrics.csv").decode().splitlines()
         metrics = dict(csv.reader(files))
-        run = json.loads(archive.read("tt_submission/commit_id.json"))
-        require(run == receipt["upstream"], "physical workflow identity")
+        require(json.loads(archive.read("tt_submission/commit_id.json")) == run,
+                "physical workflow identity")
         build = json.loads(archive.read("tt_submission/resolved.json"))
-        require(build["CLOCK_PERIOD"] == 20, "map assumes 50 MHz")
+        require(build["CLOCK_PERIOD"] == 15.384 and build["MAX_TRANSITION_CONSTRAINT"] == 0.75,
+                "expected the 65 MHz build with a 750 ps transition limit")
+    require("65 MHz" in svg["flow"] and run["commit"][:7] in svg["rtl"], "refresh map revision")
     stats["url"] = run["workflow_url"]
     stats["commit"] = run["commit"]
     stats["timing"] = []
+    stats["limits"] = []
     for corner, temp in (("fast_1p32V_m40C", "Fast · −40 °C"),
                          ("typ_1p20V_25C", "Typical · 25 °C"),
                          ("slow_1p08V_125C", "Slow · 125 °C")):
         slacks = [float(metrics[f"timing__{kind}__ws__corner:nom_{corner}"])
                   for kind in ("setup", "hold")]
-        require(all(isfinite(v) and v >= 0 for v in slacks), "failed timing " + corner)
+        require(all(isfinite(v) and v > 0 for v in slacks), "failed timing " + corner)
         stats["timing"].append([temp] + [f"{v:+.3f}" for v in slacks])
+        counts = [int(metrics[f"design__max_{kind}_violation__count__corner:nom_{corner}"])
+                  for kind in ("slew", "fanout", "cap")]
+        require(counts == [0, 0, 0], "electrical checks " + corner)
+        stats["limits"].append([temp, *counts])
+    require("0 violations" in svg["limits"], "refresh electrical checks")
     require("3/3 corners" in svg["timing"], "refresh timing in SVG")
     stats["layout"] = {}
     for name, metric in (("KLayout DRC", "klayout__drc_error__count"),
                          ("LVS", "design__lvs_error__count"),
                          ("Routing", "route__drc_errors"),
                          ("Antenna", "route__antenna_violation__count"),
-                         ("Slew", "design__max_slew_violation__count"),
-                         ("Capacitance", "design__max_cap_violation__count"),
+                         ("Critical pins", "design__critical_disconnected_pin__count"),
                          ("Power grid", "design__power_grid_violation__count")):
         value = int(metrics[metric])
         require(value == 0, f"{name} reports errors")
@@ -90,8 +104,10 @@ def page(sheets):
     studio = (ROOT / "lab/Weave.html").read_text(encoding="utf8")
     marker = "const DEMOS=["
     require(studio.count(marker) == 1, "studio preset declaration changed")
-    project = json.dumps(bridge).replace("<", r"\u003c")
-    studio = studio.replace(marker, marker + project + ",")
+    uart = json.loads((ROOT / "examples/weave2-uart65.json").read_bytes())
+    require(uart["hz"] == 65_000_000 and uart["cycles"] == 801, "check the UART demo")
+    projects = json.dumps([bridge, uart])[1:-1].replace("<", r"\u003c")
+    studio = studio.replace(marker, marker + projects + ",")
     # The map supplies the product header. Keep the editor navigation intact.
     studio = studio.replace("</head>", """<style>
         header .brand {display:none}
@@ -117,16 +133,18 @@ def build(check=False):
     OUTPUT.write_bytes(html)
     for name, svg in sheets.items():
         (OUTPUT.parent / f"{name}.svg").write_bytes(svg.encode())
-    overview = ROOT / "docs/weave2-map.svg"
+    previews = {"chip": ROOT / "docs/weave2-map.svg", "checks": ROOT / "docs/weave2-checks.svg"}
     files = {OUTPUT.name: html}
     files.update({f"diagrams/{name}.svg": svg.encode() for name, svg in sheets.items()})
     if check:
-        require(overview.read_bytes() == sheets["chip"].encode(), "stale README SVG")
+        for key, preview in previews.items():
+            require(preview.read_bytes() == sheets[key].encode(), f"stale {key} SVG")
         with ZipFile(ASSET) as z:
             require(z.namelist() == list(files) and all(z.read(f) == v for f, v in files.items()),
                     "stale map, run python3 tools/map/build.py")
     else:
-        overview.write_bytes(sheets["chip"].encode())
+        for key, preview in previews.items():
+            preview.write_bytes(sheets[key].encode())
         # Fixed timestamp and uncompressed member give identical bytes
         # across platforms without depending on a specific zlib build.
         with ZipFile(ASSET, "w") as z:

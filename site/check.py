@@ -107,8 +107,15 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
     page.goto(base+"artwork.html")
     assert "1837" in page.inner_text("#layers")
     page.click("#plan")
-    page.goto(base+"map.html")
-    assert page.locator("svg").count() > 0
+    page.goto(base+"map.html#checks")
+    page.wait_for_selector('#canvas [data-sheet="checks"]')
+    assert page.locator('#sheet').input_value() == 'checks'
+    page.locator('[data-node="gates"]').click()
+    assert page.locator("#detail li").count() == 33
+    for name in ("station", "boot", "bridge", "chip"):
+        page.goto(base+"map.html#"+name)
+        page.wait_for_selector(f'#canvas [data-sheet="{name}"]')
+        assert page.locator("#sheet").input_value() == name
     assert not errors, errors
     browser.close()
     server.shutdown()

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-sheet="checks" viewBox="0 0 1142 861" width="1142" height="861" font-family="Arial, Liberation Sans, sans-serif" font-size="17" text-anchor="middle" fill="#dedede">
+<title>Rivet · Build #23 · 65 MHz</title>
+<defs>
+<marker id="checks-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#c6c9cd"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#0d1117"/>
+<path data-from="rtl" data-to="sim" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M204 169H236Q244 169 244 161V68Q244 60 252 60H284" marker-end="url(#checks-arrow)"/>
+<path data-from="rtl" data-to="proof" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M204 181H284" marker-end="url(#checks-arrow)"/>
+<path data-from="rtl" data-to="flow" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M204 193H228Q236 193 236 201V377Q236 385 244 385H284" marker-end="url(#checks-arrow)"/>
+<path data-from="config" data-to="flow" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M204 415H284" marker-end="url(#checks-arrow)"/>
+<path data-from="sim" data-to="cases" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M486 60H578" marker-end="url(#checks-arrow)"/>
+<path data-from="flow" data-to="net" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M486 382H512Q520 382 520 374V226Q520 218 528 218H578" marker-end="url(#checks-arrow)"/>
+<path data-from="net" data-to="gates" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 204H829Q837 204 837 196V133Q837 125 845 125H888" marker-end="url(#checks-arrow)"/>
+<path data-from="net" data-to="delay" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 218H888" marker-end="url(#checks-arrow)"/>
+<path data-from="net" data-to="buffers" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 232H829Q837 232 837 240V300Q837 308 845 308H888" marker-end="url(#checks-arrow)"/>
+<path data-from="flow" data-to="route" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M486 400H542Q550 400 550 408V482Q550 490 558 490H578" marker-end="url(#checks-arrow)"/>
+<path data-from="route" data-to="precheck" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 472H829Q837 472 837 464V404Q837 396 845 396H888" marker-end="url(#checks-arrow)"/>
+<path data-from="route" data-to="layout" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 490H888" marker-end="url(#checks-arrow)"/>
+<path data-from="route" data-to="geometry" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 508H829Q837 508 837 516V576Q837 584 845 584H888" marker-end="url(#checks-arrow)"/>
+<path data-from="flow" data-to="sta" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M486 418H512Q520 418 520 426V702Q520 710 528 710H578" marker-end="url(#checks-arrow)"/>
+<path data-from="sta" data-to="timing" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 696H829Q837 696 837 688V682Q837 674 845 674H888" marker-end="url(#checks-arrow)"/>
+<path data-from="sta" data-to="limits" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 724H829Q837 724 837 732V772Q837 780 845 780H888" marker-end="url(#checks-arrow)"/>
+<g data-node="rtl"><rect x="26" y="143" width="176" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="114" y="176">Weave 2 RTL</text>
+<text x="114" y="198">af05833</text>
+</g>
+<g data-node="config"><rect x="26" y="377" width="176" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="114" y="410">Physical constraints</text>
+<text x="114" y="432">15.384 ns clock</text>
+</g>
+<g data-node="sim"><rect x="286" y="22" width="198" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="385" y="55">RTL simulation</text>
+<text x="385" y="77">Two SRAM models</text>
+</g>
+<g data-node="proof"><rect x="286" y="143" width="198" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="385" y="176">Formal checks</text>
+<text x="385" y="198">Lean · Yosys SAT</text>
+</g>
+<g data-node="flow"><rect x="286" y="362" width="198" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="385" y="395">Tiny Tapeout</text>
+<text x="385" y="417">ttihp27a · 65 MHz</text>
+</g>
+<g data-node="cases"><rect x="580" y="22" width="204" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="682" y="55">33 pin tests</text>
+<text x="682" y="77">per memory model</text>
+</g>
+<g data-node="net"><rect x="580" y="191" width="204" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="682" y="224">Routed netlist</text>
+</g>
+<g data-node="route"><rect x="580" y="463" width="204" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="682" y="496">GDS and OASIS</text>
+</g>
+<g data-node="sta"><rect x="580" y="672" width="204" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="682" y="705">Static timing</text>
+<text x="682" y="727">Extracted parasitics</text>
+</g>
+<g data-node="gates"><rect x="890" y="98" width="222" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="131">33/33 gate tests</text>
+</g>
+<g data-node="delay"><rect x="890" y="180" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="213">Slow-corner replay</text>
+<text x="1001" y="235">802 samples match</text>
+</g>
+<g data-node="buffers"><rect x="890" y="270" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="303">5 buffers checked</text>
+<text x="1001" y="325">Logic matches #22</text>
+</g>
+<g data-node="precheck"><rect x="890" y="369" width="222" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="402">10/10 prechecks</text>
+</g>
+<g data-node="layout"><rect x="890" y="452" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="485">DRC and LVS</text>
+<text x="1001" y="507">0 errors</text>
+</g>
+<g data-node="geometry"><rect x="890" y="546" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="579">416 SRAM contacts</text>
+<text x="1001" y="601">36 supply trunks</text>
+</g>
+<g data-node="timing"><rect x="890" y="636" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="669">Setup and hold</text>
+<text x="1001" y="691">3/3 corners</text>
+</g>
+<g data-node="limits"><rect x="890" y="731" width="222" height="98" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="764">Slew and fanout</text>
+<text x="1001" y="786">Capacitance</text>
+<text x="1001" y="808">0 violations</text>
+</g>
+</svg>

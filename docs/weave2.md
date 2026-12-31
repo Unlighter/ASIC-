@@ -6,9 +6,13 @@ Both examples execute the same four programs. In the injected version a bit flip
 
 ## Submission
 
-The [root project](../info.yaml) targets `tt_um_unlighter_weave2`. Each processor has a private 256 × 32 SRAM. The four stations share a byte ring, a dual-slot flash loader and a programmable two-bit receiver. The [pin guide](info.md) covers reset and external connections. [Earlier architectures](history.md) have separate pinouts and results. [Development and AI use](verification.md#development-and-attribution) apply to this version.
+The [65 MHz candidate](65mhz.md) uses the [build #23 configuration](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [root project](../info.yaml) preserves the 50 MHz baseline. Both target `tt_um_unlighter_weave2`. Each processor has a private 256 × 32 SRAM. The four stations share a byte ring, a dual-slot flash loader and a programmable two-bit receiver. The [pin guide](info.md) covers reset and external connections. [Earlier architectures](history.md) have separate pinouts and results. [Development and AI use](verification.md#development-and-attribution) apply to this version.
 
 ### Physical evidence
+
+[Build #23](65mhz.md#official-checks) passed 10 prechecks and 33 functional gate cases. Its worst setup and hold margins at 65 MHz were +1.801 ns and +0.143 ns. [Explore the 65 MHz layout](https://unlighter.github.io/ASIC-/portrait65.html).
+
+### Archived 50 MHz release
 
 [Open Weave 2 in the Tiny Tapeout 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l). The URL pins the [OASIS file](../evidence/Weave2.oas) to a Git commit. If loading the model directly fails, download the file and drop it on [the viewer](https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13cmos5l). Look for `tt_um_unlighter_weave2` at the top left. Use a browser with WebGL enabled. Initial processing can take a while on machines without hardware acceleration.
 
@@ -160,6 +164,6 @@ The board-neutral [ECP5 route](https://github.com/Unlighter/ASIC-/actions/runs/5
 
 ## Local hardening and the six-hour limit
 
-Use the [standard workflow](../.github/workflows/gds.yaml). It reads the root configuration and source files directly. The GDS, precheck and gate jobs use the Tiny Tapeout `ttihp27a` action for IHP SG13CMOS5L.
+Use the [standard workflow](../.github/workflows/gds.yaml) on a branch at [the exact build #23 revision](65mhz.md#reproduce-the-results) for 65 MHz. Running it on `main` rebuilds the 50 MHz baseline. The GDS, precheck and gate jobs use the Tiny Tapeout `ttihp27a` action for IHP SG13CMOS5L.
 
 For local reproduction, follow [Tiny Tapeout’s local hardening guide](https://tinytapeout.com/guides/local-hardening/) on a clean checkout with the same PDK. Only use the [custom GDS procedure](https://github.com/TinyTapeout/ttihp-analog-template) if the hosted job reaches its six-hour limit. Precheck still applies.

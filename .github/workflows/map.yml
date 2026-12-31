@@ -7,11 +7,11 @@ on:
       - README.md
       - docs/**
       - examples/weave2-bridge.json
+      - examples/weave2-uart65.json
       - lab/Rivet-Map.zip
       - lab/Weave.html
       - tools/map/**
-      - evidence/Weave2-CMOS5L.zip
-      - evidence/receipt.json
+      - evidence/65mhz-clean/**
       - evidence/captures.json
       - .github/workflows/map.yml
 

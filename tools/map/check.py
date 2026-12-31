@@ -74,13 +74,17 @@ def inspect_sheets(page):
         keys = svg.locator("[data-node]").evaluate_all("els => els.map(el=>el.dataset.node)")
         assert set(keys) == set(SHEETS[name][1])
         doc = "weave.md" if name == "station" else "weave2.md"
-        targets = anchors(ROOT / "docs" / doc)
         for i, key in enumerate(keys):
             page.select_option("#jump", str(i))
             assert page.locator(f'[data-node="{key}"]').get_attribute("aria-pressed") == "true"
             assert page.locator(".connected").count() > 0
             assert page.inner_text("#detail").strip() not in ("", "undefined")
             url, fragment = page.locator("#reference").get_attribute("href").split("#")
+            if name == "checks":
+                doc = "qualification.md" if key in {"sim","cases","gates"} else "65mhz.md"
+            if name == "checks" and key == "proof":
+                doc = "verification.md"
+            targets = anchors(ROOT / "docs" / doc)
             assert url == "https://github.com/Unlighter/ASIC-/blob/main/docs/" + doc
             assert fragment in targets, (key, fragment)
         checked += len(keys)
@@ -99,10 +103,16 @@ def exercise(page):
     canvas = page.locator("#canvas")
     inspect_sheets(page)
     page.click("#fit")
-    for key, count in (("gates",13), ("precheck",10), ("timing",3), ("layout",7)):
+    assert page.locator("#workflow").get_attribute("href").endswith("/runs/52841619754")
+    for key, count in (("gates",33), ("precheck",10), ("timing",3), ("layout",6), ("limits",3)):
         page.locator(f'[data-node="{key}"]').click()
         assert page.locator("#detail li, #detail tbody tr").count() == count, key
         assert page.locator("#inspect").is_hidden()
+        if key == "timing":
+            assert "+1.801" in page.inner_text("#detail") and "+0.143" in page.inner_text("#detail")
+        if key == "limits":
+            assert "19 slow-corner pins" in page.inner_text("#detail")
+            assert page.locator("#detail td").all_text_contents()[9:] == ["0", "0", "0"]
     page.select_option("#sheet","chip")
     page.locator('[data-node="b"]').press("Enter")
     assert "Station B" in page.inner_text("#title")
@@ -155,7 +165,7 @@ def exercise(page):
     studio.locator('[data-index="3"]').click()
     assert studio.locator("#code").input_value().endswith("# unsaved edit")
     presets = studio.locator("#presets option").all_text_contents()
-    assert len(set(presets)) == len(presets) == 21
+    assert len(set(presets)) == len(presets) == 22
     assert sum(s.startswith("Draw · ") for s in presets) == 4
     assert sum(s.startswith("Extra · ") for s in presets) == 6
     assert sum(s.startswith("Modbus · ") for s in presets) == 2
@@ -188,6 +198,13 @@ def exercise(page):
     assert "I²C write" in page.inner_text("#title")
     page.click("#show-studio")
     assert studio.locator("body").evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
+    studio.locator("#presets").select_option(label="65 MHz · Four UART senders")
+    assert studio.locator("#hz").input_value() == "65000000"
+    studio.locator("#run").click()
+    studio.get_by_text("Clock 801", exact=True).wait_for()
+    pins = studio.locator("body").evaluate("()=>trace.map(x=>(x.uo<<16)|(x.out<<8)|x.oe)")
+    assert pins == [0x200000]*2 + [0x200055 | (k//40%2*0x5500) for k in range(800)]
+    print("All 802 pin samples matched for the 65 MHz preset")
     print("Pan, zoom, keyboard, touch, SVG export and edit preservation OK")
 
 

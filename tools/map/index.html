@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rivet · Weave 2 diagrams</title>
+<title>Rivet · Weave 2 · 65 MHz diagrams</title>
 <style>
 :root{color-scheme:dark;--line:#30363d;--text:#d1d7de;--muted:#aeb6c0}
 *{box-sizing:border-box}
@@ -86,14 +86,14 @@ footer{border-top:1px solid var(--line);color:var(--muted);gap:16px}
 </head>
 <body>
 <header>
-  <strong>Rivet · Weave 2</strong>
+  <strong>Rivet · Weave 2 · 65 MHz</strong>
   <div id="map-tools">
     <select id="sheet" aria-label="Diagram">
       <option value="chip">Architecture</option>
       <option value="station">Inside a station</option>
       <option value="boot">Startup</option>
-      <option value="bridge">Serial bridge</option>
-      <option value="checks">Verification</option>
+      <option value="bridge">Bridge · 50 MHz</option>
+      <option value="checks">Verification · #23</option>
     </select>
     <button id="svg" title="Save this diagram at full size">Save SVG</button>
     <output id="scale" aria-label="Zoom level">100%</output>
@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);gap:16px}
   <footer>
     <span id="hint">Select a block for details. Scroll or pinch to zoom. Drag or use arrow keys to pan.</span>
     <a id="reference" target="_blank" rel="noopener noreferrer">Programming guide</a>
-    <a id="workflow" target="_blank" rel="noopener noreferrer">Tiny Tapeout build</a>
+    <a id="workflow" target="_blank" rel="noopener noreferrer">Tiny Tapeout #23</a>
   </footer>
 </main>
 <div id="load" role="status" hidden>Starting the studio and running the bridge…</div>

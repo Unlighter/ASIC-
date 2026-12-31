@@ -1,32 +1,27 @@
-# Rivet Weave 2
+# Rivet Weave 2 · 65 MHz
 
-A reprogrammable protocol emulator for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors can receive a UART command, exchange a byte over SPI and forward the reply over both UART and I²C. Change the programs over SPI or boot them from external flash.
+Rivet is a reprogrammable protocol emulator for [Jane Street’s ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). Four processors can receive a UART command, exchange a byte over SPI and forward the reply over UART and I²C. Load programs over SPI or boot from flash. Stop and reprogram one station while the other three keep running.
 
-**[Project site](https://unlighter.github.io/ASIC-/)** · [Run the demo](#run-the-bridge) · [Interactive map and studio (ZIP)](https://raw.githubusercontent.com/Unlighter/ASIC-/main/lab/Rivet-Map.zip) · [50 MHz release in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l) · [Full-size SVG](docs/weave2-map.svg) · [Programming guide](docs/weave2.md) · [Build results](#what-passed)
+**Competition candidate · [Build #23](https://github.com/Unlighter/ASIC-/actions/runs/52841619754) · [Source `af05833`](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout ZIP](evidence/65mhz-clean/tt_submission.zip)**
 
-**[65 MHz portrait · build #23](docs/65mhz.md)** · [Rotate the die](https://unlighter.github.io/ASIC-/portrait65.html) · [Tiny Tapeout 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/main/evidence/65mhz-clean/Weave2.oas&pdk=ihp-sg13cmos5l) · [Exact source](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Official run](https://github.com/Unlighter/ASIC-/actions/runs/52841619754) · [Build ZIP](evidence/65mhz-clean/tt_submission.zip)
-
-Tiny Tapeout reports **zero slew, fanout and capacitance violations** at all three corners under the 0.75 ns transition limit. Worst setup and hold margins are +1.801 ns and +0.143 ns. All [33 gate tests](evidence/65mhz-clean/gates.xml), [10 prechecks](evidence/65mhz-clean/precheck.xml) and the [electrical audit](https://github.com/Unlighter/ASIC-/actions/runs/52856630749) passed. The [timing cross-check](docs/65mhz.md#timing-cross-check) includes a separate OpenSTA 2.0.17 replay that flags 19 slow-corner pins.
-
-The [expanded tests](docs/qualification.md) also passed in local replays on the [50 MHz release](evidence/qualification/50.xml) and [60 MHz portrait](docs/60mhz.md). [Explore the 60 MHz artwork](https://unlighter.github.io/ASIC-/portrait.html) or [run four UART transmitters at 1.625 Mbaud](https://unlighter.github.io/ASIC-/studio.html#21).
-
-The [root project](info.yaml) preserves the v2.0.0 hardware for the post-release experiments. It builds `tt_um_unlighter_weave2` at 50 MHz on an 8 × 4 IHP SG13CMOS5L tile. The [GDS workflow](.github/workflows/gds.yaml) reads [src/](src) directly and runs precheck and gate simulation.
-
-| For reviewers | Start here |
+| 8 × 4 tiles · IHP SG13CMOS5L | Result |
 |---|---|
-| Chip and pins | [Top module](src/top.v) · [Pinout](docs/info.md) · [Instruction set](docs/weave.md#pins-and-instructions) |
-| Program a station | [Assembler](weave/asm.py) · [Four-station programs](weave/examples) · [Packet filters](examples/filters) |
-| Check the results | [Verification](docs/verification.md) · [Formal models](formal) · [Layout and reports](evidence/Weave2-CMOS5L.zip) · [Checksums](evidence/receipt.json) |
+| [Tiny Tapeout `ttihp27a`](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/.github/workflows/gds.yaml) | GDS passed · [10/10 prechecks](evidence/65mhz-clean/precheck.xml) · [33/33 gate tests](evidence/65mhz-clean/gates.xml) |
+| [Post-route timing](docs/65mhz.md#official-checks) | 65 MHz · worst setup +1.801 ns · worst hold +0.143 ns |
+| [Electrical audit](https://github.com/Unlighter/ASIC-/actions/runs/52857172361) | Zero slew, fanout and capacitance violations at all three signoff corners |
 
-[Program the chip online](https://unlighter.github.io/ASIC-/studio.html) · [Rotate the die](https://unlighter.github.io/ASIC-/layout.html) · [Explore ten waveforms](https://unlighter.github.io/ASIC-/#waveforms) · [Inspect the experimental artwork](https://unlighter.github.io/ASIC-/#portrait)
-
-## What changed after the hardware freeze?
-
-The [post-release experiments](docs/experiments.md) run ten new wire formats on the same chip and ask an unmodified Modbus client to read a register. The studio includes all twelve new examples. The experiments compare RTL, the released gate netlist and decoded pin traffic.
-
-[![Four simulated pin traces from the public draw](docs/drawn-pins.svg)](docs/experiments.md)
+[Explore the chip](https://unlighter.github.io/ASIC-/) · [Run four UARTs](https://unlighter.github.io/ASIC-/studio.html#21) · [Rotate the 65 MHz die](https://unlighter.github.io/ASIC-/portrait65.html) · [Zoomable map](https://unlighter.github.io/ASIC-/map.html) · [Offline map and studio](lab/Rivet-Map.zip)
 
 ## Weave 2 architecture
+
+[![Weave 2 signal paths from host SPI and flash to four station SRAMs, the shared receiver and the output pins](docs/weave2-map.svg)](https://unlighter.github.io/ASIC-/map.html#chip)
+
+Select the diagram to follow a signal. Scroll or pinch to zoom, drag to pan and press **0** to reset. [Full-size SVG](docs/weave2-map.svg) · [Startup](https://unlighter.github.io/ASIC-/map.html#boot) · [Inside a station](https://unlighter.github.io/ASIC-/map.html#station) · [Verification map](#what-passed)
+
+Each station owns two pins and 256 words of 32-bit instruction SRAM, for 4 KiB across the chip. The stations pass bytes, timing markers and program updates around a ring, **A → B → C → D → A**. The optional receiver disables D’s output drivers. During flash boot, UO7, UO1 and UO2 carry chip select, clock and data. In host-only mode UO7 reports a bad frame.
+
+<details>
+<summary>Architecture arrows · host, memory, receiver and pins</summary>
 
 ```mermaid
 flowchart LR
@@ -53,7 +48,7 @@ flowchart LR
   rx --> evt["Events A–D<br/>Table bit on UO4"]
 ```
 
-Each station owns two pins and a 256-word instruction SRAM. The stations pass bytes, timing markers and program updates around a ring, **A → B → C → D → A**. The optional receiver disables D’s output drivers. During flash boot, UO7, UO1 and UO2 carry chip select, clock and data. In host-only mode UO7 reports a bad frame.
+</details>
 
 <details>
 <summary>Inside one station · program memory, mailboxes and fault handling</summary>
@@ -105,6 +100,8 @@ Both flash slots use the same checks. The loader streams writes into stopped sta
 
 ## Run the bridge
 
+The [interactive bridge](https://unlighter.github.io/ASIC-/map.html#bridge) uses a **50 MHz reference** for its UART, SPI and I²C timings. The [65 MHz example](https://unlighter.github.io/ASIC-/studio.html#21) runs four UARTs in parallel at 1.625 Mbaud.
+
 ```mermaid
 flowchart LR
   serial["UART · UIO0<br/>115,200 baud"] --> a["A · UART RX<br/>Check 8N1"]
@@ -123,7 +120,7 @@ The marker from B tells C **when** to sample. C reads the reply from the SPI tar
 2. Choose **Run the bridge**. The studio runs the four programs with recorded target inputs and opens station D.
 3. Look for **R5 = 02** and **R6 = 01**. Two I²C writes succeeded. The target rejected the middle address, and D recovered without a reset.
 
-Select **Back to map** and pick any block to trace its connections. Drag to pan, scroll or pinch to zoom and press **0** to reset. In **Verification**, select a result to see the individual tests or timing margins. The ZIP includes all five diagrams as standalone SVGs.
+To try the [65 MHz program](examples/weave2-uart65.json) offline, select **65 MHz · Four UART senders** in the studio and press **Run**. Each station sends two `0x55` characters at 40 clocks per bit. Select **Back to map** to trace a signal or inspect the verification results. The ZIP includes all five diagrams as standalone SVGs.
 
 | Try another experiment | What to look for |
 |---|---|
@@ -133,64 +130,97 @@ Select **Back to map** and pick any block to trace its connections. Drag to pan,
 
 ## What passed
 
-The diagram and table below cover the **50 MHz Weave 2 release** on an 8 × 4 IHP SG13CMOS5L tile. The [Tiny Tapeout build from the repository root](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) used the standard `ttihp27a` flow.
+[![Build 23 verification paths from the source and timing constraints to the routed netlist, layout and timing reports](docs/weave2-checks.svg)](https://unlighter.github.io/ASIC-/map.html#checks)
+
+[Inspect individual checks](https://unlighter.github.io/ASIC-/map.html#checks) · [Full-size SVG](docs/weave2-checks.svg) · [Official reports](docs/65mhz.md) · [Artifact IDs](evidence/65mhz-clean/origin.json) · [Checksums](evidence/65mhz-clean/SHA256SUMS)
+
+<details>
+<summary>Verification arrows · build #23</summary>
 
 ```mermaid
 flowchart LR
-  rtl["Weave 2 RTL"] --> proof["Lean and Yosys SAT"]
-  rtl --> tb["Live bridge simulation"]
-  tb --> compare["Mode 2 pin comparison<br/>27,040 samples match"]
-  studio["Browser studio"] --> compare
-  rtl --> flow["Tiny Tapeout<br/>ttihp27a · 50 MHz"]
+  rtl["Weave 2 RTL<br/>af05833"] --> sim["RTL simulation<br/>Two SRAM models"]
+  rtl --> proof["Formal checks<br/>Lean · Yosys SAT"]
+  rtl --> flow["Tiny Tapeout<br/>ttihp27a · 65 MHz"]
+  config["Physical constraints<br/>15.384 ns clock"] --> flow
+  sim --> cases["33 pin tests<br/>per memory model"]
   flow --> net["Routed netlist"]
-  net --> compare
-  net --> gates["13/13 gate tests"]
-  flow --> route["GDS and reports"]
+  net --> gates["33/33 gate tests"]
+  net --> delay["Slow-corner replay<br/>802 samples match"]
+  net --> buffers["5 buffers checked<br/>Logic matches #22"]
+  flow --> route["GDS and OASIS"]
   route --> precheck["10/10 prechecks"]
   route --> layout["DRC and LVS<br/>0 errors"]
-  route --> timing["Setup and hold<br/>3/3 corners"]
+  route --> geometry["416 SRAM contacts<br/>36 supply trunks"]
+  flow --> sta["Static timing<br/>Extracted parasitics"]
+  sta --> timing["Setup and hold<br/>3/3 corners"]
+  sta --> limits["Slew and fanout<br/>Capacitance<br/>0 violations"]
 ```
-
-| Check | Result | Evidence |
-|---|---|---|
-| Layout | Zero routing, KLayout DRC, LVS and antenna errors | [GDS and reports](evidence/Weave2-CMOS5L.zip) |
-| Timing at 50 MHz | Worst setup +2.941 ns and hold +0.226 ns across three corners | [Timing table](docs/weave2.md#physical-evidence) |
-| Tiny Tapeout | 10/10 prechecks and 13/13 functional gate tests | [Precheck](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735726) · [Gate simulation](https://github.com/Unlighter/ASIC-/actions/runs/52585947932/job/162760735697) |
-| Serial bridge | All four SPI modes matched RTL in the studio across 170,040 samples. Mode 2 also matched the routed netlist across 27,040 samples. | [Live peers](weave/v2/adapter_test.py) · [Routed replay](weave/v2/gates.py) |
-| Formal verification | Lean checks processor traces, the flash launch rule and CRC folding. SAT checks station, receiver and ring properties. | [Proof scope](docs/weave2.md#debug-and-reproduce) · [Verification run](https://github.com/Unlighter/ASIC-/actions/runs/52624665919) |
-
-The timing results come from static analysis. Board and silicon measurements are still outstanding. The USB and Ethernet examples use aligned digital inputs and require suitable external interfaces.
-
-<details>
-<summary><strong>Inspect the routed layers</strong></summary>
-
-[Open the routed tile in Tiny Tapeout’s 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/930d10a3b00e227b273222c3a7b5cf381e70b85b/evidence/Weave2.oas&pdk=ihp-sg13cmos5l). Drag to rotate, scroll to zoom and expand **Layers** to inspect individual metal and via layers. The viewer reads [the original OASIS layout](evidence/Weave2.oas) with the IHP SG13CMOS5L layer definitions.
-
-[![A Weave 2 SRAM power connection extracted from the archived GDS](docs/weave2-sram.jpg)](docs/weave2.md#physical-evidence)
-
-[Rebuild the 3D viewer and tour](docs/weave2.md#physical-evidence) from the GDS. Both the browser map and GLB preserve the in-plane coordinates of 4,440,009 metal and via rectangles to the nearest nanometre. Vertical spacing is exaggerated.
 
 </details>
 
+| Evidence | What it establishes |
+|---|---|
+| [33 external-pin cases](docs/qualification.md#what-the-tests-exercise) | The routed netlist passed all cases with no skips. Tests include flash fallback, interrupted updates, USB token replies, Ethernet FCS rejection and a Modbus retry after a corrupt request. |
+| [Lean and SAT](docs/verification.md#proof-boundaries) | The processor proof checks 199 state bits and 139 output bits. Separate checks cover boot, CRC updates and selected station, receiver and ring properties. |
+| [Repair comparison](docs/65mhz.md#how-the-layout-changed) | Five local buffers cleared the last slew violations. After reversing those five connections and removing outputless physical cells, the remaining netlist matches build #22 byte for byte. |
+| [65 MHz timing replay](docs/65mhz.md#timing-cross-check) | All 802 sampled pin states matched. The reduced slow-corner model put 19 output transitions between 4.475 and 4.543 ns after launch. |
+| [Physical layout](docs/65mhz.md#inspect-the-layout) | Both 3D exports reproduce 4,464,378 rectangles across four metal and three via layers. [Open in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/ASIC-/3c93d31e0e16e8f7353dc724ce74aeed0f40b891/evidence/65mhz-clean/Weave2.oas&pdk=ihp-sg13cmos5l) or [download OASIS](evidence/65mhz-clean/Weave2.oas). |
+
+**Timing scope.** The official flow and a separate OpenROAD 26Q4 replay agree at the 0.75 ns transition limit. A [legacy OpenSTA 2.0.17 replay](evidence/65mhz-clean/legacy-slow.rpt) flags 19 slow-corner pins. The 65 MHz result is a static timing target. Silicon speed and board power remain unmeasured. USB and Ethernet use their own interface clocks and aligned digital inputs with suitable [external hardware](docs/info.md#external-hardware).
+
 ## Reproduce Weave 2
 
-Start in the repository root. Install Python 3.11, Make, Icarus Verilog and Verilator. The default test target runs the four-station pin tests with portable SRAM. The second target uses IHP’s SRAM models.
+**Build #23 uses [`af05833730e8fecdb517eb91329c4edd82a98581`](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581).** This page on `main` hosts the reports and verification tools. The hardware files at the root of `main` preserve the 50 MHz v2.0.0 baseline for the earlier experiments. Use the pinned revision below to rebuild the 65 MHz chip.
 
-~~~sh
-python3 -m pip install -r test/requirements.txt
-make test
-make ihp
-~~~
+| Review task | Files |
+|---|---|
+| Inspect the physical build | [RTL](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581/src) · [Top module](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/top.v) · [Pinout](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml) · [Placement and routing](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/config.json) |
+| Program the four stations | [Instruction set](docs/weave.md#pins-and-instructions) · [Assembler](https://github.com/Unlighter/ASIC-/blob/af05833730e8fecdb517eb91329c4edd82a98581/weave/asm.py) · [Example programs](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581/weave/examples) · [Programming guide](docs/weave2.md#program-the-chip) |
+| Review verification | [Tests](https://github.com/Unlighter/ASIC-/tree/af05833730e8fecdb517eb91329c4edd82a98581/test) · [Method](docs/verification.md) · [Formal proof scope](docs/verification.md#proof-boundaries) · [Development and AI use](docs/verification.md#development-and-attribution) |
 
-For the physical flow, run **Actions → gds → Run workflow** on `main`. The [pin guide](docs/info.md), [instruction set](docs/weave.md#pins-and-instructions), [assembler](weave/asm.py) and [examples](weave/examples) all describe this chip.
+### Verify the archived result
 
-The archive check verifies the root design and test inputs, then compares the 3D viewer file byte for byte with the OASIS layout in the Tiny Tapeout archive. It works offline once gdstk is installed. The [verification guide](docs/verification.md#reproduce-the-tests) lists the additional tools for simulation and proofs.
+From `main`, use Python 3.11 with gdstk 1.0.3 and NumPy. These checks read the archived build, validate the source and reports, and test that the checker rejects incorrect connections and timing failures.
 
 ```sh
-python3 -m pip install gdstk==1.0.3
-python3 weave/v2/release.py
+python3 -m pip install gdstk==1.0.3 numpy
+python3 bench/clean65.py
+python3 bench/sta65.py
+python3 bench/test_clean65.py
 ```
 
-To regenerate the interactive map, run `python3 tools/map/build.py` from the repository root. It reads the five Mermaid diagrams above, checks the reported results against the archive and bundles the [studio](lab/Weave.html) with the [bridge project](examples/weave2-bridge.json).
+### Run the 65 MHz source
 
-[Development history](docs/history.md) · [Jane Street protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Development and AI use](docs/verification.md#development-and-attribution) · [Apache 2.0](LICENSE)
+From a full clone, create a separate checkout so the results on `main` remain accessible. Install Make, Icarus Verilog and Python 3.11 first.
+
+```sh
+git worktree add --detach ../weave2-65 af05833730e8fecdb517eb91329c4edd82a98581
+cd ../weave2-65
+python3 -m pip install -r test/requirements.txt
+make pins
+make ihp
+```
+
+To repeat physical design in a fork, create a branch at this exact revision and run **Actions → gds → Run workflow** on that branch. See the [reproduction guide](docs/65mhz.md#reproduce-the-results) for delay replay, the separate electrical audit and 3D export.
+
+The center of the tile includes a supplied character portrait on Metal2. Permission to use the artwork for submission and fabrication remains unconfirmed.
+
+## What changed after the hardware freeze?
+
+The [post-release experiments](docs/experiments.md) ran ten new wire formats on the frozen **50 MHz** chip and connected an unmodified Modbus client to the RTL. The [studio](https://unlighter.github.io/ASIC-/studio.html) includes all twelve examples. The same transmitter and Modbus cases are part of the 65 MHz gate suite.
+
+[![Four simulated pin traces from the public draw](docs/drawn-pins.svg)](docs/experiments.md)
+
+<details>
+<summary>50 MHz baseline · bridge, proofs and earlier layouts</summary>
+
+The [v2.0.0 build](https://github.com/Unlighter/ASIC-/actions/runs/52585947932) passed 13 original gate tests. A [later replay](evidence/qualification/50.xml) passed all 33 cases on that netlist. The studio matched RTL in all four SPI modes across 170,040 samples. The mode 2 bridge also matched all 27,040 samples on the routed baseline.
+
+[Physical evidence](docs/weave2.md#archived-50-mhz-release) · [Original release](https://github.com/Unlighter/ASIC-/releases/tag/v2.0.0) · [60 MHz trials](docs/60mhz.md) · [Development history](docs/history.md)
+
+</details>
+
+Run `python3 tools/map/build.py` on `main` to regenerate the five diagrams and offline studio from this README and the archived results.
+
+[Competition brief](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Development and attribution](docs/verification.md#development-and-attribution) · [Apache 2.0](LICENSE)

@@ -1,0 +1,13 @@
+{
+  "title": "65 MHz · Four UART senders",
+  "hz": 65000000,
+  "cycles": 801,
+  "stim": "0 ff 00",
+  "code": [
+    "li r0 10\nagain: drive z0\n       delay 39\n       drive z1\n       delay 38\n       djnz r0 again\n       halt",
+    "li r0 10\nagain: drive z0\n       delay 39\n       drive z1\n       delay 38\n       djnz r0 again\n       halt",
+    "li r0 10\nagain: drive z0\n       delay 39\n       drive z1\n       delay 38\n       djnz r0 again\n       halt",
+    "li r0 10\nagain: drive z0\n       delay 39\n       drive z1\n       delay 38\n       djnz r0 again\n       halt"
+  ],
+  "note": "Each station drives two 0x55 characters on its even pad. 40 clocks per bit at 65 MHz gives 1.625 Mbaud. The studio models logic. The slow-corner replay measures delay separately."
+}

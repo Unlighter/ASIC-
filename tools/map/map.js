@@ -25,12 +25,12 @@ const overview = {
     chip: "Each station has private program memory. A passes data to B, B to C, C to D and D back to A.",
     station: "All four processors use this circuit. The host grants permission before a neighbour can replace an idle program.",
     boot: "Hold UI0 low for host programming or high for flash boot. Both flash slots use the same checks.",
-    bridge: "Run the bridge with recorded target inputs. At D, R5 = 02 counts two writes and R6 = 01 counts one rejected address.",
-    checks: "Select a result for the individual checks. Timing is calculated from the routed layout. Board and silicon tests are outstanding."
+    bridge: "The 50 MHz bridge replays recorded target inputs. At D, R5 = 02 counts two writes and R6 = 01 counts one rejected address.",
+    checks: "Build #23 · 65 MHz. Select a block to inspect tests and timing margins. These are post-route calculations. Silicon measurements are pending."
 };
 const sections = {
     chip:"#program-the-chip", station:"#pins-and-instructions", boot:"#start-without-a-host",
-    bridge:"#connect-uart-spi-and-ic-in-one-image", checks:"#physical-evidence"
+    bridge:"#connect-uart-spi-and-ic-in-one-image", checks:"#official-checks"
 };
 
 const notes = {
@@ -94,19 +94,25 @@ const notes = {
         bus:"Both wires need pull-ups. The target stretches the first transfer by 137 clocks and rejects the second address. D issues STOP and the third transaction succeeds."
     },
     checks: {
-        rtl:"The verification target is Weave 2 at 50 MHz. The repository root selects a different chip called Relay.",
-        proof:"Lean checks processor traces, the loader launch condition and CRC folding. Yosys SAT checks station, receiver and ring properties. This covers specific invariants.",
-        tb:"The test peers react to live SPI, UART and I²C pins. The studio matches 170,040 RTL samples across all four SPI modes.",
-        studio:"The offline simulator runs the selected firmware with recorded target inputs. Select Run the bridge to inspect the counters and export the trace.",
-        flow:"The ttihp27a flow produced an 8 × 4 IHP SG13CMOS5L tile. The archived build contains the GDS, netlist, parasitics and timing reports.",
-        net:"Functional cell models replay the routed netlist. This checks logic without propagation delay. Timing is checked separately.",
-        route:"The archive digest and workflow identity are checked before the viewer is bundled. The geometry check covers 416 supply contacts and 36 supply trunks.",
-        compare:"All 27,040 mode 2 samples match for UO, UIO data and output enables. The first sample records launch.",
+        rtl:"Build #23 uses commit " + reports.commit.slice(0,7) + ". The main branch keeps the 50 MHz Weave 2 hardware for earlier experiments.",
+        config:"The source sets a 15.384 ns clock period, 0.250 ns clock uncertainty and 0.750 ns maximum transition. Tighter cell limits still apply.",
+        proof:"Lean checks processor traces, flash launch and CRC folding. Yosys SAT checks selected station, receiver and ring properties. The proofs exclude physical timing.",
+        sim:"Run make pins for portable memory and make ihp for the IHP models in the build #23 checkout.",
+        cases:"The 33 cases cover the four stations, the I²C peer, five link tests, ten transmitter checks, two Modbus exchanges and eight recovery or boundary cases.",
+        flow:"The official ttihp27a flow built this 8 × 4 IHP SG13CMOS5L tile. The archive contains the GDS, netlist, parasitics and timing reports.",
+        net:"Functional gate simulations check the routed logic. The slow-corner replay adds a separate propagation delay model.",
+        delay:"Four UART senders run at 1.625 Mbaud. All 802 pin samples matched. The 19 UIO0 transitions arrived 4.475 to 4.543 ns after launch in this model.",
+        buffers:"Reverse the five non-inverting buffer connections and omit outputless physical cells. The remaining netlist matches build #22 byte for byte.",
+        route:"The map checks the archive digest, source commit and official run before displaying the results.",
+        geometry:"Both layouts match the 1,837-rectangle Metal2 stencil. The supply check covers all 416 SRAM contacts and 36 full-height trunks.",
+        sta:"The check uses extracted interconnect and three sets of cell models. A separate OpenROAD 26Q4 replay reproduced the margins.",
         gates:results(reports.gates),
         precheck:results(reports.precheck),
-        layout:table(["Layout check","Errors"],Object.entries(reports.layout)),
+        layout:table(["Physical check","Errors"],Object.entries(reports.layout)),
         timing:table(["Corner","Setup (ns)","Hold (ns)"],reports.timing) +
-            "<p>At a 20 ns period all margins are positive. The fast corner uses a −55 °C SRAM library.</p>"
+            "<p>The fast corner uses a −55 °C SRAM library.</p>",
+        limits:table(["Corner","Slew","Fanout","Cap"],reports.limits) +
+            "<p>Official signoff counts. An older OpenSTA 2.0.17 replay flags 19 slow-corner pins.</p>"
     }
 };
 
@@ -198,8 +204,23 @@ function choose(index, focus=false) {
     $("inspect").onclick = () => openStudio({station});
     let anchor = sections[sheet];
     if (sheet==="chip" && ["sym","evt","rx"].includes(key)) anchor = "#configure-the-receiver";
-    if (sheet==="checks" && ["proof","tb","studio","rtl"].includes(key)) anchor = "#debug-and-reproduce";
-    $("reference").href = (sheet==="station" ? guide.replace("weave2.md","weave.md") : guide) + anchor;
+    let doc = sheet==="station" ? "weave.md" : "weave2.md";
+    if (sheet==="checks") {
+        doc = "65mhz.md";
+        if (["buffers","config"].includes(key)) anchor = "#how-the-layout-changed";
+        if (["delay","limits","sta"].includes(key)) anchor = "#timing-cross-check";
+        if (["route","geometry"].includes(key)) anchor = "#inspect-the-layout";
+        if (key==="proof") {
+            doc = "verification.md";
+            anchor = "#proof-boundaries";
+        }
+        if (["sim","cases","gates"].includes(key)) {
+            doc = "qualification.md";
+            anchor = "#what-the-tests-exercise";
+        }
+    }
+    $("reference").textContent = sheet==="checks" ? "Verification guide" : "Programming guide";
+    $("reference").href = guide.replace("weave2.md",doc) + anchor;
     $("previous").disabled = index<=0;
     $("next").disabled = index===blocks.length-1;
     $("focus").disabled = !block;
@@ -219,7 +240,16 @@ function move(dx,dy) {
     frame(zoom,base.x+base.width*dx,base.y+base.height*dy);
 }
 
-$("sheet").onchange = e => display(e.target.value);
+function linkedSheet() {
+    const key = location.hash.slice(1);
+    $("sheet").value = Object.hasOwn(overview,key) ? key : "chip";
+    display($("sheet").value);
+}
+$("sheet").onchange = e => {
+    display(e.target.value);
+    if (location.protocol === "https:") history.replaceState(null,"","#"+sheet);
+};
+window.addEventListener("hashchange", linkedSheet);
 window.addEventListener("resize",sizeCanvas);
 $("jump").onchange = e => choose(+e.target.value,zoom>1 || canvas.clientWidth<700);
 $("previous").onclick = () => choose(active-1,zoom>1 || canvas.clientWidth<700);
@@ -352,4 +382,4 @@ $("show-map").onclick = ()=>toggle(false);
 $("show-studio").onclick = ()=>openStudio(null);
 $("action").onclick = () => openStudio({station:3});
 $("workflow").href = reports.url;
-display($("sheet").value);
+linkedSheet();
