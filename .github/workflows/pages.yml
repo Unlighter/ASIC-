@@ -13,6 +13,8 @@ on:
       - 'lab/**'
       - 'docs/uart-margin.svg'
       - 'docs/signum-sram.jpg'
+      - 'docs/signum-cells.svg'
+      - 'docs/traces/**'
       - 'tools/layout.py'
       - 'tools/portrait.py'
       - 'test/layout_check.py'

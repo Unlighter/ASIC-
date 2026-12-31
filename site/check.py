@@ -57,19 +57,45 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
             assert (root/target.path).is_file(), link
         else:
             assert page.locator("#"+target.fragment).count() == 1, link
-    start = page.locator("#die").evaluate("e=>e.style.transform")
-    assert page.locator("#die img:visible").count() == 1
-    page.click("#metal")
-    assert page.locator("#die img:visible").count() == 7
-    page.click("#metal")
-    assert page.locator("#die img:visible").count() == 1
-    page.click("#separate")
-    assert page.locator("#die img:visible").count() == 7
-    page.locator("#camera").press("ArrowRight")
-    page.click("#plus")
-    assert page.locator("#die").evaluate("e=>e.style.transform") != start
-    page.click("#reset")
-    assert page.locator("#die").evaluate("e=>e.style.transform") == start
+    hero = page.frame_locator("#model iframe")
+    hero.locator("#chip[data-ready]").wait_for()
+    hero.locator("#explode").click()
+    hero.get_by_role("button", name="Stack", exact=True).wait_for()
+    hero.locator("#reset").click()
+    hero.get_by_role("button", name="Explode", exact=True).wait_for()
+    assert hero.locator(".compact").get_attribute("href")=="stack.html"
+    viewer = browser.new_page()
+    viewer.on("pageerror",lambda e:errors.append(str(e)))
+    viewer.set_default_timeout(60000)
+    viewer.goto(base+"stack.html")
+    viewer.wait_for_selector("#chip[data-ready]")
+    for w in (320, 390, 768, 1280):
+        viewer.set_viewport_size(dict(width=w,height=860))
+        assert viewer.evaluate("document.documentElement.scrollWidth") <= w
+    assert viewer.locator("#layers input:checked").count()==13
+    viewer.click("#explode")
+    viewer.wait_for_function("cam.gap > 80")
+    viewer.click("#original")
+    assert not viewer.is_checked("#symbol") and not viewer.is_checked("#inscription")
+    viewer.get_by_role("button",name="Only Metal 2",exact=True).click()
+    assert viewer.locator("#layers input:checked").count()==1
+    viewer.click("#all")
+    assert viewer.locator("#layers input:checked").count()==13
+    viewer.click("#reset")
+    assert viewer.is_checked("#symbol") and viewer.is_checked("#inscription")
+    viewer.locator("#chip").press("ArrowRight")
+    viewer.click("#plus")
+    viewer.wait_for_function("cam.zoom>1 && cam.az!==initial().az")
+    viewer.click("#play")
+    viewer.wait_for_function("moving && cam.gap > 0")
+    viewer.click("#play")
+    viewer.click("#logic")
+    viewer.wait_for_function("detailed && cam.zoom===88 && visible.size===5")
+    assert viewer.evaluate("layers.every(l=>l.rects.length===l.count*4)")
+    with viewer.expect_download() as download:
+        viewer.click("#png")
+    assert download.value.path().read_bytes().startswith(b"\x89PNG")
+    viewer.close()
     for p, skew, expected in [(40,20,"Accepted"),(40,21,"Rejected"),(38,0,"Rejected"),(39,0,"Accepted")]:
         page.fill("#period",str(p))
         page.fill("#skew",str(skew))

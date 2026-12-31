@@ -12,8 +12,7 @@ from zipfile import ZipFile
 import sys
 
 import gdstk
-import numpy as np
-from PIL import Image
+import stack
 
 sys.path.insert(0, "bench")
 from rig import check, fingerprint, resolved
@@ -22,35 +21,12 @@ from trial import NAMES
 ROOT = Path("build/pages")
 LAYOUT = Path("build/layout/clean65")
 TRACE = Path("build/bench/replay-rtl")
-# Color is a legend, not material reflectance. The alpha channel shows
-# the local density of each drawing layer in an orthographic projection.
-COLORS = ["#579bea", "#a2d1ff", "#47e1cf", "#baf4ee", "#ed884c", "#ffcf8c", "#ffc051"]
 
 
 def render():
-    sys.path.insert(0,"tools")
-    from clean65 import GDS as digest
-    check(sha256((LAYOUT/"chip.gds").read_bytes()).hexdigest() == digest, "unknown layout")
-    # Count occupied subpixels via four corner differences per rectangle.
-    # This keeps all 4.46 million rectangles in the overview without requiring
-    # the browser to hold 4.46 million separate objects at startup.
-    w, h, factor = 1536, 633, 3
-    with np.load(LAYOUT/"layers.npz") as arrays:
-        check(len(arrays.files) == 7, "missing layers")
-        for i, (name, color) in enumerate(zip(arrays.files, COLORS)):
-            boxes = arrays[name].astype(np.float64)
-            boxes *= np.array([w/1724160, h/710640]*2) * factor
-            x, y = np.floor(boxes[:, :2]).astype(int).T
-            u, v = np.ceil(boxes[:, 2:]).astype(int).T
-            grid = np.zeros((h*factor+1, w*factor+1), dtype=np.int32)
-            for a, b, n in ((x,y,1), (u,v,1), (x,v,-1), (u,y,-1)):
-                np.add.at(grid, (b,a), n)
-            for axis in (0,1):
-                np.cumsum(grid, axis=axis, dtype=grid.dtype, out=grid)
-            density = (grid[:-1,:-1] > 0).reshape(h,factor,w,factor).sum((1,3))
-            image = Image.fromarray(density[::-1].astype("uint8"))
-            image.putpalette(bytes.fromhex(color[1:]) * 10)
-            image.save(ROOT/f"level{i}.png", transparency=bytes(round(255*x/9) for x in range(10)))
+    stack.generate()
+    shutil.copytree("docs/traces", ROOT/"traces", dirs_exist_ok=True)
+    shutil.copy("docs/signum-cells.svg", ROOT)
     shutil.copy(LAYOUT/"Portrait65-Clean-Layout.html", ROOT/"portrait65.html")
     shutil.copy("evidence/65mhz-clean/Signum.oas", ROOT/"portrait65.oas")
     shutil.copy("build/layout/portrait/Portrait-Layout.html", ROOT/"portrait.html")
@@ -125,7 +101,7 @@ def lab():
         for ext in [".trace", ".bin", ".json"]:
             shutil.copy(TRACE/(name+ext), ROOT)
     margin = json.loads(Path("evidence/margin.json").read_text())
-    data = dict(traces=traces, margin=margin, colors=COLORS)
+    data = dict(traces=traces, margin=margin)
     (ROOT/"data.js").write_text("const evidence = "+json.dumps(data,ensure_ascii=False)+";\n")
     # Supply deep links without changing the archived simulator or its defaults.
     start = "loadProject(DEMOS[0]);advance(project.cycles);"
@@ -152,6 +128,7 @@ if __name__ == "__main__":
     render()
     portrait()
     lab()
-    for source in ("index.html", "screen.css", "explore.js", "logo.svg"):
+    for source in ("index.html", "screen.css", "explore.js", "logo.svg",
+                   "stack.html", "stack.css", "stack.js"):
         shutil.copy(Path("site")/source, ROOT)
     (ROOT/".nojekyll").touch()

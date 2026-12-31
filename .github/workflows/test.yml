@@ -13,6 +13,8 @@ on:
       - "bench/**"
       - "info.yaml"
       - "signum/**"
+      - "site/waveforms.py"
+      - "docs/traces/**"
       - "evidence/**"
       - "lab/**"
       - "tools/**"
@@ -134,6 +136,7 @@ jobs:
         run: |
           python3 signum/v2/release.py
           python3 signum/v2/gates.py
+          python3 site/waveforms.py --check
       - name: Check the offline viewer and 3D model against the routed geometry
         run: |
           python3 tools/layout.py

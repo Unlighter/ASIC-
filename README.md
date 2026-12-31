@@ -27,7 +27,38 @@ A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’
 | [Post-route timing](docs/65mhz.md#official-checks) | 65 MHz · worst setup +1.801 ns · worst hold +0.143 ns |
 | [Electrical audit](https://github.com/Unlighter/Signum/actions/runs/52857172361) | Zero slew, fanout and capacitance violations at all three signoff corners |
 
-[Explore the chip](https://unlighter.github.io/Signum/) · [Run four UARTs](https://unlighter.github.io/Signum/studio.html#21) · [Rotate the 65 MHz die](https://unlighter.github.io/Signum/portrait65.html) · [Zoomable map](https://unlighter.github.io/Signum/map.html) · [Offline map and studio](lab/Signum-Map.zip)
+[Explore the chip](https://unlighter.github.io/Signum/) · [Run four UARTs](https://unlighter.github.io/Signum/studio.html#21) · [Layer explorer](https://unlighter.github.io/Signum/stack.html) · [Zoomable map](https://unlighter.github.io/Signum/map.html) · [Offline map and studio](lab/Signum-Map.zip)
+
+## Inside the 65 MHz layout
+
+[![Signum rotates from its top face into an exploded view of the drawing layers, then folds back together](docs/signum-explode.webp)](https://unlighter.github.io/Signum/stack.html)
+
+**[Rotate the die](https://unlighter.github.io/Signum/stack.html)** · [Start exploded](https://unlighter.github.io/Signum/stack.html#explode) · [Inspect the original in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/Signum/portrait65.oas&pdk=ihp-sg13cmos5l)
+
+Select **Explode** to separate the stack. Choose **Only** beside a layer to isolate it, or zoom in to see individual shapes. The viewer reads the [routed layout from build #23](docs/65mhz.md) and offers 13 controls for cell boundaries, devices, contacts, wiring, supply rails and pins.
+
+The gold emblem and lettering are display overlays. **[Original layout](https://unlighter.github.io/Signum/stack.html#original)** hides both and reveals the Metal2 artwork in the fabrication file. Colors and vertical spacing are illustrative.
+
+<details>
+<summary>Top view and a close-up of one inverter</summary>
+
+### Four memories on one die
+
+The die measures 1,724.16 × 710.64 µm. Look for two SRAMs along the upper edge and two along the lower edge. Each holds 256 instructions of 32 bits. The vertical stripes crossing the memory regions connect power and ground.
+
+[![Top view of the Signum die with four memory blocks and the central display emblem](docs/signum-layout.png)](https://unlighter.github.io/Signum/stack.html#top)
+
+### From a row of logic to one cell
+
+The white outline marks one inverter. The right panel shows that same instance enlarged. Input **A** reaches the gate through a contact. Output **Y** connects the two transistor drains through Metal1.
+
+[![Rows of placed cells beside an enlarged inverter showing active regions, gate polysilicon, contacts and Metal1](docs/signum-cells.svg)](https://unlighter.github.io/Signum/stack.html#logic)
+
+[Zoom to the logic cells](https://unlighter.github.io/Signum/stack.html#logic) · [Inspect an SRAM](https://unlighter.github.io/Signum/stack.html#sram) · [Rebuild the views](site/README.md)
+
+Cell geometry comes from the [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK), Apache 2.0.
+
+</details>
 
 ## Signum architecture
 
@@ -144,6 +175,43 @@ To try the [65 MHz program](examples/signum-uart65.json) offline, select **65 MH
 | [Flip an Ethernet bit](docs/architecture.md#ethernet-at-two-bits-per-clock) | Run **Ethernet · clean FCS**, then **Ethernet · injected error**. The first frame triggers a reply. A one-bit error suppresses it. |
 | [Recover from a timeout](docs/isa.md#faults-and-replacement) | In **Recover from a timeout**, change station D’s delay from 55 to 12. Run again and compare A’s fault counter. |
 | [Compile a different protocol](docs/architecture.md#compile-a-packet-pipeline) | Load a packet filter and change the input bytes. The 31 examples share one UART transport. |
+
+## Follow a byte across three interfaces
+
+The SPI target returns **0xC2**. Watch the same byte leave Signum on UART and I²C. All three plots share the cycle counter from one [gate-level bridge replay](signum/v2/gates.py) on the 50 MHz reference layout. One cycle lasts 20 ns.
+
+**UART · UIO5** goes low for the start bit at cycle 10,075. Read the next eight bits from left to right, least significant first. The sequence `0 1 0 0 0 0 1 1` gives `0xC2`. The stop bit is high.
+
+![UART TX returning 0xC2 at 115,200 baud](docs/traces/uart.svg)
+
+<details>
+<summary>See SPI, I²C, full-speed USB, low-speed USB and Ethernet</summary>
+
+**SPI · mode 2.** UO2 goes high to select the target. Sample on the eight falling clock edges. Signum sends `0x35` on MOSI while the target returns `0xC2` on MISO.
+
+![SPI select, clock, outgoing 0x35 and incoming 0xC2](docs/traces/spi.svg)
+
+**I²C · address 0x52.** The target pulls SDA low to acknowledge both the address and `0xC2`. The long low interval on SCL shows the target stretching the clock. These are the resolved wire levels, including the pull-ups.
+
+![I²C write to address 0x52 with two acknowledgements](docs/traces/i2c.svg)
+
+**Full-speed USB · 12 Mbit/s.** At 48 MHz each bit takes four clocks. The reply carries `0xFF` in a DATA0 packet. The decoder checks the stuffed bit and CRC16. **Drive** shows when Signum owns the two wires.
+
+![Full-speed USB DATA0 response including stuffed bits and end of packet](docs/traces/usb-full.svg)
+
+**Low-speed USB · 1.5 Mbit/s.** At 24 MHz each bit takes sixteen clocks. This request gets a NAK handshake. Both lines go low during the end-of-packet sequence, then the transmitter releases them.
+
+![Low-speed USB NAK handshake on D+ and D−](docs/traces/usb-low.svg)
+
+**Ethernet · two bits per clock.** Compare the two TX enable traces. A valid frame triggers a 288-clock reply after a 57-clock gap. Flipping one bit in the request keeps the transmitter silent. The two lower traces show the valid reply on the digital interface to an external PHY.
+
+![Two Ethernet replays with and without an injected error](docs/traces/ethernet.svg)
+
+The USB and Ethernet examples exercise the [digital interface](docs/architecture.md) under controlled timing. The plots show functional gate simulation. External line drivers and analog behavior are outside these tests.
+
+</details>
+
+[Download four VCD recordings](docs/traces/Signum-traces.zip) · [How the plots are generated](site/waveforms.py) · [Recorded trace hashes](evidence/captures.json)
 
 ## What passed
 
