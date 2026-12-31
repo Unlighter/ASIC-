@@ -1,3 +1,10 @@
+/*
+ * Copyright (c) 2026 Aditya Bhoj
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Signum - Layer controls, pin traces and timing plots.
+ */
+
 "use strict";
 const get = id => document.getElementById(id);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
