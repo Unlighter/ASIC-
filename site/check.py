@@ -73,16 +73,23 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
         viewer.set_viewport_size(dict(width=w,height=860))
         assert viewer.evaluate("document.documentElement.scrollWidth") <= w
     assert viewer.locator("#layers input:checked").count()==13
+    assert not viewer.is_checked("#labels")
+    viewer.check("#labels")
     viewer.click("#explode")
     viewer.wait_for_function("cam.gap > 80")
-    viewer.click("#original")
-    assert not viewer.is_checked("#symbol") and not viewer.is_checked("#inscription")
+    viewer.click("#portrait")
+    viewer.wait_for_function("cam.gap===0 && cam.tilt===0 && cam.zoom>2")
+    assert viewer.evaluate("Array.from(visible, l=>l.key)") == ["metal2"]
+    viewer.click("#all")
     viewer.get_by_role("button",name="Only Metal 2",exact=True).click()
     assert viewer.locator("#layers input:checked").count()==1
-    viewer.click("#all")
-    assert viewer.locator("#layers input:checked").count()==13
     viewer.click("#reset")
-    assert viewer.is_checked("#symbol") and viewer.is_checked("#inscription")
+    assert viewer.locator("#layers input:checked").count()==13
+    assert not viewer.is_checked("#labels")
+    viewer.goto(base+"stack.html#portrait")
+    viewer.wait_for_function("visible.size===1 && [...visible][0].key==='metal2'")
+    viewer.goto(base+"stack.html#original")
+    viewer.wait_for_function("visible.size===13 && cam.tilt===0 && cam.zoom===1")
     viewer.locator("#chip").press("ArrowRight")
     viewer.click("#plus")
     viewer.wait_for_function("cam.zoom>1 && cam.az!==initial().az")

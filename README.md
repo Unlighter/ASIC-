@@ -37,7 +37,7 @@ A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’
 
 Select **Explode** to separate the stack. Choose **Only** beside a layer to isolate it, or zoom in to see individual shapes. The viewer reads the [routed layout from build #23](docs/65mhz.md) and offers 13 controls for cell boundaries, devices, contacts, wiring, supply rails and pins.
 
-The gold emblem and lettering are display overlays. **[Original layout](https://unlighter.github.io/Signum/stack.html#original)** hides both and reveals the Metal2 artwork in the fabrication file. Colors and vertical spacing are illustrative.
+At the center of the die, 1,837 rectangles form a [portrait on Metal2](https://unlighter.github.io/Signum/stack.html#portrait). Isolate that layer to see it beneath the upper wiring. Colors and vertical spacing are illustrative.
 
 <details>
 <summary>Top view and a close-up of one inverter</summary>
@@ -46,7 +46,7 @@ The gold emblem and lettering are display overlays. **[Original layout](https://
 
 The die measures 1,724.16 × 710.64 µm. Look for two SRAMs along the upper edge and two along the lower edge. Each holds 256 instructions of 32 bits. The vertical stripes crossing the memory regions connect power and ground.
 
-[![Top view of the Signum die with four memory blocks and the central display emblem](docs/signum-layout.png)](https://unlighter.github.io/Signum/stack.html#top)
+[![Top view of the 65 MHz Signum die with four SRAM blocks around the Metal2 portrait](docs/signum-layout.png)](https://unlighter.github.io/Signum/stack.html#top)
 
 ### From a row of logic to one cell
 

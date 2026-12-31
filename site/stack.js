@@ -42,6 +42,11 @@ function all() {
   layers.forEach(l => visible.add(l));
   layerButtons();
 }
+function isolate(layer) {
+  visible.clear();
+  visible.add(layer);
+  layerButtons();
+}
 for (const l of [...layers].reverse()) {
   const row = document.createElement("div");
   row.className = "row";
@@ -59,10 +64,7 @@ for (const l of [...layers].reverse()) {
   l.only.setAttribute("aria-label","Only "+l.name);
   l.only.onclick = () => {
     stop();
-    visible.clear();
-    visible.add(l);
-    $("symbol").checked = $("inscription").checked = false;
-    layerButtons();
+    isolate(l);
   };
   $("layers").append(row);
 }
@@ -193,17 +195,8 @@ function paint(l,z) {
   }
   const opacity=useDetail ? (l.index>3 ? .42 : .72) : l.alpha;
   ctx.globalAlpha=single ? 1 : opacity*(1-.17*exploded);
-  // In the presentation view the emblem replaces the artwork even when
-  // the camera uncovers the Metal2 plane. Never alter the source rectangles.
-  const mask=l.key==="metal2" && $("symbol").checked;
-  if (mask) {
-    const [[x,y],[u,v]]=geometry.center;
-    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);
-    ctx.rect(x,H-v,u-x,v-y);ctx.clip("evenodd");
-  }
   if(useDetail) vectors(l,m);
   else ctx.drawImage(l.img,0,0,W,H);
-  if(mask)ctx.restore();
   ctx.globalAlpha=1;
 }
 
@@ -214,42 +207,6 @@ function shine() {
   for(const [n,c] of [[0,"#00122d67"],[.25,"#83d3ff0a"],[.43,"#ccf3ff31"],
                       [.57,"#6996ba09"],[.81,"#0a0a2529"],[1,"#8dccf223"]])g.addColorStop(n,c);
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-}
-
-// Three open rings follow the supplied event symbol. These paths and the
-// bottom inscription belong to the display only, never to a process layer.
-function emblem() {
-  const [[x,y],[u,v]]=geometry.center;
-  ctx.save();
-  ctx.translate((x+u)/2,H-(v+y)/2);
-  const w=u-x,h=v-y;
-  ctx.fillStyle="#071320";ctx.fillRect(-w/2,-h/2,w,h);
-  ctx.strokeStyle="#987a3d";ctx.lineWidth=1.6;
-  ctx.strokeRect(-w/2+4,-h/2+4,w-8,h-8);
-  ctx.strokeStyle="#765930";ctx.lineWidth=1;
-  for(const dir of [-1,1])for(let i=-4;i<=4;i++){
-    ctx.beginPath();ctx.moveTo(i*15,dir*(h/2-5));ctx.lineTo(i*15,dir*(105+Math.abs(i)*3));ctx.stroke();
-  }
-  ctx.beginPath();
-  for(const [r,a,b] of [[71,-56,290],[55,166,509],[39,47,384]]) {
-    ctx.moveTo(r*Math.cos(rad(a)),r*Math.sin(rad(a)));
-    ctx.arc(0,0,r,rad(a),rad(b));
-  }
-  ctx.lineWidth=10.3;ctx.strokeStyle="#ffd255";
-  if ($("lighting").checked) {ctx.shadowColor="#ffbc20";ctx.shadowBlur=Math.min(32,12*scale);}
-  ctx.stroke();
-  ctx.restore();
-}
-
-function inscription() {
-  ctx.save();ctx.translate(W/2,H-26);
-  ctx.fillStyle="#071320";ctx.fillRect(-539,-22,1078,44);
-  ctx.strokeStyle="#a7843f";ctx.lineWidth=1.4;ctx.strokeRect(-539,-22,1078,44);
-  ctx.fillStyle="#ffdc79";ctx.textBaseline="middle";ctx.textAlign="center";
-  ctx.font="bold 34px monospace";
-  if ($("lighting").checked) {ctx.shadowColor="#ffbe33";ctx.shadowBlur=Math.min(24,5*scale);}
-  ctx.fillText("SIGNUM : JS 2027  /  PROTOCOL EMULATION ASIC",0,1,1044);
-  ctx.restore();
 }
 
 function labels(m) {
@@ -283,8 +240,6 @@ function render() {
   for(const l of layers)if(visible.has(l))paint(l,spread*(l.index/last-.5));
   const surface=project(spread/2);
   transform(surface);shine();
-  if ($("symbol").checked) emblem();
-  if ($("inscription").checked) inscription();
   labels(cam.gap>18 ? project(-spread/2) : surface);
   ctx.resetTransform();
   if(cam.zoom>=12)detail();
@@ -305,31 +260,36 @@ function resize() {
 new ResizeObserver(resize).observe(canvas);
 function reset() {
   cam=initial();
-  for(const id of ["lighting","symbol","inscription","labels"])$(id).checked=true;
+  $("labels").checked=false;
+  $("lighting").checked=true;
   all();
 }
-function original() {
-  reset();cam.tilt=cam.az=0;
-  $("symbol").checked=$("inscription").checked=false;
+function topView() {
+  cam={...initial(),tilt:0,az:0};
 }
 function split() {cam={...initial(),az:-5,tilt:78,gap:91};}
 const presets={
-  top:()=>{cam={...initial(),tilt:0,az:0};},
-  original,
+  top:topView,
+  portrait:()=>{
+    topView();
+    const [[x,y],[u,v]]=geometry.center;
+    Object.assign(cam,{zoom:.85*H/(v-y),x:(x+u)/2,y:H-(y+v)/2});
+    isolate(layers.find(l=>l.key==="metal2"));
+  },
   explode:()=>{if(cam.gap)cam=initial();else split();},
   logic:()=>{
-    original();
+    reset();topView();
     Object.assign(cam,{zoom:88,x:605.52,y:H-364.68});
     for(const l of layers)if(l.index>4)visible.delete(l);
     layerButtons();
   },
-  sram:()=>{original();Object.assign(cam,{zoom:4,x:571.2,y:H-615});},
+  sram:()=>{reset();topView();Object.assign(cam,{zoom:4,x:571.2,y:H-615});},
   reset,all
 };
 for(const [key,fn] of Object.entries(presets)){
   $(key).onclick=()=>{stop();fn();invalidate();};
 }
-for(const key of ["symbol","inscription","labels","lighting"])$(key).onchange=invalidate;
+for(const key of ["labels","lighting"])$(key).onchange=invalidate;
 $("spread").oninput=()=>{
   stop();
   const v=Number($("spread").value);
@@ -421,7 +381,8 @@ $("png").onclick=()=>{
 function followLink() {
   stop();
   reset();
-  const preset=location.hash.slice(1);
+  // Keep bookmarks for the previous full-die top view working.
+  const preset=location.hash==="#original" ? "top" : location.hash.slice(1);
   if (Object.hasOwn(presets,preset))presets[preset]();
   invalidate();
 }

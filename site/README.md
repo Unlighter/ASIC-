@@ -20,7 +20,7 @@ python3 site/preview.py
 
 The [geometry builder](stack.py) checks the GDS hash for build #23. It uses the seven verified metal and via drawings, plus active, gate poly, contacts, instance boundaries and top-level pins. The 36 full-height Metal4 supply rails are split out for independent visibility. The preview uses coverage images. At 12× zoom the full viewer fetches compressed rectangles with integer nanometre coordinates. Vertical spacing is adjustable for inspection and has no physical scale. The compact view on the homepage uses the overview images.
 
-The emblem based on the supplied Jane Street symbol and the bottom inscription are drawn by the browser. Neither is written into the mask data. The symbol belongs to its respective owner. The display is an independent competition entry. The original Metal2 portrait remains in the archived layout.
+The full die opens with every layer visible. The [Metal 2 portrait](https://unlighter.github.io/Signum/stack.html#portrait) preset isolates the routed Metal2 drawing and centers the camera on the macro bounds from the GDS. SRAM labels are optional.
 
 [The cell drawing](cells.py) crops a group of placed cells and enlarges the same inverter instance on the right. Its input and output positions come from the pin labels in the IHP cell. The animated WebP uses the same projection and layer ordering as the viewer. Chromium versions, fonts and image codecs can affect preview pixels.
 

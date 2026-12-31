@@ -30,7 +30,7 @@ def export(browser, url):
         resize();
     }""")
     page.wait_for_timeout(150)
-    # Hold both ends long enough to inspect the label and the separated stack.
+    # Hold both ends long enough to inspect the full die and the separated stack.
     times = [i/100 for i in range(13,47)] + [i/100 for i in range(57,93)]
     frames, durations = [], []
     for i,t in enumerate(times):
@@ -40,8 +40,8 @@ def export(browser, url):
     frames[0].save("docs/signum-explode.webp", save_all=True, append_images=frames[1:],
                    quality=78, method=3, duration=durations, loop=0)
     data = canvas(page, """
-        canvas.width=2304; canvas.height=1050; $("labels").checked=false;
-        cam={...initial(),tilt:0,az:0}; render()
+        canvas.width=2304; canvas.height=1050;
+        topView(); render()
     """)
     Path("docs/signum-layout.png").write_bytes(data)
     page.close()
