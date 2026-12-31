@@ -6,7 +6,7 @@
 # Resolve labels in instruction words and check operands before encoding.
 # A station accepts at most 256 instructions.
 
-"""Assembler for one Weave station. All labels are word addresses."""
+"""Assembler for one Signum station. All labels are word addresses."""
 from dataclasses import dataclass
 import re
 

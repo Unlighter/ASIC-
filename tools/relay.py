@@ -3,7 +3,7 @@
 #
 # Signum - Legacy Relay instruction encoder.
 
-"""Two-pass assembler for the Rivet Relay register machine."""
+"""Two-pass assembler for the archived Relay register machine."""
 import argparse
 from pathlib import Path
 import re

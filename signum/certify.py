@@ -3,7 +3,7 @@
 #
 # Signum - Lean certificate generator for assembled instructions.
 
-"""Bind the pin-safety theorem to one assembled Weave image."""
+"""Bind the pin-safety theorem to one assembled Signum image."""
 from pathlib import Path
 import sys
 from asm import assemble

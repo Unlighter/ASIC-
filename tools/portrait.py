@@ -16,7 +16,7 @@ from zipfile import ZipFile
 
 import gdstk
 
-sys.path.insert(0, "weave/v2")
+sys.path.insert(0, "signum/v2")
 from release import checks, tests, inspect, require, project, corners
 
 ROOT = Path("evidence/60mhz")
@@ -81,7 +81,7 @@ def verify_geometry():
         gds = Path(tmp)/"tile.gds"
         gds.write_bytes(z.read("tt_submission/"+project+".gds"))
         require(sha256(gds.read_bytes()).hexdigest() == GDS, "wrong stream")
-        oas = ROOT / "Weave2.oas"
+        oas = ROOT / "Signum.oas"
         require(z.read("tt_submission/"+project+".oas") == oas.read_bytes(), "changed OASIS")
         for lib in (gdstk.read_gds(gds), gdstk.read_oas(oas)):
             top, = lib.top_level()

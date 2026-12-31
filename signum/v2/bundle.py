@@ -9,17 +9,17 @@ import binascii
 import json
 import sys
 
-sys.path.insert(0,"weave")
+sys.path.insert(0,"signum")
 from rmii import responder, reply
 from patterns import table
 from usb_in import firmware, encode, check
 
-src = Path("weave/v2")
-work = Path("build/weave2")
+src = Path("signum/v2")
+work = Path("build/signum")
 
 
 def examples():
-    ring = [(Path("weave/examples")/(p+".w")).read_text() for p in ["uart","filter","spi","receipt"]]
+    ring = [(Path("signum/examples")/(p+".w")).read_text() for p in ["uart","filter","spi","receipt"]]
     uart = "0 ff 00\n40 fe 00\n80 ff 00\n120 fe 00\n400 ff 00"
     yield dict(title="UART → XOR → SPI", hz=50000000, code=ring, stim=uart, cycles=535,
                note="A receives 01. B XORs it with 5A. C clocks out 5B and D returns the checksum to A. Try a new mask in B.")

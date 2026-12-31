@@ -11,9 +11,9 @@ The [65 MHz build #23](65mhz.md) passed [all 33 official gate cases](../evidence
 
 | Cases | Failure the test would detect |
 |---:|---|
-| [7 station and peer cases](../weave/peers.py) | Incomplete SRAM addressing, isolation errors, failed delegation, incorrect bridge, coding, CRC or continuous audio output |
-| [1 I²C case](../weave/bus.py) | Publishing a partial register read after a NACK, collision or stuck line |
-| [5 link cases](../weave/v2/links.py) | Unchecked flash startup, frame acceptance errors, wrong receiver table behavior or incorrect full-speed or low-speed USB token replies |
+| [7 station and peer cases](../signum/peers.py) | Incomplete SRAM addressing, isolation errors, failed delegation, incorrect bridge, coding, CRC or continuous audio output |
+| [1 I²C case](../signum/bus.py) | Publishing a partial register read after a NACK, collision or stuck line |
+| [5 link cases](../signum/v2/links.py) | Unchecked flash startup, frame acceptance errors, wrong receiver table behavior or incorrect full-speed or low-speed USB token replies |
 | [10 transmitter cases](../test/qualification.py) | Wrong output data, enable, marker, duration or decoded payload on PS/2, I²S, WS281x, Qi, NEC, RC-5, DALI, DMX512, HDMI-CEC or MDIO |
 | 2 Modbus RTU cases | A wrong FC03 reply or an early response to a corrupt request before a valid retry |
 | 8 boundary cases | Active outputs after reset, execution of unverified flash bytes, loss or reordering under backpressure, skew across four 1 Mbaud UARTs, partial group launch, pin contention, stale grant or stale mail |

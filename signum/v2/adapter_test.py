@@ -14,7 +14,7 @@ from peers import upload, query
 from serial_bridge import HZ, bridge
 from test import send, start
 
-work = Path(__file__).resolve().parents[2]/"build/weave2"
+work = Path(__file__).resolve().parents[2]/"build/signum"
 requests = [0x35,0x81,0x0f]
 answers = [0xc2,0x55,0x8e]
 

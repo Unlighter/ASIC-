@@ -116,7 +116,7 @@ def exercise(browser,path):
 
 if __name__=="__main__":
     subprocess.run(["iverilog","-g2012","-s","replay","-o",work/"lab-replay",
-                    "weave/v2/replay.v",*work.glob("[a-z]*.v")],check=True)
+                    "signum/v2/replay.v",*work.glob("[a-z]*.v")],check=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium") or shutil.which("google-chrome"))
         exercise(browser,Path(sys.argv[1]) if len(sys.argv)>1 else work/"Signum.html")

@@ -64,7 +64,6 @@ def check(work, name):
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     build = cli.add_mutually_exclusive_group()
-    build.add_argument("--weave2", action="store_true", help="Signum is the default")
     build.add_argument("--portrait", action="store_true")
     build.add_argument("--65mhz", dest="faster", action="store_true")
     build.add_argument("--clean65", action="store_true")
@@ -76,4 +75,4 @@ if __name__ == "__main__":
     elif args.portrait:
         check(Path("build/layout/portrait"), "Portrait")
     else:
-        check(Path("build/layout/weave2"), "Weave2")
+        check(Path("build/layout/signum"), "Signum")

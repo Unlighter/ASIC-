@@ -11,14 +11,14 @@ import re
 import subprocess
 import sys
 
-sys.path[:0] = ["tools", "weave", "weave/v2"]
+sys.path[:0] = ["tools", "signum", "signum/v2"]
 from asm import assemble
 from driver import load
 from host import packet
 
 
 OUT = Path("build/bench")
-BASE = "evidence/Weave2-CMOS5L.zip"
+BASE = "evidence/Signum-CMOS5L.zip"
 
 
 def check(condition, message):
@@ -26,7 +26,7 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def compile_chip(gates=False, fixture="weave/v2/replay.v", top="replay"):
+def compile_chip(gates=False, fixture="signum/v2/replay.v", top="replay"):
     work = OUT / (top + ("-gate" if gates else "-rtl"))
     work.mkdir(exist_ok=True, parents=True)
     if gates:
@@ -35,8 +35,8 @@ def compile_chip(gates=False, fixture="weave/v2/replay.v", top="replay"):
         check(sha256(Path(BASE).read_bytes()).hexdigest() == digest, "unexpected netlist archive")
         sources = models_for(BASE, work.resolve())
     else:
-        subprocess.run([sys.executable, "weave/v2/build.py"], check=True)
-        sources = [Path("build/weave2") / (n + ".v") for n in
+        subprocess.run([sys.executable, "signum/v2/build.py"], check=True)
+        sources = [Path("build/signum") / (n + ".v") for n in
                    ("control", "engine", "station", "flash", "wire", "top", "primitives")]
     subprocess.run(["iverilog", "-g2012", "-DFUNCTIONAL", "-DSIM",
                     *(["-DGL_TEST"] if gates else []), "-s", top,

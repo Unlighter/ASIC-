@@ -11,8 +11,8 @@ on:
     paths:
       - README.md
       - docs/**
-      - examples/weave2-bridge.json
-      - examples/weave2-uart65.json
+      - examples/signum-bridge.json
+      - examples/signum-uart65.json
       - lab/Signum-Map.zip
       - lab/Signum.html
       - tools/map/**

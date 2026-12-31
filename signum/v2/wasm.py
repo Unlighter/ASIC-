@@ -15,7 +15,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-work = Path("build/weave2")
+work = Path("build/signum")
 dest = work/"net.json"
 
 
@@ -143,9 +143,9 @@ def compile_net(m):
 
 def build(reuse):
     if not reuse:
-        subprocess.run([sys.executable,"weave/v2/build.py"],check=True)
+        subprocess.run([sys.executable,"signum/v2/build.py"],check=True)
         subprocess.run(["yosys","-qp",
-            "read_verilog build/weave2/[a-z]*.v; blackbox rivet_bank; "
+            "read_verilog build/signum/[a-z]*.v; blackbox rivet_bank; "
             "hierarchy -top tt_um_unlighter_weave2; proc; flatten; memory_map; opt -full; "
             "async2sync; techmap; opt -full; dffunmap; simplemap; opt_clean; check -assert; "
             f"write_json {dest}"],check=True)

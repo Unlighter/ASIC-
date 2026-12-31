@@ -100,7 +100,7 @@ def page(sheets):
     nodes = {el.attrib["data-node"]: "".join(el.itertext())
              for el in ET.fromstring(svg).iter() if "data-node" in el.attrib}
     reports = read_evidence(nodes)
-    data = (ROOT / "examples/weave2-bridge.json").read_bytes()
+    data = (ROOT / "examples/signum-bridge.json").read_bytes()
     bridge = json.loads(data)
     require(bridge["hz"] == 50_000_000 and bridge["baud"] == 115200
             and len(bridge["code"]) == 4 and bridge["cycles"] == 27039,
@@ -110,7 +110,7 @@ def page(sheets):
     studio = (ROOT / "lab/Signum.html").read_text(encoding="utf8")
     marker = "const DEMOS=["
     require(studio.count(marker) == 1, "studio preset declaration changed")
-    uart = json.loads((ROOT / "examples/weave2-uart65.json").read_bytes())
+    uart = json.loads((ROOT / "examples/signum-uart65.json").read_bytes())
     require(uart["hz"] == 65_000_000 and uart["cycles"] == 801, "check the UART demo")
     projects = json.dumps([bridge, uart])[1:-1].replace("<", r"\u003c")
     studio = studio.replace(marker, marker + projects + ",")
@@ -139,7 +139,7 @@ def build(check=False):
     OUTPUT.write_bytes(html)
     for name, svg in sheets.items():
         (OUTPUT.parent / f"{name}.svg").write_bytes(svg.encode())
-    previews = {"chip": ROOT / "docs/weave2-map.svg", "checks": ROOT / "docs/weave2-checks.svg"}
+    previews = {"chip": ROOT / "docs/signum-map.svg", "checks": ROOT / "docs/signum-checks.svg"}
     files = {OUTPUT.name: html}
     files.update({f"diagrams/{name}.svg": svg.encode() for name, svg in sheets.items()})
     if check:

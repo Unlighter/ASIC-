@@ -1,6 +1,6 @@
 # Signum at 65 MHz
 
-[Source for build #23](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout run](https://github.com/Unlighter/Signum/actions/runs/52841619754) · [Unmodified submission ZIP](../evidence/65mhz-clean/tt_submission.zip) · [Explore in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/65mhz-clean/Weave2.oas&pdk=ihp-sg13cmos5l)
+[Source for build #23](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout run](https://github.com/Unlighter/Signum/actions/runs/52841619754) · [Unmodified submission ZIP](../evidence/65mhz-clean/tt_submission.zip) · [Explore in 3D](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/65mhz-clean/Signum.oas&pdk=ihp-sg13cmos5l)
 
 **Build #23 clears the 0.75 ns transition check at every signoff corner.** The worst setup margin is +1.801 ns and worst hold is +0.143 ns. These are post-route estimates for the 65 MHz portrait layout. The repository root still builds the [50 MHz release](../info.yaml). Use commit `af05833730e8fecdb517eb91329c4edd82a98581` to rebuild #23.
 

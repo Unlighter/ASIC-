@@ -8,7 +8,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const guide = "https://github.com/Unlighter/Signum/blob/main/docs/weave2.md";
+const guide = "https://github.com/Unlighter/Signum/blob/main/docs/architecture.md";
 const canvas = $("canvas");
 function escapeText(value) {
     const span = document.createElement("span");
@@ -211,7 +211,7 @@ function choose(index, focus=false) {
     $("inspect").onclick = () => openStudio({station});
     let anchor = sections[sheet];
     if (sheet==="chip" && ["sym","evt","rx"].includes(key)) anchor = "#configure-the-receiver";
-    let doc = sheet==="station" ? "weave.md" : "weave2.md";
+    let doc = sheet==="station" ? "isa.md" : "architecture.md";
     if (sheet==="checks") {
         doc = "65mhz.md";
         if (["buffers","config"].includes(key)) anchor = "#how-the-layout-changed";
@@ -227,7 +227,7 @@ function choose(index, focus=false) {
         }
     }
     $("reference").textContent = sheet==="checks" ? "Verification guide" : "Programming guide";
-    $("reference").href = guide.replace("weave2.md",doc) + anchor;
+    $("reference").href = guide.replace("architecture.md",doc) + anchor;
     $("previous").disabled = index<=0;
     $("next").disabled = index===blocks.length-1;
     $("focus").disabled = !block;

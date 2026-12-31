@@ -19,7 +19,7 @@ HZ = 50_000_000
 
 def receiver():
     # The decision travels on the station's spare pin instead of its mailbox.
-    frontend = Path("weave/examples/uart.w").read_text().split("send r0")[0]
+    frontend = Path("signum/examples/uart.w").read_text().split("send r0")[0]
     return frontend + """xori r0 0x55
 jnz r0 bad
 drive 1z

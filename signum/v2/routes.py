@@ -13,7 +13,7 @@ from record import records
 from structured import programs
 from decode import sigrok
 
-work = Path("build/weave2")
+work = Path("build/signum")
 compiled = {**records(), **programs()}
 
 
@@ -52,7 +52,7 @@ def run(name, source, data, output):
 
 if __name__=="__main__":
     subprocess.run(["iverilog","-g2012","-s","replay","-o",work/"lab-replay",
-                    "weave/v2/replay.v",*work.glob("[a-z]*.v")],check=True)
+                    "signum/v2/replay.v",*work.glob("[a-z]*.v")],check=True)
     results = {}
     for group in ("packets","structured","records"):
         for name,case in json.loads(Path("build",group+".json").read_text()).items():

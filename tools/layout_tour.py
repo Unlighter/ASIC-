@@ -5,17 +5,13 @@
 
 """Render a silent camera tour from the layout browser with ffmpeg and Chromium."""
 from pathlib import Path
-from argparse import ArgumentParser
 from base64 import b64decode
 import shutil
 import subprocess
 from playwright.sync_api import sync_playwright
 
-cli = ArgumentParser(description=__doc__)
-cli.add_argument("--weave2", action="store_true", help="Signum is the default")
-cli.parse_args()
-name = "Weave2"
-work = Path("build/layout/weave2")
+name = "Signum"
+work = Path("build/layout/signum")
 fps = 24
 frames = 6*fps
 setup = """

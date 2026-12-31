@@ -3,7 +3,7 @@
 #
 # Signum - One-symbol-per-clock state machine compiler.
 
-"""Lower a binary state machine to a one-clock-per-symbol Weave image.
+"""Lower a binary state machine to a one-clock-per-symbol Signum image.
 
 Input is the dedicated probe, sampled on every first symbol. Each row has
 two arcs (next state, output). '' releases the pair, '!' pulses the high pin.

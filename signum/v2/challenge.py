@@ -17,7 +17,7 @@ from pathlib import Path
 from patterns import configure, table
 from pipeline import image
 
-work = Path("build/weave2")
+work = Path("build/signum")
 pulse = "idle: fork 2 idle hit\nhit: mark 1\nmark 0\njump idle"
 
 

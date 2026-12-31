@@ -107,7 +107,7 @@ def sample():
     # boot. The SPI programming interval contributes no transitions.
     OUT.mkdir(parents=True, exist_ok=True)
     fixture = OUT/"power.v"
-    text = Path("weave/v2/replay.v").read_text()
+    text = Path("signum/v2/replay.v").read_text()
     key = '        $display("%02h%02h%02h",uo,drive,oe);'
     check(key in text, "missing launch observation")
     text = text.replace(key, '''        repeat(64) tick;

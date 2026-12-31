@@ -52,10 +52,10 @@ def render():
             image.putpalette(bytes.fromhex(color[1:]) * 10)
             image.save(ROOT/f"level{i}.png", transparency=bytes(round(255*x/9) for x in range(10)))
     shutil.copy(LAYOUT/"Portrait65-Clean-Layout.html", ROOT/"portrait65.html")
-    shutil.copy("evidence/65mhz-clean/Weave2.oas", ROOT/"portrait65.oas")
+    shutil.copy("evidence/65mhz-clean/Signum.oas", ROOT/"portrait65.oas")
     shutil.copy("build/layout/portrait/Portrait-Layout.html", ROOT/"portrait.html")
-    shutil.copy("evidence/60mhz/Weave2.oas", ROOT/"portrait.oas")
-    shutil.copy("build/layout/weave2/Weave2-Layout.html", ROOT/"layout.html")
+    shutil.copy("evidence/60mhz/Signum.oas", ROOT/"portrait.oas")
+    shutil.copy("build/layout/signum/Signum-Layout.html", ROOT/"layout.html")
 
 
 def portrait():
@@ -142,8 +142,8 @@ def lab():
     loadExample();"""))
     with ZipFile("lab/Signum-Map.zip") as archive:
         (ROOT/"map.html").write_bytes(archive.read("Signum-Map.html"))
-    for path in ["lab/Signum-Map.zip", "evidence/Weave2.oas", "evidence/receipt.json",
-                 "docs/weave2-sram.jpg", "docs/uart-margin.svg"]:
+    for path in ["lab/Signum-Map.zip", "evidence/Signum.oas", "evidence/receipt.json",
+                 "docs/signum-sram.jpg", "docs/uart-margin.svg"]:
         shutil.copy(path, ROOT)
 
 

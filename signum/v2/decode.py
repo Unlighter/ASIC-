@@ -7,7 +7,7 @@
 from pathlib import Path
 import subprocess
 
-work = Path("build/weave2")
+work = Path("build/signum")
 
 
 def capture(n):

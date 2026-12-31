@@ -11,7 +11,7 @@ import sys
 import unittest
 
 sys.path.insert(0, "tools")
-from frozen import original_input
+from frozen import current_path, original_input, released_bytes
 
 
 class FrozenInputs(unittest.TestCase):
@@ -20,8 +20,14 @@ class FrozenInputs(unittest.TestCase):
     def test_all_inputs(self):
         for name, digest in self.hashes.items():
             with self.subTest(name=name):
-                original = original_input(name, Path(name).read_bytes())
+                original = released_bytes(name)
                 self.assertEqual(sha256(original).hexdigest(), digest)
+
+    def test_renames_are_unambiguous(self):
+        self.assertEqual(len({current_path(p) for p in self.hashes}), len(self.hashes))
+        raw = Path("boot/slots.py").read_bytes()
+        with self.assertRaises(ValueError):
+            original_input("boot/slots.py", raw.replace(b"from lane", b"from unexpected"))
 
     def test_changes_survive_header_removal(self):
         for name, old, new in [
@@ -29,11 +35,13 @@ class FrozenInputs(unittest.TestCase):
             ("docs/info.md", b"MSB first", b"LSB first"),
             ("src/top.v", b"bits == 32", b"bits == 31"),
             ("src/top.v", b" * Pins", b" */\nwire injected;\n/* Pins"),
+            ("boot/slots.py", b"else 2", b"else 3"),
+            ("test/Makefile", b"peers,bus,links", b"peers,bus"),
             ("weave/asm.py", b"len(rows) <= 256", b"len(rows) <= 257"),
             ("weave/examples/uart.w", b"delay 59", b"delay 60"),
         ]:
             with self.subTest(name=name, mutation=old):
-                raw = Path(name).read_bytes()
+                raw = Path(current_path(name)).read_bytes()
                 self.assertIn(old, raw)
                 changed = original_input(name, raw.replace(old, new, 1))
                 self.assertNotEqual(sha256(changed).hexdigest(), self.hashes[name])

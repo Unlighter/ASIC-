@@ -2,13 +2,13 @@
 
 Start with the [65 MHz report](65mhz.md) and [build #23 inputs](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [README](../README.md#run-the-65-mhz-source) shows how to run all 33 cases with either SRAM model at that exact revision. Use `python3 bench/clean65.py` on `main` to check the archived result.
 
-The [root configuration](../info.yaml) on `main` preserves the 50 MHz release. Both layouts use `tt_um_unlighter_weave2`. The commands below run from the repository root on `main`. The [history page](history.md) records earlier implementations.
+The [root configuration](../info.yaml) on `main` preserves the 50 MHz release. The commands below run from the repository root on `main`. The [history page](history.md) records earlier implementations.
 
 For tests added after v2.0.0, follow the [experiment guide](experiments.md). It covers protocol selection, decoder limits, margin measurements, processor lockstep and power estimates.
 
 ## Reproduce the tests
 
-Use Python 3.11, Make, Verilator, Icarus Verilog, sigrok-cli, Chromium, Yosys 0.52 and Lean 4.19.0. The [CI workflow](../.github/workflows/weave2.yml) contains the exact install commands for each job. For FPGA placement, install nextpnr-ecp5 and the ECP5 libraries.
+Use Python 3.11, Make, Verilator, Icarus Verilog, sigrok-cli, Chromium, Yosys 0.52 and Lean 4.19.0. The [test workflow](../.github/workflows/test.yml) installs the tools for simulation, firmware checks and proofs. The [FPGA workflow](../.github/workflows/fpga.yml) synthesizes and routes the design for an ECP5-25K at 50 MHz with Yosys and nextpnr. Its badge reports the route result on `main`. It does not measure board speed or the 65 MHz ASIC timing.
 
 ~~~sh
 python3 -m pip install -r test/requirements.txt gdstk==1.0.3 numpy playwright==1.55.0
@@ -19,7 +19,7 @@ make replay
 make adapter
 make routes mutations
 make archive
-python3 weave/v2/gates.py
+python3 signum/v2/gates.py
 python3 tools/map/check.py
 ~~~
 
@@ -44,13 +44,13 @@ python3 tools/map/check.py
 | `gates.py` | Simulate the delivered netlist with functional models and match all nine programs against [RTL samples](../evidence/captures.json) |
 | `tools/map/check.py` | Check all five offline diagrams and compare 27,040 bridge samples and 802 samples from the 65 MHz UART demo |
 
-The [pin tests](../weave/peers.py) load the programs through the public interface. The [I²C target](../weave/bus.py) stretches the clock and rejects transfers. The [link tests](../weave/v2/links.py) include both USB speeds, flash fallback, Ethernet and the programmable receiver. The serial bridge is an additional replay. The 27,040-sample trace is included in the 170,040 samples across all four SPI modes.
+The [pin tests](../signum/peers.py) load the programs through the public interface. The [I²C target](../signum/bus.py) stretches the clock and rejects transfers. The [link tests](../signum/v2/links.py) include both USB speeds, flash fallback, Ethernet and the programmable receiver. The serial bridge is an additional replay. The 27,040-sample trace is included in the 170,040 samples across all four SPI modes.
 
 ## Proof boundaries
 
 The [processor extractor](../formal/processor.py) turns the synthesized register inputs and outputs into Lean functions. The [processor specification](../formal/Engine.lean) defines an independent step and carries the result across finite traces. It checks 199 state bits and 139 output bits for arbitrary input words. The [open-drain proof](../formal/Drain.lean) also depends on the assembled I²C reader. Four invalid images must fail the certificate check.
 
-The [boot proof](../formal/Boot.lean) checks launch conditions against the loader logic extracted from [flash.v](../src/flash.v). It also compares the receiver’s two-bit CRC update with serial folding. The [SAT tests](../weave/v2/check.py) check the engine, station, receiver and ring. The memory reads are unconstrained. The suite requires a counterexample for each of 32 targeted edits, independently of the 110 peripheral mutations.
+The [boot proof](../formal/Boot.lean) checks launch conditions against the loader logic extracted from [flash.v](../src/flash.v). It also compares the receiver’s two-bit CRC update with serial folding. The [SAT tests](../signum/v2/check.py) check the engine, station, receiver and ring. The memory reads are unconstrained. The suite requires a counterexample for each of 32 targeted edits, independently of the 110 peripheral mutations.
 
 These arguments cover specific digital properties. They assume the documented reset, clock and interface conditions. They leave SRAM circuitry, external devices, physical timing and whole-chip behavior outside the proof.
 
@@ -58,14 +58,14 @@ These arguments cover specific digital properties. They assume the documented re
 
 [Build #23 and its independent timing replay](65mhz.md#timing-cross-check) cover the 65 MHz layout. The following packaging instructions apply to the archived 50 MHz release.
 
-The [GDS workflow](../.github/workflows/gds.yaml) uses the official Tiny Tapeout `ttihp27a` action and runs its precheck and gate jobs on the same build. The [archive](../evidence/Weave2-CMOS5L.zip) includes the routed layout and reports. The [receipt](../evidence/receipt.json) identifies the build commit, workflow and hashes. For the measured setup and hold margins, see [physical evidence](weave2.md#physical-evidence).
+The [GDS workflow](../.github/workflows/gds.yaml) uses the official Tiny Tapeout `ttihp27a` action and runs its precheck and gate jobs on the same build. The [archive](../evidence/Signum-CMOS5L.zip) includes the routed layout and reports. The [receipt](../evidence/receipt.json) identifies the build commit, workflow and hashes. For the measured setup and hold margins, see [physical evidence](architecture.md#physical-evidence).
 
-Tiny Tapeout built [commit `595a305`](https://github.com/Unlighter/Signum/commit/595a3053318c2f54e69198871d07fc1ecd84cbb5) in [run 52585947932](https://github.com/Unlighter/Signum/actions/runs/52585947932). The release adds the resulting files and reorganizes the supporting tools and documentation. The original receipt covers 39 build and gate-test inputs. For this release, [the comparison code](../tools/frozen.py) removes only the leading Signum notices, restores the original title in the metadata and pin guide, and restores an obsolete SRAM comment. It then checks the original bytes against the receipt. The archived files are unchanged. New builds require an exact match without this conversion. The [packager](../weave/v2/release.py) compares those files against Git when preparing the archive. The offline check uses their recorded SHA-256 digests and checks the standalone [3D layout](../evidence/Weave2.oas) against the archived OASIS bytes.
+Tiny Tapeout built [commit `595a305`](https://github.com/Unlighter/Signum/commit/595a3053318c2f54e69198871d07fc1ecd84cbb5) in [run 52585947932](https://github.com/Unlighter/Signum/actions/runs/52585947932). The release adds the resulting files and reorganizes the supporting tools and documentation. The original receipt covers 39 build and gate-test inputs. For this release, [the comparison code](../tools/frozen.py) maps renamed files to their recorded paths and reverses a fixed list of name, header, import, command spelling and documentation changes. It then checks the original bytes against the receipt. The archived files are unchanged. New builds require an exact match without this conversion. The [packager](../signum/v2/release.py) compares those files against Git when preparing the archive. The offline check uses their recorded SHA-256 digests and checks the standalone [3D layout](../evidence/Signum.oas) against the archived OASIS bytes.
 
 To reproduce the evidence bundle from the original run, download the four artifacts as ZIPs. Run this in a Git checkout that includes the build commit. The command replaces the local bundle, viewer file and receipt.
 
 ~~~sh
-python3 weave/v2/release.py --pack tt_submission.zip precheck_reports.zip gatelevel_test_results.zip GDS_logs.zip
+python3 signum/v2/release.py --pack tt_submission.zip precheck_reports.zip gatelevel_test_results.zip GDS_logs.zip
 ~~~
 
 The local simulation wrapper substitutes [test/bank.v](../test/bank.v) for the physical macro and its port buffers. The hardware build uses [src/primitives.v](../src/primitives.v) and the foundry macro. Gate replay uses functional cells without propagation delays. Static timing analysis covers the three reported corners. Neither a board nor a fabricated chip has been measured.

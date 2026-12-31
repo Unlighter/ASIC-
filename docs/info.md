@@ -8,7 +8,7 @@ The host sends 32-bit SPI frames, MSB first, using mode 0. The first byte is a c
 
 For the host test, disconnect flash. Apply a 50 MHz clock, hold UI0 low and CS high and reset for at least twelve cycles. Release reset and give the input synchronizers twelve clocks. Start with a host clock at one tenth of the system frequency or slower. Give CS a high interval of at least six system clocks.
 
-Use the four assembly files uart.w, filter.w, spi.w and receipt.w in weave/examples with the assembler and driver described in docs/weave.md. This example receives UART on UIO0 at the system clock divided by 40 (1.25 Mbaud at 50 MHz). Send 01 hex with eight data bits, no parity and one stop bit. Engine B applies XOR with 5A hex. Watch UO3 rise, then sample UIO4 on eight rising edges of UIO5. Expect 5B hex, MSB first. Engine D returns a running checksum to engine A. Host commands 06 and 43 hex in succession, with arguments one and zero, read it in the low response byte of the second frame.
+Use the four assembly files uart.w, filter.w, spi.w and receipt.w in signum/examples with the assembler and driver described in docs/isa.md. This example receives UART on UIO0 at the system clock divided by 40 (1.25 Mbaud at 50 MHz). Send 01 hex with eight data bits, no parity and one stop bit. Engine B applies XOR with 5A hex. Watch UO3 rise, then sample UIO4 on eight rising edges of UIO5. Expect 5B hex, MSB first. Engine D returns a running checksum to engine A. Host commands 06 and 43 hex in succession, with arguments one and zero, read it in the low response byte of the second frame.
 
 ## External hardware
 

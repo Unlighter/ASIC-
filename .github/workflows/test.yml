@@ -3,7 +3,7 @@
 #
 # Signum - Processor, protocol and physical verification.
 
-name: Signum
+name: test
 on:
   workflow_dispatch:
   push:
@@ -12,7 +12,7 @@ on:
       - "src/**"
       - "bench/**"
       - "info.yaml"
-      - "weave/**"
+      - "signum/**"
       - "evidence/**"
       - "lab/**"
       - "tools/**"
@@ -22,10 +22,9 @@ on:
       - "firmware/**"
       - "test/**"
       - "formal/**"
-      - "fpga/**"
       - "boot/**"
       - "Makefile"
-      - ".github/workflows/weave2.yml"
+      - ".github/workflows/test.yml"
 permissions:
   contents: read
 env:
@@ -49,28 +48,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: pin-replays-${{ matrix.target }}
-          path: build/weave2/*.xml
-  route:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      - run: sudo apt-get update && sudo apt-get install -y verilator
-      - name: Fetch pinned OSS CAD Suite
-        run: |
-          curl --retry 4 --retry-all-errors -fLsS -o suite.tgz https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-24/oss-cad-suite-linux-x64-20261224.tgz
-          echo "e03ee55dc14c2a23e9b7d215fbf03199ae9698ed29b80eef66c91125a3f38ad5  suite.tgz" | sha256sum -c -
-          tar -xzf suite.tgz
-          echo "$PWD/oss-cad-suite/bin" >> "$GITHUB_PATH"
-      - run: make fpga
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: weave2-ecp5
-          path: |
-            build/weave2-synth.log
-            build/weave2-route.json
-            build/weave2-route.log
+          path: build/signum/*.xml
   proofs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -90,14 +68,14 @@ jobs:
       - run: make proof
       - uses: actions/upload-artifact@v7
         with:
-          name: weave2-proof
+          name: signum-proof
           path: |
-            build/Weave.lean
+            build/Signum.lean
             build/Drain.lean
             build/Boot.lean
             build/register.w
-            build/weave2/*.log
-            build/weave2/*.json
+            build/signum/*.log
+            build/signum/*.json
   studio:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -114,18 +92,18 @@ jobs:
           python-version: '3.11'
       - run: pip install playwright==1.55.0 -r test/requirements.txt
       - run: make replay
-      - run: python3 weave/v2/labtest.py lab/Signum.html
+      - run: python3 signum/v2/labtest.py lab/Signum.html
       - run: python3 bench/gallery.py
       - run: make adapter
-      - run: cmp build/weave2/adapter-2.json examples/weave2-bridge.json
+      - run: cmp build/signum/adapter-2.json examples/signum-bridge.json
       - uses: actions/upload-artifact@v7
         with:
           name: circuit-studio
           path: |
-            build/weave2/Signum.html
-            build/weave2/adapter-*.json
-            build/weave2/*.raw
-            build/weave2/*.txt
+            build/signum/Signum.html
+            build/signum/adapter-*.json
+            build/signum/*.raw
+            build/signum/*.txt
   peripherals:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -140,8 +118,8 @@ jobs:
         with:
           name: decoded-routes
           path: |
-            build/weave2/route-*
-            build/weave2/routes.json
+            build/signum/route-*
+            build/signum/routes.json
   archive:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -154,16 +132,16 @@ jobs:
       - run: pip install gdstk==1.0.3 numpy
       - name: Match the archived inputs to the root, then replay the studio examples and bridge
         run: |
-          python3 weave/v2/release.py
-          python3 weave/v2/gates.py
+          python3 signum/v2/release.py
+          python3 signum/v2/gates.py
       - name: Check the offline viewer and 3D model against the routed geometry
         run: |
-          python3 tools/layout.py --weave2
-          python3 test/layout_check.py --weave2
+          python3 tools/layout.py
+          python3 test/layout_check.py
       - uses: actions/upload-artifact@v7
         with:
-          name: weave2-layout
+          name: signum-layout
           path: |
-            build/layout/weave2/Weave2-Layout.html
-            build/layout/weave2/Weave2.glb
-            build/weave2/routed/capture*.txt
+            build/layout/signum/Signum-Layout.html
+            build/layout/signum/Signum.glb
+            build/signum/routed/capture*.txt

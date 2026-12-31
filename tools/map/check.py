@@ -78,7 +78,7 @@ def inspect_sheets(page):
         original = svg.get_attribute("viewBox")
         keys = svg.locator("[data-node]").evaluate_all("els => els.map(el=>el.dataset.node)")
         assert set(keys) == set(SHEETS[name][1])
-        doc = "weave.md" if name == "station" else "weave2.md"
+        doc = "isa.md" if name == "station" else "architecture.md"
         for i, key in enumerate(keys):
             page.select_option("#jump", str(i))
             assert page.locator(f'[data-node="{key}"]').get_attribute("aria-pressed") == "true"

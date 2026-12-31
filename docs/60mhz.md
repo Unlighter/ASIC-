@@ -32,7 +32,7 @@ The illustrated floorplan reserves a 177.60 × 264.60 µm region centered on (86
 
 The [checker](../tools/portrait.py) clips the final Metal2 geometry in the macro footprint and takes the symmetric difference against the placed mask. Both GDS and OASIS contain 18,462.4704 µm² of artwork and zero difference at 1 nm precision. The browser and GLB exports reconstruct 4,391,421 drawing rectangles across seven layers. Vertical spacing and the overview’s density colors aid inspection.
 
-Open the [full die](https://unlighter.github.io/Signum/portrait.html) for an initial top view of the center with only Metal2 visible. Switch to **SRAM edge** to restore all layers, or use the individual controls. For [Tiny Tapeout’s 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/Signum/portrait.oas&pdk=ihp-sg13cmos5l), load the [OASIS file](../evidence/60mhz/Weave2.oas) and isolate Metal2.
+Open the [full die](https://unlighter.github.io/Signum/portrait.html) for an initial top view of the center with only Metal2 visible. Switch to **SRAM edge** to restore all layers, or use the individual controls. For [Tiny Tapeout’s 3D viewer](https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/Signum/portrait.oas&pdk=ihp-sg13cmos5l), load the [OASIS file](../evidence/60mhz/Signum.oas) and isolate Metal2.
 
 ## Reproduce the checks
 

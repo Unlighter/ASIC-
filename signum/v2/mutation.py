@@ -16,7 +16,7 @@ import random
 import subprocess
 import sys
 
-sys.path[:0] = ["test","tools","boot","weave"]
+sys.path[:0] = ["test","tools","boot","signum"]
 from host import packet
 from mutations import candidates
 from frozen import released_bytes
@@ -25,7 +25,7 @@ from rmii import ethernet, symbols
 from slots import slot
 
 evidence = Path("evidence")
-out = Path("build/weave2/mutations")
+out = Path("build/signum/mutations")
 out.mkdir(exist_ok=True,parents=True)
 
 

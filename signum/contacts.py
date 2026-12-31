@@ -5,7 +5,7 @@
 
 """Physically cross-check the CMOS5L shuttle interface and SRAM contacts.
 
-Called by weave/v2/release.py. This is independent
+Called by signum/v2/release.py. This is independent
 of the OpenROAD power grid report and does not replace LVS or precheck.
 """
 from collections import Counter

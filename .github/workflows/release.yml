@@ -46,8 +46,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/bin" dist
           ln -s "$(command -v google-chrome)" "$RUNNER_TEMP/bin/chromium"
           PATH="$RUNNER_TEMP/bin:$PATH" python3 tools/layout_tour.py
-          cp lab/Signum-Map.zip evidence/{Weave2-CMOS5L.zip,Weave2.oas,receipt.json} dist/
-          cp build/layout/weave2/{Weave2-Layout.html,Weave2-Tour.mp4,Weave2.glb} dist/
+          cp lab/Signum-Map.zip evidence/{Signum-CMOS5L.zip,Signum.oas,receipt.json} dist/
+          cp build/layout/signum/{Signum-Layout.html,Signum-Tour.mp4,Signum.glb} dist/
           cd dist
           sha256sum * > SHA256SUMS
       - uses: actions/upload-artifact@v7

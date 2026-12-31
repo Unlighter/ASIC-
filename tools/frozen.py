@@ -5,9 +5,9 @@
 
 """Compare the original inputs to today's files without changing either tree.
 
-Only the leading Signum comment, the project title and one obsolete comment
-in primitives.v differ in the frozen inputs. Keep whitespace, directives,
-constants and every executable byte in the comparison.
+Only reverse the recorded path, title, CLI spelling and comment edits.
+The resulting bytes must match the original Git objects and SHA-256 receipt.
+New builds use their own filenames and must match without any conversion.
 """
 from pathlib import Path
 import re
@@ -32,8 +32,51 @@ _OLD_COMMENT = (
 )
 
 
+def current_path(name):
+    """Resolve an original tag or receipt path in a current checkout."""
+    if name.startswith("weave/"):
+        return "signum/" + name.removeprefix("weave/")
+    return {
+        "tools/rivet.py": "tools/lane.py",
+        "evidence/Weave2-CMOS5L.zip": "evidence/Signum-CMOS5L.zip",
+        "evidence/Weave2.oas": "evidence/Signum.oas",
+    }.get(name, name)
+
+
+# These are literal fragments from the two versions. Any other difference
+# survives reconstruction and fails the original digest or Git comparison.
+_RENAMES = {
+    "info.yaml": [('  title: "Signum"', '  title: "Rivet Weave 2"')],
+    "docs/info.md": [
+        ("Signum runs four", "Rivet Weave 2 runs four"),
+        ("in signum/examples", "in weave/examples"),
+        ("in docs/isa.md", "in docs/weave.md"),
+    ],
+    "docs/trial.md": [
+        ("[Signum v2.0.0](https://github.com/Unlighter/Signum/",
+         "[Weave 2 v2.0.0](https://github.com/Unlighter/ASIC-/"),
+        ("released Signum examples", "released Weave 2 examples"),
+    ],
+    "test/Makefile": [
+        ("$(CURDIR)/../signum/v2:$(CURDIR)/../tools:$(CURDIR)/../signum:",
+         "$(CURDIR)/../weave/v2:$(CURDIR)/../tools:$(CURDIR)/../weave:"),
+    ],
+    "boot/slots.py": [
+        ("from lane import assemble", "from rivet import assemble"),
+        ('choices=["relay","signum"]', 'choices=["relay","weave"]'),
+        ('args.target=="signum"', 'args.target=="weave"'),
+        ("from signum/driver.py", "from weave/driver.py"),
+    ],
+    "tools/rivet.py": [("Two-lane assembler and image writer", "Rivet assembler and image writer")],
+    "tools/relay.py": [("the archived Relay register machine", "the Rivet Relay register machine")],
+    "weave/asm.py": [("for one Signum station", "for one Weave station")],
+    "weave/read_register.py": [("for a Signum station", "for a Weave station")],
+    "weave/stream.py": [("per-symbol Signum image", "per-symbol Weave image")],
+}
+
+
 def released_bytes(name):
-    return original_input(name, Path(name).read_bytes())
+    return original_input(name, Path(current_path(name)).read_bytes())
 
 
 def original_input(name, data):
@@ -45,10 +88,10 @@ def original_input(name, data):
         data = data[header.end():]
     elif path.suffix in (".py", ".w", ".tcl", ".yaml") or path.name == "Makefile":
         data = _HASH.sub(b"", data, count=1)
-    if name == "info.yaml":
-        return data.replace(b'  title: "Signum"\n', b'  title: "Rivet Weave 2"\n', 1)
-    if name == "docs/info.md":
-        return data.replace(b"\nSignum runs four", b"\nRivet Weave 2 runs four", 1)
+    for current, original in _RENAMES.get(name, ()):
+        if data.count(current.encode()) != 1:
+            raise ValueError(f"unexpected text in {current_path(name)}: {current!r}")
+        data = data.replace(current.encode(), original.encode(), 1)
     if name == "src/primitives.v":
         return _OLD_COMMENT + data
     return data
@@ -66,7 +109,8 @@ def inventory(revision, paths):
 
 def check_tree(revision, paths):
     files = inventory(revision, paths)
-    if files != inventory("HEAD", paths):
+    expected = {current_path(name): mode for name, mode in files.items()}
+    if expected != inventory("HEAD", [current_path(p) for p in paths]):
         raise ValueError(f"frozen file inventory differs from {revision}")
     for name in files:
         if git("show", revision + ":" + name) != released_bytes(name):

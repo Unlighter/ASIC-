@@ -17,14 +17,14 @@ import gdstk
 import numpy as np
 from die import layers, rectangles
 
-out = Path("build/layout/weave2")
+out = Path("build/layout/signum")
 out.mkdir(exist_ok=True,parents=True)
 names = ["Metal1","Via1","Metal2","Via2","Metal3","Via3","Metal4"]
 colors = ["34618b","8bbde3","1cb29b","97ecdd","d7723f","ffd29e","edb642"]
 
 
 def extract(artwork=False, faster=False, clean65=False):
-    filename = "evidence/Weave2-CMOS5L.zip"
+    filename = "evidence/Signum-CMOS5L.zip"
     member = "tt_submission/tt_um_unlighter_weave2.gds"
     if faster or clean65:
         sys.path.insert(0, "bench")
@@ -65,7 +65,7 @@ def extract(artwork=False, faster=False, clean65=False):
     return digest,result
 
 
-def archive(digest,arrays,name="Weave2"):
+def archive(digest,arrays,name="Signum"):
     slices = []
     for boxes in arrays:
         a = boxes.copy()
@@ -114,14 +114,14 @@ def archive(digest,arrays,name="Weave2"):
   region=r;locator(r);""")
         viewer = viewer.replace("  center();", """  center();
   if (r.name==="Portrait") { $("rot").value=0; $("elev").value=90; draw(); }""")
-        viewer = viewer.replace('link.download="weave2-', 'link.download="portrait-')
+        viewer = viewer.replace('link.download="signum-', 'link.download="portrait-')
     template = page+"<script>\n"+viewer+"\n</script></html>\n"
 
     assert template.count("/*LAYOUT*/null")==1
     (out/(name+"-Layout.html")).write_text(template.replace("/*LAYOUT*/null",json.dumps(payload)))
 
 
-def glb(digest,arrays,name="Weave2"):
+def glb(digest,arrays,name="Signum"):
     # One reusable outward-facing unit cube. glTF meters are display units.
     doc = {"asset":{"version":"2.0","generator":"Signum","extras":{"sha256":digest}},
            "scene":0,"scenes":[{"nodes":list(range(7))}],"nodes":[],"meshes":[],
@@ -177,7 +177,6 @@ def glb(digest,arrays,name="Weave2"):
 if __name__=="__main__":
     cli = ArgumentParser(description=__doc__)
     build = cli.add_mutually_exclusive_group()
-    build.add_argument("--weave2", action="store_true", help="Signum is the default")
     build.add_argument("--portrait", action="store_true", help="extract the 60 MHz artwork build")
     build.add_argument("--65mhz", dest="faster", action="store_true", help="extract 65 MHz layout A")
     build.add_argument("--clean65", action="store_true", help="extract 65 MHz build #23")
@@ -189,7 +188,7 @@ if __name__=="__main__":
     elif args.portrait:
         out, variant = Path("build/layout/portrait"), "Portrait"
     else:
-        variant = "Weave2"
+        variant = "Signum"
     out.mkdir(parents=True, exist_ok=True)
     digest, arrays = extract(args.portrait, args.faster, args.clean65)
     glb(digest, arrays, variant)

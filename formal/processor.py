@@ -8,9 +8,9 @@ import json
 from pathlib import Path
 import subprocess
 
-source = "build/weave2/[a-z]*.v"
+source = "build/signum/[a-z]*.v"
 name = "weave_engine"
-dest = Path("build/weave-engine.json")
+dest = Path("build/signum-engine.json")
 subprocess.run(["yosys","-qp",f"read_verilog {source}; hierarchy -check -top {name}; "
                 "proc; memory_map; flatten; opt -full; techmap; opt -full; dffunmap; "
                 f"simplemap; opt_clean; check -assert; write_json {dest}"],check=True)

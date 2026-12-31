@@ -11,7 +11,7 @@ need a substitute when building without the physical cell library.
 from pathlib import Path
 import shutil
 
-out = Path("build/weave2")
+out = Path("build/signum")
 out.mkdir(parents=True, exist_ok=True)
 for name in ("control", "engine", "station", "flash", "wire", "top"):
     shutil.copyfile(Path("src") / (name + ".v"), out / (name + ".v"))

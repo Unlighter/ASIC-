@@ -115,7 +115,7 @@ def audit(root=ROOT, submission=SUBMISSION, commit=COMMIT, run=RUN, gds_digest=G
         gds = Path(tmp)/"tile.gds"
         gds.write_bytes(z.read("tt_submission/"+project+".gds"))
         require(sha256(gds.read_bytes()).hexdigest() == gds_digest, "wrong GDS")
-        oas = root/"Weave2.oas"
+        oas = root/"Signum.oas"
         require(z.read("tt_submission/"+project+".oas") == oas.read_bytes(), "wrong OASIS")
         for lib in (gdstk.read_gds(gds), gdstk.read_oas(oas)):
             top, = lib.top_level()

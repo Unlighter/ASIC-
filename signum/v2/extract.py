@@ -10,7 +10,7 @@ import subprocess
 
 
 def extract(module, path, inputs, regs, outputs):
-    json_file = f"build/weave2/{module}.json"
+    json_file = f"build/signum/{module}.json"
     script = (f"read_verilog src/{path}.v; prep -top {module}; "
               "opt -full; techmap; opt -full; dffunmap; simplemap; opt_clean; "
               f"check -assert; write_json {json_file}")

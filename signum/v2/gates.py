@@ -76,9 +76,9 @@ def models_for(path, work):
 
 
 def replay(path):
-    work = Path("build/weave2/routed").resolve()
+    work = Path("build/signum/routed").resolve()
     models = models_for(path, work)
-    tb = Path("weave/v2/replay.v").read_text()
+    tb = Path("signum/v2/replay.v").read_text()
     (work/"tb.v").write_text(tb)
     models.append(work/"tb.v")
     subprocess.run(["iverilog","-g2012","-DFUNCTIONAL","-DSIM","-DGL_TEST","-s","replay",
@@ -88,7 +88,7 @@ def replay(path):
     require(set(expected) == {"bridge"} | {str(i) for i in range(len(cases))}, "capture list")
     for i,case in enumerate(cases):
         run_capture(work,case,i,expected[str(i)])
-    bridge = json.loads(Path("examples/weave2-bridge.json").read_text())
+    bridge = json.loads(Path("examples/signum-bridge.json").read_text())
     run_capture(work,bridge,"bridge",expected["bridge"])
     decode.work = work
     decode.check_spi()

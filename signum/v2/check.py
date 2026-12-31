@@ -11,7 +11,7 @@ Each mutation must produce an actual model violating an assertion.
 from pathlib import Path
 import subprocess
 
-out = Path("build/weave2")
+out = Path("build/signum")
 src = Path("formal")
 
 

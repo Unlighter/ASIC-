@@ -1,8 +1,8 @@
 # Signum instruction set
 
-[Hardware](../src/) · [Program the chip](weave2.md#program-the-chip) · [Assembler](../weave/asm.py) · [Verification](verification.md)
+[Hardware](../src/) · [Program the chip](architecture.md#program-the-chip) · [Assembler](../signum/asm.py) · [Verification](verification.md)
 
-Four independent processors execute the same instruction set. Each station owns a pair of bidirectional pads. This guide describes the station programs and SPI commands. The [system guide](weave2.md) covers flash boot, receiver configuration and complete examples.
+Four independent processors execute the same instruction set. Each station owns a pair of bidirectional pads. This guide describes the station programs and SPI commands. The [system guide](architecture.md) covers flash boot, receiver configuration and complete examples.
 
 ## Follow one byte
 
@@ -10,12 +10,12 @@ At 50 MHz, drive a 1.25 Mbaud 8N1 stream into UIO0. The same image uses 1 Mbaud 
 
 | Engine | Program | Result |
 |---|---|---|
-| 0 | [Receiver](../weave/examples/uart.w) | Sample each data bit near its center. Reject a bad stop bit, record the cause and wait for idle. |
-| 1 | [Transform](../weave/examples/filter.w) | XOR each accepted byte with 5A hex. |
-| 2 | [SPI master](../weave/examples/spi.w) | Clock the result on UIO4, with UIO5 as SCK and UO3 high during the frame. |
-| 3 | [Receipt](../weave/examples/receipt.w) | Accumulate the completed bytes modulo 256 and return that value to engine 0. |
+| 0 | [Receiver](../signum/examples/uart.w) | Sample each data bit near its center. Reject a bad stop bit, record the cause and wait for idle. |
+| 1 | [Transform](../signum/examples/filter.w) | XOR each accepted byte with 5A hex. |
+| 2 | [SPI master](../signum/examples/spi.w) | Clock the result on UIO4, with UIO5 as SCK and UO3 high during the frame. |
+| 3 | [Receipt](../signum/examples/receipt.w) | Accumulate the completed bytes modulo 256 and return that value to engine 0. |
 
-In the [pin test](../weave/peers.py), an invalid 7E causes no write. The following 01 A7 FF 00 become 5B FD A5 5A. The host stops only engine 1 between frames and replaces XOR with complement. The next 06 becomes F9. The checksum still includes the earlier transaction history.
+In the [pin test](../signum/peers.py), an invalid 7E causes no write. The following 01 A7 FF 00 become 5B FD A5 5A. The host stops only engine 1 between frames and replaces XOR with complement. The next 06 becomes F9. The checksum still includes the earlier transaction history.
 
 The four private 256 × 32 memories provide 1,024 instruction slots. Each program sees eight byte registers, a shift register, 32-bit polynomial and CRC registers, a marker output, a two-pin drive register, an exception record and local timers. The chosen next PC also addresses synchronous instruction memory. Ordinary instructions issue on consecutive clocks. Each directed ring link holds one byte. A full link must drain before another write. A stalled receiver never holds up the other processors' instruction clocks.
 
@@ -26,16 +26,16 @@ Install the [test tools](verification.md#reproduce-the-tests) and run the follow
 ~~~sh
 make test
 make ihp
-PYTHONPATH=tools python3 weave/driver.py weave/examples/uart.w weave/examples/filter.w weave/examples/spi.w weave/examples/receipt.w -o build/bridge.bin
+PYTHONPATH=tools python3 signum/driver.py signum/examples/uart.w signum/examples/filter.w signum/examples/spi.w signum/examples/receipt.w -o build/bridge.bin
 ~~~
 
-Send each four-byte group of `build/bridge.bin` as a separate mode 0 transfer with at least six system clocks of CS high between frames. In the studio the corresponding preset is **UART → XOR → SPI**. This is a different program from the [full-duplex serial bridge](weave2.md#connect-uart-spi-and-ic-in-one-image).
+Send each four-byte group of `build/bridge.bin` as a separate mode 0 transfer with at least six system clocks of CS high between frames. In the studio the corresponding preset is **UART → XOR → SPI**. This is a different program from the [full-duplex serial bridge](architecture.md#connect-uart-spi-and-ic-in-one-image).
 
-For an individual program, use `PYTHONPATH=tools python3 weave/driver.py weave/examples/uart.w -o build/uart.bin`. This starts only the receiver. It will eventually time out waiting for its peer. To check acknowledgments on a physical host, pass a `tools/host.py` Port to `driver.apply` with the writes yielded by `driver.load`. Then apply command 40 hex with the desired engine mask.
+For an individual program, use `PYTHONPATH=tools python3 signum/driver.py signum/examples/uart.w -o build/uart.bin`. This starts only the receiver. It will eventually time out waiting for its peer. To check acknowledgments on a physical host, pass a `tools/host.py` Port to `driver.apply` with the writes yielded by `driver.load`. Then apply command 40 hex with the desired engine mask.
 
 ## Pins and instructions
 
-During host control, UI0–2 are MOSI, SCK and active-low CS. UO0 is MISO. UO1–4 normally carry the four markers. UO5 means any engine active, UO6 any handler active and UO7 a framing or CRC error in host-only mode. After flash boot UO7 stays high. Engine n owns UIO[2n] and UIO[2n+1]. The two synchronized local inputs are numbered 0 and 1. Inputs 2–7 select UI[3+n], shared UI7, previous marker, incoming valid, outgoing free and shift MSB. External inputs pass through two sampling registers. When the [two-bit receiver](weave2.md#configure-the-receiver) is enabled, events replace input 2. Hardware masks the output enables on D and UO4 shows the table bit.
+During host control, UI0–2 are MOSI, SCK and active-low CS. UO0 is MISO. UO1–4 normally carry the four markers. UO5 means any engine active, UO6 any handler active and UO7 a framing or CRC error in host-only mode. After flash boot UO7 stays high. Engine n owns UIO[2n] and UIO[2n+1]. The two synchronized local inputs are numbered 0 and 1. Inputs 2–7 select UI[3+n], shared UI7, previous marker, incoming valid, outgoing free and shift MSB. External inputs pass through two sampling registers. When the [two-bit receiver](architecture.md#configure-the-receiver) is enabled, events replace input 2. Hardware masks the output enables on D and UO4 shows the table bit.
 
 The assembler accepts decimal or 0x-prefixed constants, labels, `#` comments, `.entry` and `.trap`. A pad literal gives the high pin first. Each digit is 0, 1 or z. Register-form drive uses bits 3–2 for enables and 1–0 for levels. Words use a five-bit opcode in 31–27, a register or pin number in 26–24, and fields specific to the operation. Immediate bytes occupy 7–0. A single branch target occupies 15–8.
 
@@ -54,39 +54,39 @@ The assembler accepts decimal or 0x-prefixed constants, labels, `#` comments, `.
 
 For example, `sample 2 00 01 low high` mirrors input 2 to the low output, drives the other low, shifts the input into the register, folds the bit into CRC and selects the successor in one clock. Edge instructions encode actions for zero and one at 23–20 and 19–16, with successors at 15–8 and 7–0. `edge` leaves shift and CRC unchanged. `transmit` folds the low output while shifting left. `shiftout` only shifts left. `.poly` and `.seed` take 32-bit literals and expand into four byte operations each. CRC feedback is MSB first. The CRC-32 test reverses the reflected Ethernet bit ordering and checks against zlib.
 
-The [stream compiler](../weave/stream.py) converts binary transition tables into station programs. A two-symbol arc uses one extra clock. No implicit wait separates rows. A blank symbol releases both pins. An error drives 10. UI7 arms the continuous stream. The first marker precedes the first symbol by one clock. Compile-time checks decode both paths of every row and reject all 315 altered fields in the test set. Pin simulations exercise a simultaneous Manchester encoder, NRZI encoder, bit stuffer and Manchester decoder.
+The [stream compiler](../signum/stream.py) converts binary transition tables into station programs. A two-symbol arc uses one extra clock. No implicit wait separates rows. A blank symbol releases both pins. An error drives 10. UI7 arms the continuous stream. The first marker precedes the first symbol by one clock. Compile-time checks decode both paths of every row and reject all 315 altered fields in the test set. Pin simulations exercise a simultaneous Manchester encoder, NRZI encoder, bit stuffer and Manchester decoder.
 
 ## Read an I²C register without publishing a partial response
 
-Connect SDA to UIO0 and SCL to UIO1. Both require external pull-ups to the board I/O voltage. Use level translation when needed. The [generator](../weave/read_register.py) supports a seven-bit target, an eight-bit register and one to four result bytes. The clock delays target operation below 400 kHz with a 40 or 50 MHz system clock. Check rise times on the actual board.
+Connect SDA to UIO0 and SCL to UIO1. Both require external pull-ups to the board I/O voltage. Use level translation when needed. The [generator](../signum/read_register.py) supports a seven-bit target, an eight-bit register and one to four result bytes. The clock delays target operation below 400 kHz with a 40 or 50 MHz system clock. Check rise times on the actual board.
 
 ```sh
 mkdir -p build
-python3 weave/read_register.py 0x52 0x37 4 --forward > build/register.w
-PYTHONPATH=tools python3 weave/driver.py build/register.w weave/examples/collect.w -o build/register.bin
+python3 signum/read_register.py 0x52 0x37 4 --forward > build/register.w
+PYTHONPATH=tools python3 signum/driver.py build/register.w signum/examples/collect.w -o build/register.bin
 ```
 
 This starts engines A and B. A writes A4 and 37 hex, issues a repeated START and writes A5. It receives four bytes, ACKs the first three, NACKs the fourth and sends STOP. Only after both lines return high does it set r6 to four and send the result to B. Read B's r6 with command 16 hex and argument 6. When the low byte is four, read arguments 0 through 3 to retrieve the bytes in order. A alone can read without forwarding by omitting `--forward` and the second program.
 
 On a NACK, A attempts STOP and reports cause 41 hex. Its r7 distinguishes the write address, pointer and read address as 1, 2 and 3. A line held low during a transmitted one trips the expected-level check (03). A clock wait that exceeds 4,096 attempts trips a deadline (8E). These faults release the pins. A host can restart just A after a failed read. B remains waiting for a valid result. Forwarding after STOP uses separately bounded byte transfers. A stalled consumer can receive a prefix, so check B's count before using its registers. The example assumes a single controller.
 
-The [pin test](../weave/bus.py) emulates an external open-drain target. It stretches a clock by 137 ticks, rejects each of the three address or pointer bytes in turn, forces a collision and holds SCL low. The sixth attempt delivers 80 00 FF 4B hex. Both engines expose valid counts only after the successful exchange.
+The [pin test](../signum/bus.py) emulates an external open-drain target. It stretches a clock by 137 ticks, rejects each of the three address or pointer bytes in turn, forces a collision and holds SCL low. The sixth attempt delivers 80 00 FF 4B hex. Both engines expose valid counts only after the successful exchange.
 
 ### A proof about the assembled program
 
 `make proof` builds the [open-drain theorem](../formal/Drain.lean) against the extracted engine and the exact 201-word reader. Lean checks both arms of every conditional drive. Starting with cleared output data bits, any finite sequence of fetches from the verified image leaves both data bits zero at every observation and in the final state. The output enables can pull either wire low or release it. This property permits arbitrary timing, faults and sensor inputs. Four negative controls exercise immediate, indirect and conditional high drives.
 
-To check a modified image after the proof build, run `python3 weave/certify.py build/register.w > build/Custom.lean` followed by `LEAN_PATH=build lean -j2 -s 65536 -DwarningAsError=true build/Custom.lean`. Register-driven output is conservatively rejected. This argument requires correct instruction fetch and reset. It excludes the SRAM, external pulls, legal I²C sequencing and progress. Those last two behaviors are exercised in simulation.
+To check a modified image after the proof build, run `python3 signum/certify.py build/register.w > build/Custom.lean` followed by `LEAN_PATH=build lean -j2 -s 65536 -DwarningAsError=true build/Custom.lean`. Register-driven output is conservatively rejected. This argument requires correct instruction fetch and reset. It excludes the SRAM, external pulls, legal I²C sequencing and progress. Those last two behaviors are exercised in simulation.
 
 ## Two wire formats at once
 
-At a nominal 24.576 MHz the [S/PDIF generator](../weave/spdif.py) produces a 48 kHz stereo digital silence test block. Four clocks make a half bit. The spare instruction slots between transitions select preambles, maintain counters and set the channel status frequency code. A second engine [polls a 16-bit controller](../weave/examples/controller.w) over latch, clock and active-low data. A third engine accepts both bytes. The receiver test checks 192 stereo frames, parity, all midpoint transitions, channel status, the start of the following block, latch width and sixteen clock pulses. Simulation rounds the nominal clock period to 40,690 ps.
+At a nominal 24.576 MHz the [S/PDIF generator](../signum/spdif.py) produces a 48 kHz stereo digital silence test block. Four clocks make a half bit. The spare instruction slots between transitions select preambles, maintain counters and set the channel status frequency code. A second engine [polls a 16-bit controller](../signum/examples/controller.w) over latch, clock and active-low data. A third engine accepts both bytes. The receiver test checks 192 stereo frames, parity, all midpoint transitions, channel status, the start of the following block, latch width and sixteen clock pulses. Simulation rounds the nominal clock period to 40,690 ps.
 
 ```sh
 mkdir -p build
-python3 weave/spdif.py > build/silence.w
+python3 signum/spdif.py > build/silence.w
 printf 'delay 3000\nrecv r0 4096\nrecv r1 4096\nhalt\n' > build/capture.w
-PYTHONPATH=tools python3 weave/driver.py build/silence.w weave/examples/controller.w build/capture.w -o build/dual.bin
+PYTHONPATH=tools python3 signum/driver.py build/silence.w signum/examples/controller.w build/capture.w -o build/dual.bin
 ```
 
 The capture program stops after one poll. The controller retries when its consumer stops draining. The serial test source carries only zero-valued samples. No optical driver, audio converter or physical controller is included.
@@ -121,4 +121,4 @@ The producer stages r3:r2:r1:r0, most significant byte first in that notation. H
 
 [Lean source](../formal/Engine.lean) describes an independent instruction step. The [extractor](../formal/processor.py) checks the port list and accounts for every flop of the flattened engine. It translates Yosys gates to bit-vector functions. Lean checks all 199 state bits and 139 observable output bits with arbitrary 83-bit input words and arbitrary initial state. Function equality then gives identical outputs and final state for every finite input sequence. This includes illegal words, timeouts, stalls, priorities, byte registers, CRC and drive enables. The generated theorem prints its axioms, including Lean's native Boolean reduction.
 
-[Separate SAT checks](../weave/v2/check.py) exercise fault handling, station ownership, ring flow, group start and stop, the host CRC and the programmable receiver. The station harness assumes legal group control signals. SRAM read data is arbitrary. Each of 32 deliberate changes must produce a counterexample. See the [verification scope](verification.md#proof-boundaries) for the assumptions and negative controls.
+[Separate SAT checks](../signum/v2/check.py) exercise fault handling, station ownership, ring flow, group start and stop, the host CRC and the programmable receiver. The station harness assumes legal group control signals. SRAM read data is arbitrary. Each of 32 deliberate changes must produce a counterexample. See the [verification scope](verification.md#proof-boundaries) for the assumptions and negative controls.

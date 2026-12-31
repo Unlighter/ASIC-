@@ -14,7 +14,7 @@ on:
       - 'tools/frozen.py'
       - 'test/freeze.py'
       - 'info.yaml'
-      - 'weave/**'
+      - 'signum/**'
       - 'evidence/**'
       - 'test/bank.v'
       - 'test/qualification.py'

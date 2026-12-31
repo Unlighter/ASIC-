@@ -142,7 +142,7 @@ def run(archive, model, hz, bounds):
         stub.write_text("module rivet_portrait(); endmodule\n")
         models.append(stub)
     # Observe nonzero propagation at the outputs, independent of text matching.
-    fixture = Path("weave/v2/replay.v").read_text()
+    fixture = Path("signum/v2/replay.v").read_text()
     watcher = """
     realtime launch;
     integer edges=0;

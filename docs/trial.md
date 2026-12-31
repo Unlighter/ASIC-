@@ -1,10 +1,10 @@
 # A test of the released chip
 
-Can a new program generate a wire format picked after release? This page fixes the test before the public draw. [Weave 2 v2.0.0](https://github.com/Unlighter/ASIC-/releases/tag/v2.0.0) at `4dfcbe14845bfae83ba1cf052544f3cdc612f21f` is the hardware baseline. The archived functional netlist, RTL, physical inputs, host command set and station assembler must stay unchanged.
+Can a new program generate a wire format picked after release? This page fixes the test before the public draw. [Signum v2.0.0](https://github.com/Unlighter/Signum/releases/tag/v2.0.0) at `4dfcbe14845bfae83ba1cf052544f3cdc612f21f` is the hardware baseline. The archived functional netlist, RTL, physical inputs, host command set and station assembler must stay unchanged.
 
 ## Draw
 
-Use the default drand network, [round 6771776](https://api.drand.sh/public/6771776), scheduled for **29 December 2026 at 22:45 UTC**. The ten candidates have logic-input decoders in the local sigrok installation. None has a dedicated wire transmitter in the released Weave 2 examples. The existing assembler, loader and simulator are available to every candidate.
+Use the default drand network, [round 6771776](https://api.drand.sh/public/6771776), scheduled for **29 December 2026 at 22:45 UTC**. The ten candidates have logic-input decoders in the local sigrok installation. None has a dedicated wire transmitter in the released Signum examples. The existing assembler, loader and simulator are available to every candidate.
 
 | Decoder | Minimum transaction and use of the three draw bytes A, B, C |
 |---|---|

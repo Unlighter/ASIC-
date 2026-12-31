@@ -12,7 +12,7 @@ on:
       - 'site/**'
       - 'lab/**'
       - 'docs/uart-margin.svg'
-      - 'docs/weave2-sram.jpg'
+      - 'docs/signum-sram.jpg'
       - 'tools/layout.py'
       - 'tools/portrait.py'
       - 'test/layout_check.py'

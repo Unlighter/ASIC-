@@ -50,7 +50,7 @@ TOPLEVEL = tb
 # List test modules to run, separated by commas and without the .py suffix:
 COCOTB_TEST_MODULES = peers,bus,links
 export WEAVE_PERIOD_PS = 20000
-export PYTHONPATH := $(CURDIR)/../boot:$(CURDIR)/../weave/v2:$(CURDIR)/../tools:$(CURDIR)/../weave:$(PYTHONPATH)
+export PYTHONPATH := $(CURDIR)/../boot:$(CURDIR)/../signum/v2:$(CURDIR)/../tools:$(CURDIR)/../signum:$(PYTHONPATH)
 COMPILE_ARGS += -DFUNCTIONAL
 ifeq ($(SRC_DIR),$(CURDIR)/../src)
 VERILOG_SOURCES += $(wildcard $(CURDIR)/RM_*.v)

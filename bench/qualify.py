@@ -13,7 +13,7 @@ import subprocess
 import sys
 from xml.etree import ElementTree
 
-sys.path[:0] = ["tools", "weave", "weave/v2"]
+sys.path[:0] = ["tools", "signum", "signum/v2"]
 from formats import FORMATS
 from gates import models_for
 from portrait import ARCHIVE, SUBMISSION

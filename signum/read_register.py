@@ -3,7 +3,7 @@
 #
 # Signum - I2C register-read program generator.
 
-"""Generate a one-shot I²C combined transfer for a Weave station.
+"""Generate a one-shot I²C combined transfer for a Signum station.
 
 SCL is the upper pad. Both lines require external pull-ups. At 50 MHz
 each 75-clock data setup interval alone gives 1.5 us of SCL low time.

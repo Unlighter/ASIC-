@@ -8,11 +8,11 @@
 .PHONY: test archive map
 test: check pins
 archive:
-	python3 weave/v2/release.py
+	python3 signum/v2/release.py
 map:
 	python3 tools/map/build.py --check
 
-include weave/v2/Makefile
+include signum/v2/Makefile
 
 .PHONY: bench bench-gates
 bench:

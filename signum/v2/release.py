@@ -17,12 +17,12 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-sys.path[:0] = ["weave", "tools"]
-from frozen import released_bytes
+sys.path[:0] = ["signum", "tools"]
+from frozen import current_path, released_bytes
 from contacts import contacts, interface, require
 import gdstk
 
-bundle = Path("evidence/Weave2-CMOS5L.zip")
+bundle = Path("evidence/Signum-CMOS5L.zip")
 receipt = Path("evidence/receipt.json")
 stage = Path("build/submission")
 project = "tt_um_unlighter_weave2"
@@ -33,13 +33,13 @@ macro = "RM_IHPSG13_1P_256x32_c2_bm_bist"
 sources = ["info.yaml", "src/config.json", "src/supply.tcl", f"src/macros/{macro}.v"]
 sources += [f"src/{name}.v" for name in ("control","engine","station","primitives","top")]
 sources += ["src/flash.v", "src/wire.v"]
-inputs = sources + [
+original_inputs = sources + [
     ".github/workflows/gds.yaml", "docs/info.md", "test/tb.v", "test/Makefile",
     "test/test.py", f"test/{macro}.v", "test/RM_IHPSG13_1P_core_behavioral_bm_bist.v",
     "boot/slots.py", "tools/host.py", "tools/symbols.py", "tools/recognize.py",
     "tools/rivet.py", "tools/relay.py", "weave/v2/links.py", "weave/v2/usb_in.py"
 ]
-inputs += ["weave/"+name for name in (
+original_inputs += ["weave/"+name for name in (
     "driver.py", "asm.py", "peers.py", "stream.py", "spdif.py", "read_register.py",
     "bus.py", "examples/uart.w", "examples/filter.w", "examples/spi.w",
     "examples/receipt.w", "examples/controller.w", "examples/collect.w",
@@ -74,11 +74,11 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def reader_from_identity(identity):
+def archive_inputs(identity):
     # Reconstruct just the original release. Fresh builds must match verbatim.
     if identity["commit"] == legacy_commit and identity["repo"] == legacy_repo:
-        return released_bytes
-    return lambda name: Path(name).read_bytes()
+        return original_inputs, released_bytes
+    return [current_path(name) for name in original_inputs], lambda name: Path(name).read_bytes()
 
 
 def reports(files):
@@ -140,7 +140,7 @@ def pack(submission, precheck, gates, logs):
     with ZipFile(submission) as archive:
         files = {p:archive.read(p) for p in archive.namelist()
                  if p.startswith("tt_submission/") or p in sources or p in ("docs/info.md","LICENSE")}
-    read = reader_from_identity(json.loads(files["tt_submission/commit_id.json"]))
+    inputs, read = archive_inputs(json.loads(files["tt_submission/commit_id.json"]))
     match_root(files, read)
     for path, folder in [(precheck,"precheck_reports"), (gates,"gatelevel_test_results")]:
         with ZipFile(path) as archive:
@@ -168,7 +168,7 @@ def pack(submission, precheck, gates, logs):
     record = {"upstream":identity, "sha256":digest(temp.read_bytes()),
               "source":{p:digest(read(p)) for p in inputs},
               "files":{p:digest(files[p]) for p in sorted(files)}}
-    Path("evidence/Weave2.oas").write_bytes(files[f"tt_submission/{project}.oas"])
+    Path("evidence/Signum.oas").write_bytes(files[f"tt_submission/{project}.oas"])
     bundle.write_bytes(temp.read_bytes())
     receipt.write_text(json.dumps(record,indent=2)+"\n")
 
@@ -176,7 +176,7 @@ def pack(submission, precheck, gates, logs):
 def verify():
     record = json.loads(receipt.read_text())
     require(record["sha256"] == digest(bundle.read_bytes()), "archive hash")
-    read = reader_from_identity(record["upstream"])
+    inputs, read = archive_inputs(record["upstream"])
     require(record["source"] == {p:digest(read(p)) for p in inputs},
             "source files changed")
     with ZipFile(bundle) as archive:
@@ -185,7 +185,7 @@ def verify():
     require({p:digest(data) for p,data in files.items()} == record["files"], "content hashes")
     require(record["upstream"] == reports(files), "run mismatch")
     match_root(files, read)
-    require(files[f"tt_submission/{project}.oas"] == Path("evidence/Weave2.oas").read_bytes(),
+    require(files[f"tt_submission/{project}.oas"] == Path("evidence/Signum.oas").read_bytes(),
             "3D viewer layout differs from the submission")
     inspect(bundle)
     print("GDS SHA-256", digest(files[f"tt_submission/{project}.gds"]))
