@@ -31,7 +31,7 @@ window.capture=(i,n,frames)=>{
   ctx.fillStyle="#08141cee";ctx.fillRect(0,0,1280,98);
   ctx.fillRect(0,632,1280,88);
   ctx.fillStyle="#acefd2";ctx.font="bold 20px monospace";
-  ctx.fillText("R I V E T   W E A V E   2    /    IHP SG13CMOS5L",38,37);
+  ctx.fillText("S I G N U M    /    50 MHz    /    IHP SG13CMOS5L",38,37);
   ctx.font="bold 31px sans-serif";ctx.fillStyle="#f3f6f4";
   ctx.fillText(document.querySelectorAll("#sites button")[i].textContent,38,78);
   ctx.drawImage(document.getElementById("map"),1024,4,217,89);

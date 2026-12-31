@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Aditya Bhoj
 # SPDX-License-Identifier: Apache-2.0
 #
-# Signum - Verified attachments for a draft GitHub release.
+# Signum - Verified release files and optional v2.0.0 viewer exports.
 
 name: Attach verified release files
 
@@ -9,9 +9,14 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Draft release tag, for example v2.0.0
+        description: Existing release tag, for example v2.0.0
         required: true
         type: string
+      viewers:
+        description: Add missing Signum viewers and checksums to the verified v2.0.0 release
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: release-${{ inputs.version }}
@@ -69,6 +74,7 @@ jobs:
           name: verified-files
           path: dist
       - name: Attach only to a draft for this commit
+        if: ${{ !inputs.viewers }}
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,3 +86,35 @@ jobs:
             jq -e '.isDraft and .targetCommitish == env.GITHUB_SHA'
           sha256sum -c SHA256SUMS
           gh release upload "$VERSION" ./*
+      - name: Add presentation files without replacing published assets
+        if: inputs.viewers
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" == v2.0.0 ]]
+          baseline=4dfcbe14845bfae83ba1cf052544f3cdc612f21f
+          [[ "$(gh api "repos/$GH_REPO/git/ref/tags/$VERSION" --jq .object.sha)" == "$baseline" ]]
+          gh api "repos/$GH_REPO/releases/tags/$VERSION" > ../release.json
+          jq -e '.draft == false and .prerelease == false' ../release.json
+          sha256sum -c SHA256SUMS
+          # Only the map, renderings and their checksum list may be added.
+          # The chip files and original build receipt must already match.
+          for file in Signum-CMOS5L.zip Signum.oas receipt.json; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg name "$file" --arg sha "sha256:$digest" \
+              'any(.assets[]; .name == $name and .digest == $sha)' ../release.json
+          done
+          mv SHA256SUMS Signum-SHA256SUMS
+          for file in Signum-Map.zip Signum-Layout.html Signum.glb Signum-Tour.mp4 Signum-SHA256SUMS; do
+            if ! jq -e --arg name "$file" 'any(.assets[]; .name == $name)' ../release.json; then
+              gh release upload "$VERSION" "$file"
+            fi
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            gh api "repos/$GH_REPO/releases/tags/$VERSION" | jq -e \
+              --arg name "$file" --arg sha "sha256:$digest" \
+              'any(.assets[]; .name == $name and .digest == $sha)'
+          done
