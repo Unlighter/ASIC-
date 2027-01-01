@@ -93,30 +93,40 @@ def measure(work):
 
 
 def diagram(data):
-    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 884 340" width="884" height="340">',
+    """One square per tested period and skew. Color encodes a binary decision."""
+    passed, rejected = "#f58220", "#ffffff"
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 388" width="1000" height="388">',
            '<title>UART 8N1 sampling margin at 50 MHz</title>',
-           '<rect width="884" height="340" fill="#10151b"/>',
-           '<g fill="#ebf2f6" font-family="monospace" font-size="13">',
-           '<text x="20" y="27" font-weight="bold">UART RX   /   0x55   /   50 MHz</text>',
-           f'<text x="465" y="27" fill="#76e3c5">{data["passed"]} accepted</text>',
-           f'<text x="608" y="27" fill="#c1cbd4">{data["points"]-data["passed"]} rejected</text>',
-           '<text x="20" y="57">Period</text><text x="110" y="57">Change to start bit length, in clocks</text>',
-           '<text x="755" y="57">Pass range</text>']
-    for col, s in enumerate(SKEWS):
-        if s % 5 == 0:
-            svg.append(f'<text x="{117+col*14}" y="81" text-anchor="middle">{s}</text>')
-    for row, (p, bits) in enumerate(zip(PERIODS, data["rows"])):
-        y = 92+row*23
-        svg.append(f'<text x="25" y="{y+14}">{p} clk</text>')
-        for col, (s, b) in enumerate(zip(SKEWS, bits)):
-            color = "#58cfb0" if b == "1" else "#465565"
-            state = "accepted" if b == "1" else "rejected"
-            svg.append(f'<rect x="{110+col*14}" y="{y}" width="12" height="20" fill="{color}">'
-                       f'<title>Period {p}, skew {s:+d} clocks, {state}</title></rect>')
-        bounds = f"{bits.index('1')-22:+d} … {bits.rindex('1')-22:+d}" if "1" in bits else "none"
-        svg.append(f'<text x="755" y="{y+14}">{bounds}</text>')
-    svg += ['<rect x="417" y="183" width="14" height="22" stroke="white" fill="none" stroke-width="2"/>',
-            '<text x="20" y="324">White outline = nominal. One clock = 20 ns. The following start closes the stop window.</text>',
+           '<desc>Orange squares are accepted frames. White squares are rejected. '
+           'A black dot marks the nominal 40-clock period with no skew.</desc>',
+           '<rect width="1000" height="388" fill="#0d1117"/>',
+           '<rect width="1000" height="51" fill="#1b2027"/>',
+           '<g fill="#ffffff" font-family="DejaVu Sans Mono,monospace" font-size="15">',
+           '<text x="20" y="32" font-size="18" font-weight="bold">UART RX  /  0x55  /  50 MHz</text>',
+           f'<rect x="604" y="18" width="15" height="15" fill="{passed}"/>',
+           f'<text x="630" y="31">{data["passed"]} accepted</text>',
+           f'<rect x="804" y="18" width="15" height="15" fill="{rejected}"/>',
+           f'<text x="830" y="31">{data["points"]-data["passed"]} rejected</text>',
+           '<text x="20" y="80">Period</text>',
+           '<text x="108" y="80">Change in start bit length (clocks)</text>',
+           '<text x="852" y="80">Pass range</text>']
+    for col, skew in enumerate(SKEWS):
+        if skew % 5 == 0:
+            svg.append(f'<text x="{115+col*16}" y="105" fill="#c2cad2" text-anchor="middle">{skew}</text>')
+    for row, (period, bits) in enumerate(zip(PERIODS, data["rows"])):
+        y = 116+row*25
+        svg.append(f'<text x="20" y="{y+16}">{period} clk</text>')
+        for col, (skew, bit) in enumerate(zip(SKEWS, bits)):
+            x = 108+col*16
+            color = passed if bit == "1" else rejected
+            state = "accepted" if bit == "1" else "rejected"
+            svg.append(f'<rect x="{x}" y="{y}" width="14" height="22" fill="{color}">'
+                       f'<title>Period {period}, skew {skew:+d} clocks, {state}</title></rect>')
+            if period == 40 and skew == 0:
+                svg.append(f'<circle cx="{x+7}" cy="{y+11}" r="4.5" fill="#0d1117"/>')
+        bounds = f"{SKEWS[bits.index('1')]:+d} … {SKEWS[bits.rindex('1')]:+d}" if "1" in bits else "none"
+        svg.append(f'<text x="852" y="{y+16}">{bounds}</text>')
+    svg += ['<text x="20" y="370" fill="#ccd3da">Black dot = nominal. One clock = 20 ns. The following start closes the stop window.</text>',
             '</g></svg>']
     return "\n".join(svg)+"\n"
 

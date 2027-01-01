@@ -8,6 +8,8 @@ The baseline is [v2.0.0](https://github.com/Unlighter/Signum/releases/tag/v2.0.0
 
 ![Actual RTL pin windows with decoder output](drawn-pins.svg)
 
+Read the pin names at the left. Orange follows UIO0, amber follows UIO1 and white follows UIO2. Each panel has its own time scale. The labels below the waveform count clocks since launch, and the duration at the upper right covers the visible interval.
+
 | Draw | Recovered data | Samples |
 |---|---|---:|
 | I²S | Left 0x8ec4, right 0xc33b | 287 |
@@ -28,6 +30,8 @@ The [recorded exchanges](../evidence/modbus.json) also run against the functiona
 ## How far can the UART drift?
 
 ![Measured acceptance by bit period and initial skew](uart-margin.svg)
+
+Each square represents one transmission. Orange means the receiver accepted the byte and white means it rejected it. The black dot marks the expected bit period with no start-bit adjustment. The right column gives the first and last accepted offsets in each row.
 
 The sender transmits alternating bits, a stop bit and the next start edge. Change the first bit duration by −22 to +22 clocks, and the recurring period from 36 to 44 clocks. The nominal receiver uses 40 clocks per bit at 50 MHz. The [sweep](../evidence/margin.json) yields 188 accepts and 217 intentional rejects at the same 405 points on RTL and gates. At 40 clocks the contiguous window runs from −19 through +20. At zero skew the accepted periods are 39 through 42. This character and sample phase define the result. There is no analog noise model.
 

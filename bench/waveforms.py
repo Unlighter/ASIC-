@@ -20,11 +20,15 @@ PLOTS = [
 
 def diagram():
     evidence = json.loads(Path("evidence/trial.json").read_text())
-    rows = ['<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="494" viewBox="0 0 1000 494">',
+    # Use a shared time origin within each panel. The vertical rules and
+    # labels use the same scale as the transition coordinates below.
+    rows = ['<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="614" viewBox="0 0 1000 614">',
             '<title>Signum RTL pin captures from the four drawn protocols</title>',
-            '<rect width="1000" height="494" fill="#10151b"/>',
-            '<g font-family="monospace" font-size="14" fill="#f2f6fa">']
-    y = 29
+            '<desc>Four transmit tests. Each time axis counts launch clocks. '
+            'The duration at right applies to the displayed window.</desc>',
+            '<rect width="1000" height="614" fill="#0d1117"/>',
+            '<g font-family="DejaVu Sans Mono,monospace" font-size="15" fill="#f5f7fa">']
+    y = 0
     for name, title, start, end, channels in PLOTS:
         result = evidence[name]
         path = OUT / "replay-rtl" / (name+".trace")
@@ -33,13 +37,19 @@ def diagram():
         pins = [resolved(w) for w in trace[1+start:1+end]]
         check(len(pins) == end-start, name+" plot window")
         fields = "  ·  ".join(result["fields"])
-        rows += [f'<text x="20" y="{y}" font-size="16" font-weight="bold">{title}</text>',
-                 f'<text x="131" y="{y}">{fields}</text>',
-                 f'<text x="980" y="{y}" text-anchor="end" fill="#bcc9d5">{(end-start)*1e6/result["hz"]:.2f} µs</text>']
-        y += 14
+        rows += [f'<rect y="{y}" width="1000" height="41" fill="#1b2027"/>',
+                 f'<rect y="{y+11}" x="15" width="3" height="19" fill="#ff912f"/>',
+                 f'<text x="29" y="{y+26}" font-size="17" font-weight="bold">{title}</text>',
+                 f'<text x="131" y="{y+26}">{fields}</text>',
+                 f'<text x="980" y="{y+26}" text-anchor="end" fill="#ffc388">'
+                 f'{(end-start)*1e6/result["hz"]:.2f} µs</text>']
+        y += 57
+        for tick in range(5):
+            x = 131 + 849*tick/4
+            rows.append(f'<path d="M{x:.2f} {y-6}v{len(channels)*34}" stroke="#283138"/>')
         for index, label in enumerate(channels):
-            rows += [f'<text x="20" y="{y+15}">{label}</text>',
-                     f'<text x="74" y="{y+15}" fill="#adb9c9">UIO{index}</text>']
+            rows += [f'<text x="18" y="{y+15}">{label}</text>',
+                     f'<text x="69" y="{y+15}" font-size="14" fill="#b6bec7">UIO{index}</text>']
             previous = None
             commands = []
             for i, byte in enumerate(pins):
@@ -50,16 +60,18 @@ def diagram():
                     commands.append(f"H{x:.2f}V{h}" if i else f"M131 {h}")
                     previous = level
             commands.append("H980")
-            color = ("#76e3c5", "#fdcd73", "#90bafb")[index]
-            rows.append(f'<path d="{"".join(commands)}" stroke="{color}" stroke-width="1.7" fill="none"/>')
-            y += 32
+            color = ("#ff922e", "#ffca91", "#ffffff")[index]
+            track = "".join(commands)
+            rows.append(f'<path d="{track}V{y+19}H131Z" fill="{color}" fill-opacity=".12"/>')
+            rows.append(f'<path d="{track}" stroke="{color}" stroke-width="2" fill="none"/>')
+            y += 34
         for tick in range(5):
             x = 131 + 849*tick/4
             anchor = ("start" if tick == 0 else "end" if tick == 4 else "middle")
             n = start + (end-start)*tick//4
-            rows.append(f'<text x="{x}" y="{y+8}" text-anchor="{anchor}" fill="#abb9c6" font-size="12">{n}</text>')
+            rows.append(f'<text x="{x}" y="{y+8}" text-anchor="{anchor}" fill="#b9c2cc" font-size="14">{n}</text>')
         rows.append(f'<text x="20" y="{y+8}" font-size="12" fill="#abb9c6">clock</text>')
-        y += 50
+        y += 40
     rows.append('</g></svg>')
     return "\n".join(rows)+"\n"
 
