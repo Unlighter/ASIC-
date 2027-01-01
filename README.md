@@ -14,25 +14,58 @@
   </picture>
 </a>
 
-Signum is a reprogrammable chip that lets one device speak to another. In the [bridge demo](https://unlighter.github.io/Signum/map.html#bridge), a computer sends a byte over UART. Signum passes it to an SPI device and sends the reply back to the computer. It also writes a copy to an I²C device.
+**Signum is a programmable protocol emulator.** In the first example, a computer sends `0x35` over UART. Signum forwards it to an SPI device, sends the reply (`0xC2`) back to the computer and writes a copy to an I²C device. You can [watch that exchange](https://unlighter.github.io/Signum/map.html#bridge) from the first bit to the last acknowledgement.
 
-Four small processors, called **stations**, share the work. Each controls two pins and runs its own program. To change one interface, stop that station and load new instructions through SPI. The other three can keep running.
+Four small processors called *stations* run the interface programs. Each has its own memory and controls two pins. To change one interface, stop its station and load a new program over SPI. The other three can keep running.
 
-A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’s open-source protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). The design occupies 8 × 4 Tiny Tapeout tiles on IHP’s 130 nm process. **Signum has not yet been fabricated.** The results below come from simulation, formal proofs and post-layout analysis.
+A project by [Aditya Bhoj](https://github.com/Unlighter) for [Jane Street’s protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). The design fits in 8 × 4 Tiny Tapeout tiles on IHP’s 130 nm SG13CMOS5L process. **It has not been fabricated.** The results here come from simulation, formal verification and post-layout analysis.
 
-**65 MHz** · [Source](https://github.com/Unlighter/Signum/tree/46fd5279043b873681b698202bb6ca679c4341af) · [Tiny Tapeout build #28](https://github.com/Unlighter/Signum/actions/runs/53157859921) · [Timing and tests](docs/signum65.md)
+<br clear="all">
 
-The current four-memory layout meets setup and hold at 65 MHz in all three timing models. The electrical checks found no slew, fanout or capacitance violations. The original 50 MHz release supplies the bridge recording below.
+[Run a program](#your-first-run) · [Architecture](#how-the-stations-work-together) · [Waveforms](#from-request-to-reply) · [Protocol trial](#four-protocols-chosen-after-release) · [Verification](#what-the-checks-cover) · [Layout and power](#the-routed-chip) · [Local setup](#reproduce-signum) · [Source guide](#where-to-start-in-the-source)
 
-[Run four UARTs](https://unlighter.github.io/Signum/studio.html#21) · [Zoomable map](https://unlighter.github.io/Signum/map.html) · [Offline map and studio](lab/Signum-Map.zip)
+## What Signum can do
 
-## Signum architecture
+| Question | Result |
+|---|---|
+| Can the chip keep four interfaces in step? | One command starts [four UART transmitters](#four-outputs-on-one-clock) together at 1.625 Mbaud each. |
+| How much program space is available? | Each station has 256 instructions of 32 bits each, for 4 KiB of instruction memory in total. |
+| Can the design handle an unfamiliar format? | Ten new transmit programs ran on the frozen 50 MHz release. The RTL and gate simulations matched across [65,124 samples](docs/experiments.md). |
+| Did the 65 MHz layout pass? | [Tiny Tapeout build #28](https://github.com/Unlighter/Signum/actions/runs/53157859921) passed 33 gate tests and 10 prechecks. Setup and hold passed at all three timing corners. |
+
+The illustration refers to [an earlier layout](docs/65mhz-a.md) where 23 pins switched too slowly. The [current layout](docs/signum65.md) meets the 65 MHz target with zero transition violations.
+
+**Why do some examples use 50 MHz?** The original bridge and the UART tolerance test use a 50 MHz reference. Programs count clock cycles, so changing the clock also changes their wire rates.
+
+## Your first run
+
+Open the [bridge in the browser](https://unlighter.github.io/Signum/map.html#bridge) and choose **Run the bridge**. The studio loads all four programs and replays the recorded inputs from the other devices. No installation is required.
+
+1. Look at station D. Register **R5** should read **02** and **R6** should read **01**.
+2. The I²C target accepted the first and third writes. It rejected the middle address, so D ended that transaction and tried the next one without resetting.
+3. Choose **Back to map** to follow the path between stations. Select any block for its signals and controls.
+
+For offline use, extract [Signum-Map.zip](lab/Signum-Map.zip) and open **Signum-Map.html** in Chromium. The ZIP includes the studio and all five diagrams as standalone SVGs.
+
+### Change one thing in the studio
+
+The [program editor](https://unlighter.github.io/Signum/studio.html) lets you edit a station, run or step through its instructions and compare the pins. Try one of these experiments.
+
+| Experiment | What to watch |
+|---|---|
+| [Flip an Ethernet bit](docs/architecture.md#ethernet-at-two-bits-per-clock) | Run **Ethernet · clean FCS**, then **Ethernet · injected error**. A valid frame triggers a reply. The corrupted frame leaves the transmitter silent. |
+| [Change a timeout](docs/isa.md#faults-and-replacement) | In **Recover from a timeout**, shorten station D’s delay from 55 to 12. Compare A’s fault counter before and after. |
+| [Write a packet filter](docs/architecture.md#compile-a-packet-pipeline) | Load a filter and change the input bytes. All [31 filter tests](evidence/routes.json) use the same UART transport. |
+
+## How the stations work together
 
 [![Signum signal paths from host SPI and flash to four station SRAMs, the shared receiver and the output pins](docs/signum-map.svg)](https://unlighter.github.io/Signum/map.html#chip)
 
-Select the diagram to follow a signal. Scroll or pinch to zoom, drag to pan and press **0** to reset. [Full-size SVG](docs/signum-map.svg) · [Startup](https://unlighter.github.io/Signum/map.html#boot) · [Inside a station](https://unlighter.github.io/Signum/map.html#station) · [Verification map](#what-passed)
+[Open the zoomable map](https://unlighter.github.io/Signum/map.html#chip) · [Full-size SVG](docs/signum-map.svg) · [Startup](https://unlighter.github.io/Signum/map.html#boot) · [Station detail](https://unlighter.github.io/Signum/map.html#station) · [Verification](https://unlighter.github.io/Signum/map.html#checks)
 
-Each station owns two pins and 256 words of 32-bit instruction SRAM, for 4 KiB across the chip. The stations pass bytes, timing markers and program updates around a ring, **A → B → C → D → A**. The optional receiver disables D’s output drivers. During flash boot, UO7, UO1 and UO2 carry chip select, clock and data. In host-only mode UO7 reports a bad frame.
+The host loads instructions through SPI. On power-up, a flash chip can do that job instead. Once the programs start, the stations pass bytes and timing markers around a ring, **A → B → C → D → A**. Each station controls its own two bidirectional pins. When the shared receiver uses D’s pins, it disables D’s output drivers.
+
+In the interactive view, scroll or pinch to zoom, drag to pan and press **0** to reset.
 
 <details>
 <summary>Architecture arrows · host, memory, receiver and pins</summary>
@@ -112,9 +145,25 @@ Both flash slots use the same checks. The loader streams writes into stopped sta
 
 </details>
 
-## Run the bridge
+### Three decisions behind the design
 
-The [interactive bridge](https://unlighter.github.io/Signum/map.html#bridge) uses a **50 MHz reference** for its UART, SPI and I²C timings. The [65 MHz example](https://unlighter.github.io/Signum/studio.html#21) runs four UARTs in parallel at 1.625 Mbaud.
+**Send timing separately from data.** A byte in a mailbox tells the next station what to send. A marker tells it when to sample. In the bridge, B generates the SPI clock while C reads the return wire. [Follow the two signals](docs/architecture.md#connect-uart-spi-and-ic-in-one-image).
+
+**Keep a failed update local.** A station can write instructions to its neighbor only within a host-approved range and while that neighbor is stopped. A partial instruction blocks launch. At startup, the loader checks the primary flash image and falls back to a second slot if validation fails. [Read the boot sequence](docs/architecture.md#start-without-a-host).
+
+**Check the frame before replying.** The shared receiver takes two input bits per clock. It can compare a field and check the frame checksum before releasing an event to a station. A matching address alone cannot trigger the Ethernet reply in this example. [Inspect the receiver](docs/architecture.md#configure-the-receiver).
+
+## Four outputs on one clock
+
+Select [**65 MHz · Four UART senders**](https://unlighter.github.io/Signum/studio.html#21). Each station sends `0x55` twice. Every bit lasts 40 clocks, so the nominal rate is 65 MHz ÷ 40 = **1.625 Mbaud**. One SPI command launches all four stations.
+
+![Surfer showing simultaneous UART outputs on four pins, the first driver enable and program counter](docs/scope/uart65.png)
+
+The first four rows show the output pins in Surfer. Their edges line up. **OE_A** goes high when station A takes control of its pin. **PC_A** shows the next instruction address while a delay counts down. This capture comes from RTL simulation.
+
+[Open it on your laptop](docs/laptop.md) · [Download the waveform](docs/traces/uart65.vcd) · [Read the program](examples/signum-uart65.json)
+
+## From request to reply
 
 ```mermaid
 flowchart LR
@@ -128,130 +177,100 @@ flowchart LR
   d <--> bus["SDA / SCL · UIO6–7<br/>ACK · NACK · ACK"]
 ```
 
-The marker from B tells C **when** to sample. C reads the reply from the SPI target on UIO4. The target returns `C2 55 8E` for the UART requests `35 81 0F`.
+In the [50 MHz bridge recording](examples/signum-bridge.json), the host sends `35 81 0F` in hexadecimal. The SPI target replies with `C2 55 8E`. The pictures below follow the first reply, **0xC2**, across the three interfaces.
 
-1. Extract [Signum-Map.zip](lab/Signum-Map.zip) and open **Signum-Map.html** in Chromium. It works offline.
-2. Choose **Run the bridge**. The studio runs the four programs with recorded target inputs and opens station D.
-3. Look for **R5 = 02** and **R6 = 01**. Two I²C writes succeeded. The target rejected the middle address, and D recovered without a reset.
+Each pair shows the same signals in two ways. **Surfer** displays the recorded waveform in picoseconds (ps). The **annotated plot** labels the decoded fields above the wire levels and counts clock cycles. In this recording, one clock lasts 20 ns.
 
-To try the [65 MHz program](examples/signum-uart65.json) offline, select **65 MHz · Four UART senders** in the studio and press **Run**. Each station sends two `0x55` characters at 40 clocks per bit. Select **Back to map** to trace a signal or inspect the verification results. The ZIP includes all five diagrams as standalone SVGs.
+### 1. Read both directions of the SPI exchange
 
-| Try another experiment | What to look for |
-|---|---|
-| [Flip an Ethernet bit](docs/architecture.md#ethernet-at-two-bits-per-clock) | Run **Ethernet · clean FCS**, then **Ethernet · injected error**. The first frame triggers a reply. A one-bit error suppresses it. |
-| [Recover from a timeout](docs/isa.md#faults-and-replacement) | In **Recover from a timeout**, change station D’s delay from 55 to 12. Run again and compare A’s fault counter. |
-| [Compile a different protocol](docs/architecture.md#compile-a-packet-pipeline) | Load a packet filter and change the input bytes. The 31 examples share one UART transport. |
-
-## See four UARTs start together
-
-Each station sends `0x55` twice on its own pin. In the [65 MHz program](examples/signum-uart65.json), each bit lasts 40 clock cycles. That gives a nominal rate of 1.625 Mbaud. The four edges line up because one SPI command starts all four stations.
-
-![Surfer showing simultaneous UART outputs on four pins, the first driver enable and program counter](docs/scope/uart65.png)
-
-The green traces are from an RTL simulation. **OE_A** tells you when station A drives the wire. **PC_A** holds the next instruction address while a delay counts down. The horizontal axis is in picoseconds.
-
-[Open these signals on your laptop](docs/laptop.md) · [Download the VCD](docs/traces/uart65.vcd) · [Run the program in your browser](https://unlighter.github.io/Signum/studio.html#21)
-
-## Follow a byte across three interfaces
-
-Start at the SPI exchange below. Signum sends `0x35` on MOSI and receives `0xC2` on MISO. The clock idles high. Read both wires on the eight falling edges while SELECT is high.
+The clock idles high. Read MOSI and MISO on the eight falling edges while SELECT is high. The outgoing bits form `0x35` and the incoming bits form `0xC2`.
 
 ![SPI mode 2 in Surfer with eight falling edges during the selected interval](docs/scope/spi.png)
 
-The SPI, UART and I²C views share one [gate-level recording](signum/v2/gates.py) from the **50 MHz reference layout**. Surfer shows time in picoseconds. The annotated diagrams count clock cycles, each lasting 20 ns.
+![SPI select, clock, outgoing 0x35 and incoming 0xC2](docs/traces/spi.svg)
 
-**UART · UIO5** goes low for the start bit at cycle 10,075. Read the next eight bits from left to right, least significant first. The sequence `0 1 0 0 0 0 1 1` gives `0xC2`. The stop bit is high.
+### 2. Find the same byte on the UART pin
+
+At cycle 10,075 (201,500,000 ps in Surfer), the start bit pulls UIO5 low. The first data bit is also zero, so those two intervals look like a single low pulse. Read the eight data bits from left to right, least significant bit first. The sequence `0 1 0 0 0 0 1 1` gives `0xC2`.
+
+![UART output in Surfer](docs/scope/uart.png)
 
 ![UART TX returning 0xC2 at 115,200 baud](docs/traces/uart.svg)
 
 <details>
-<summary>Read the Surfer captures and compare their signals</summary>
+<summary>3. Check the I²C address and the two acknowledgements</summary>
 
-[Reproduce each window](docs/laptop.md#open-a-waveform-in-surfer) · [Download the gate-level VCDs](docs/traces/Signum-traces.zip)
-
-**UART** sends the SPI reply back to the host. The low start bit and the first zero data bit form one continuous low interval.
-
-![UART output in Surfer](docs/scope/uart.png)
-
-**I²C** delivers the same reply to address `0x52`. The target briefly holds the clock low.
+Station D writes `0xC2` to address `0x52`. The target pulls SDA low after the address and again after the data. The long low interval on SCL shows the target stretching the clock. The plots include the effect of the pull-ups.
 
 ![SCL and SDA in Surfer](docs/scope/i2c.png)
 
-**Full-speed USB** transmits a DATA0 packet with a stuffed bit. DRIVE goes low when the station releases the pair.
-
-![Full-speed USB in Surfer](docs/scope/usb-full.png)
-
-**Low-speed USB** responds with a NAK handshake.
-
-![Low-speed USB in Surfer](docs/scope/usb-low.png)
-
-**Ethernet** compares two runs. A good frame enables transmission. One flipped bit keeps the reply off.
-
-![Two Ethernet runs in Surfer](docs/scope/ethernet.png)
+![I²C write to address 0x52 with two acknowledgements](docs/traces/i2c.svg)
 
 </details>
 
 <details>
-<summary>See SPI, I²C, full-speed USB, low-speed USB and Ethernet</summary>
+<summary>Compare two USB replies and a rejected Ethernet frame</summary>
 
-**SPI · mode 2.** UO2 goes high to select the target. Sample on the eight falling clock edges. Signum sends `0x35` on MOSI while the target returns `0xC2` on MISO.
+**Full-speed USB** runs at 12 Mbit/s with four 48 MHz clocks per bit. The DATA0 packet carries `0xFF`. The decoder checks the stuffed bit and CRC16. DRIVE falls when Signum releases the wires.
 
-![SPI select, clock, outgoing 0x35 and incoming 0xC2](docs/traces/spi.svg)
-
-**I²C · address 0x52.** The target pulls SDA low to acknowledge both the address and `0xC2`. The long low interval on SCL shows the target stretching the clock. These are the resolved wire levels, including the pull-ups.
-
-![I²C write to address 0x52 with two acknowledgements](docs/traces/i2c.svg)
-
-**Full-speed USB · 12 Mbit/s.** At 48 MHz each bit takes four clocks. The reply carries `0xFF` in a DATA0 packet. The decoder checks the stuffed bit and CRC16. **Drive** shows when Signum owns the two wires.
+![Full-speed USB in Surfer](docs/scope/usb-full.png)
 
 ![Full-speed USB DATA0 response including stuffed bits and end of packet](docs/traces/usb-full.svg)
 
-**Low-speed USB · 1.5 Mbit/s.** At 24 MHz each bit takes sixteen clocks. This request gets a NAK handshake. Both lines go low during the end-of-packet sequence, then the transmitter releases them.
+**Low-speed USB** runs at 1.5 Mbit/s with sixteen 24 MHz clocks per bit. This request receives a NAK. Both wires go low at the end of the packet.
+
+![Low-speed USB in Surfer](docs/scope/usb-low.png)
 
 ![Low-speed USB NAK handshake on D+ and D−](docs/traces/usb-low.svg)
 
-**Ethernet · two bits per clock.** Compare the two TX enable traces. A valid frame triggers a 288-clock reply after a 57-clock gap. Flipping one bit in the request keeps the transmitter silent. The two lower traces show the valid reply on the digital interface to an external PHY.
+**Ethernet** uses two bits per 50 MHz clock. A valid frame produces a 288-clock reply after a 57-clock gap. Flip one bit in the request and the transmit enable stays low. The lower two rows show the reply on the digital interface to the external PHY.
+
+![Two Ethernet runs in Surfer](docs/scope/ethernet.png)
 
 ![Two Ethernet replays with and without an injected error](docs/traces/ethernet.svg)
 
-These USB and Ethernet tests cover the [digital interface](docs/architecture.md) at controlled clock rates. Physical links also require suitable [external hardware](docs/info.md#external-hardware).
+These tests cover the digital interfaces under controlled timing. Physical links require [external hardware](docs/info.md#external-hardware).
 
 </details>
 
-[Download four VCD recordings](docs/traces/Signum-traces.zip) · [How the plots are generated](site/waveforms.py) · [Recorded trace hashes](evidence/captures.json)
+[Open the signals in Surfer](docs/laptop.md#open-a-waveform-in-surfer) · [Download the four gate recordings](docs/traces/Signum-traces.zip) · [Plot generator](site/waveforms.py) · [Capture hashes](evidence/captures.json)
 
-## Inside the chip
+## Four protocols chosen after release
 
-The four rectangular blocks along the upper and lower edges are the stations’ instruction memories. Each stores 256 instructions. Together they hold 4 KiB. The logic between them executes the instructions and routes signals to the pins.
+I wanted to see how well the instruction set would handle a format chosen after the hardware was fixed. I published the [selection rules](docs/trial.md) before a public randomness round. The [draw](bench/draw.py) chose four of ten candidate formats and supplied the data bytes.
 
-[![Signum at 65 MHz, showing four memory blocks and the wiring between them](docs/signum-layout.png)](evidence/signum65/Signum.oas)
+[![Four simulated pin traces from the public draw](docs/drawn-pins.svg)](docs/experiments.md)
 
-[Explore the layers](https://unlighter.github.io/Signum/stack.html) · [Open in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/signum65/Signum.oas&pdk=ihp-sg13cmos5l) · [Download OASIS](evidence/signum65/Signum.oas) · [Run KLayout on your laptop](docs/laptop.md#open-the-chip-in-klayout)
+Sigrok recovered a stereo sample from I²S, an RGB value of `#1db2c7` from WS281x, a signal strength of 126 from Qi and the byte `0xFC` from PS/2. A separate [observer](bench/observe.py) checked the timing and payload.
 
-KLayout can show the same wiring by layer. Violet and blue distinguish the metal levels in this view. The bright vertical stripes carry power across the die. The colors are display settings. The chip has no decorative metal.
+I then ran the six remaining formats. Across all ten programs, the [RTL and gate traces](evidence/trial.json) agreed on **65,124 samples**, including the output enables. The tests exercise specific transmissions on the frozen 50 MHz design. They do not establish complete protocol support. The current 65 MHz [gate suite](docs/qualification.md) also includes all ten transmitters.
 
-[![KLayout view of Signum’s four metal levels and three via levels](docs/klayout/routing.png)](docs/klayout/routing.png)
+[Repeat the draw](docs/experiments.md#a-public-draw-then-ten-transmitters) · [Explore the recorded pin levels](https://unlighter.github.io/Signum/#waveforms)
 
-Zoom in and the repeated rows resolve into individual logic gates. The left image shows a 30 × 17 µm region of the chip. The right image isolates a two-input XOR from that region. Its output is high when the inputs differ.
+## What the checks cover
 
-<p>
-  <a href="docs/klayout/rows.png"><img src="docs/klayout/rows.png" width="62%" alt="Rows of placed standard cells near the center of the die"></a>
-  <a href="docs/klayout/xor.png"><img src="docs/klayout/xor.png" width="35%" alt="The corresponding IHP two-input XOR cell"></a>
-</p>
+### How much timing error can a UART tolerate?
 
-[Display these layers and export the pictures](docs/laptop.md#export-the-four-pictures) · [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) · [Apache 2.0](LICENSE)
+The receiver expects 40 clocks per bit. I varied the sender’s period from 36 to 44 clocks and changed the length of the first bit by up to 22 clocks in either direction. The next frame starts as soon as the stop bit ends. This catches late samples that would otherwise fall on an idle line.
 
-## What passed
+![UART receive sweep with 188 accepted cases in orange, 217 rejected cases in white and a black dot at the nominal setting](docs/uart-margin.svg)
 
-[Build #28](https://github.com/Unlighter/Signum/actions/runs/53157859921) is the 65 MHz layout shown above. The tests ask three different questions.
+Orange cells mark accepted frames. White cells mark rejections. The black dot marks the expected timing. Read across the **40 clk** row. The receiver accepted a start bit shortened by 19 clocks or lengthened by 20. One clock further in either direction caused rejection. RTL and gate simulation agreed on all 405 cases. The result applies to this character, phase and 50 MHz clock.
 
-| Question | Result |
+[Move the timing sliders](https://unlighter.github.io/Signum/#margin) · [Raw measurements](evidence/margin.json) · [Lean sampling proof](formal/Aperture.lean)
+
+### What happens when a request goes wrong?
+
+A [Modbus RTU client](docs/experiments.md#ask-a-live-modbus-client) sends a request with a damaged checksum. Signum stays silent. The client then retries with a valid checksum and reads `0xB76E` at address `0x1234`. The test checks both the rejection and the recovery.
+
+### Which results belong to the current chip?
+
+| Check | What the result establishes |
 |---|---|
-| Did the chip respond correctly? | [33 of 33 gate tests](evidence/signum65/gates.xml) passed, including a bad Modbus request followed by a valid retry. The [same suite](docs/qualification.md) runs on the RTL with two memory models. |
-| Did the physical layout pass inspection? | [10 of 10 prechecks](evidence/signum65/precheck.xml) passed. The flow reported zero routing, antenna, KLayout DRC and layout-versus-schematic errors. |
-| Is the clock period long enough? | With a 15.384 ns period, the smallest [setup and hold margins](docs/signum65.md) were **+1.299 ns** and **+0.128 ns** across three corners. All three corners meet the 0.75 ns transition constraint, fanout and capacitance limits. |
-
-The [formal checks](docs/verification.md#proof-boundaries) examine processor state and selected peripheral behavior. The [timing reports](evidence/signum65/summary.rpt) describe a routed design before fabrication. Individual interfaces use their own bit rates.
+| [33 gate tests](evidence/signum65/gates.xml) | All 33 passed with no skips. The [test inventory](docs/qualification.md) explains the flash, link, timing and recovery cases. The same cases run on RTL with two memory models. |
+| [10 layout prechecks](evidence/signum65/precheck.xml) | All 10 passed. The physical design flow also reported zero routing, antenna, KLayout design rule and layout-versus-schematic errors. |
+| [Processor and peripheral proofs](docs/verification.md#proof-boundaries) | The Lean processor comparison covers 199 state bits and 139 output bits. Separate checks cover startup, CRC updates and selected station, receiver and ring behavior. The proofs exclude physical timing and whole-chip behavior. |
+| [Post-route timing](docs/signum65.md) | At a 15.384 ns clock period, the smallest setup margin was **+1.299 ns** and the smallest hold margin was **+0.128 ns**. All three corners had zero slew, fanout and capacitance violations. |
 
 [![Build 28 verification paths from the source and timing constraints to the routed netlist, layout and timing reports](docs/signum-checks.svg)](https://unlighter.github.io/Signum/map.html#checks)
 
@@ -282,6 +301,106 @@ flowchart LR
 
 </details>
 
+## The routed chip
+
+[Build #28](https://github.com/Unlighter/Signum/actions/runs/53157859921) occupies **1,724.16 × 710.64 µm**. The four rectangular blocks near the top and bottom edges are the instruction memories. The wiring between them connects the stations. The long vertical stripes distribute power.
+
+[![KLayout view of Signum’s four metal levels and three via levels](docs/klayout/routing.png)](docs/klayout/routing.png)
+
+KLayout uses violet and blue to distinguish the metal layers. The colors belong to the viewer. There is no decorative artwork in the current chip.
+
+<details>
+<summary>See the same layout in grayscale</summary>
+
+The grayscale view makes the memory blocks and supply stripes easier to pick out. Both pictures come from the [same OASIS file](evidence/signum65/Signum.oas) with the same crop and magnification.
+
+[![Signum at 65 MHz, showing four memory blocks and the wiring between them](docs/signum-layout.png)](evidence/signum65/Signum.oas)
+
+</details>
+
+[Explore the layers](https://unlighter.github.io/Signum/stack.html) · [Open in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/signum65/Signum.oas&pdk=ihp-sg13cmos5l) · [Download OASIS](evidence/signum65/Signum.oas) · [Open in KLayout](docs/laptop.md#open-the-chip-in-klayout)
+
+### From a row of cells to one gate
+
+Zoom in and the repeated rows resolve into individual logic gates. The left image shows a 30 × 17 µm region of the chip. The right image isolates a two-input XOR from that region. Its output is high when the inputs differ.
+
+<p>
+  <a href="docs/klayout/rows.png"><img src="docs/klayout/rows.png" width="62%" alt="Rows of placed standard cells near the center of the die"></a>
+  <a href="docs/klayout/xor.png"><img src="docs/klayout/xor.png" width="35%" alt="The corresponding IHP two-input XOR cell"></a>
+</p>
+
+[Display these layers and export the pictures](docs/laptop.md#export-the-four-pictures) · [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) · [Apache 2.0](LICENSE)
+
+### Power estimate
+
+The [build #28 archive](evidence/signum65/tt_submission.zip) gives a [power estimate](docs/signum65.md#power-at-65-mhz) of **17.16 mW**. Its `tt_submission/stats/metrics.csv` lists 14.49 mW of internal power, 2.63 mW of switching power and 0.04 mW of leakage. Actual consumption will depend on the programs and operating conditions. Measuring board power will require a fabricated chip.
+
+The [50 MHz activity study](docs/experiments.md#power-and-activity) separately counts transitions as more UART transmitters start. It uses a different route and a different workload.
+
+## Reproduce Signum
+
+### Test the current design
+
+Use Python 3.11, Make and Icarus Verilog. Run these commands in a fresh terminal to check all 33 pin cases with both memory models.
+
+```sh
+git clone https://github.com/Unlighter/Signum.git
+cd Signum
+python3 -m pip install -r test/requirements.txt
+make pins
+make ihp
+```
+
+### Check the figures offline
+
+With just Python and Make, run `make figures` to compare the six annotated waveforms with the downloadable VCD files and all 405 cells in the UART plot with the measured results. The [laptop guide](docs/laptop.md) shows how to open the captures in Surfer and the layout in KLayout.
+
+### Verify the published layout
+
+From the repository root, check the build inputs, tests, SRAM power connections and electrical limits against the archived reports.
+
+```sh
+python3 -m pip install gdstk==1.0.3 numpy
+python3 bench/plain65.py --strict
+```
+
+To repeat physical design, run the **gds** workflow in a fork at [the exact build revision](https://github.com/Unlighter/Signum/tree/46fd5279043b873681b698202bb6ca679c4341af). The workflow uses Tiny Tapeout’s `ttihp27a` actions for hardening, precheck and gate simulation.
+
+[Download the complete build](evidence/signum65/tt_submission.zip) · [Run the formal checks](docs/verification.md#reproduce-the-tests) · [Rebuild the map](tools/map/build.py)
+
+## Where to start in the source
+
+| I want to… | Start here |
+|---|---|
+| Understand the chip and its pins | [Top module](src/top.v) · [Pin assignments](info.yaml) · [Wiring guide](docs/info.md) |
+| Write a station program | [Instruction set](docs/isa.md#pins-and-instructions) · [Assembler](signum/asm.py) · [Examples](signum/examples) |
+| Build a protocol bridge | [Station programs](examples/signum-bridge.json) · [Bridge generator](signum/v2/serial_bridge.py) · [Filters](programs) |
+| Boot without a host | [Flash configuration](docs/architecture.md#start-without-a-host) · [Image builder](boot/slots.py) |
+| Inspect or regenerate the graphics | [Laptop guide](docs/laptop.md) · [KLayout presets](docs/klayout) · [Site build](site/README.md) |
+| Check a claim | [Test cases](test/qualification.py) · [Formal models](formal) · [Reports](evidence/signum65) · [Experiments](bench) |
+| Compare earlier versions | [Build history](docs/history.md) · [50 MHz release](https://github.com/Unlighter/Signum/releases/tag/v2.0.0) · [60 MHz trials](docs/60mhz.md) |
+
+<details>
+<summary>Directory guide and files at the repository root</summary>
+
+| Path | What you’ll find |
+|---|---|
+| [src](src) · [info.yaml](info.yaml) | Hardware, placement constraints, clock target and Tiny Tapeout pin assignments |
+| [signum](signum) · [boot](boot) | Station assembler, SPI commands and flash image builder |
+| [examples](examples) · [programs](programs) · [profiles](profiles) | Studio projects, byte filters and record definitions |
+| [firmware](firmware) | Programs for the earlier two-lane prototype |
+| [test](test) · [bench](bench) | Pin tests, independent decoders, timing sweeps and layout checks |
+| [formal](formal) · [lean-toolchain](lean-toolchain) | Processor and peripheral proofs and the pinned Lean version |
+| [fpga](fpga) | ECP5 placement and routing experiment at 50 MHz |
+| [evidence](evidence) · [docs](docs) | Build records, simulation results, diagrams and technical guides |
+| [lab](lab) · [site](site) | Offline editor, interactive map and website source |
+| [tools](tools) · [Makefile](Makefile) | Waveform and layout utilities, build commands and test targets |
+| [.github](.github/workflows) | Automated builds, regression tests and publishing workflows |
+| [.gitattributes](.gitattributes) · [.gitignore](.gitignore) | File handling rules and local outputs excluded from version control |
+| [README.md](README.md) · [LICENSE](LICENSE) | Project overview and Apache 2.0 terms |
+
+</details>
+
 <details>
 <summary>Earlier 65 MHz build #23 · timing repairs and inverter close-up</summary>
 
@@ -301,56 +420,6 @@ This earlier route included an artwork block. Its five timing repairs and the ma
 
 </details>
 
-## Reproduce Signum
-
-The root of this repository contains the current [chip design](src/top.v), [pinout](info.yaml), [placement constraints](src/config.json) and [tests](test). [Build history](docs/history.md) explains how to reproduce older results.
-
-| Review task | Files |
-|---|---|
-| Program the four stations | [Instruction set](docs/isa.md#pins-and-instructions) · [Assembler](signum/asm.py) · [Examples](signum/examples) · [Programming guide](docs/architecture.md#program-the-chip) |
-| Review verification | [Method](docs/verification.md) · [Formal proof scope](docs/verification.md#proof-boundaries) · [Development and AI use](docs/verification.md#development-and-attribution) |
-
-### Check the 65 MHz layout
-
-With Python 3.11 installed, run the following from the repository root. This checks the source against the Tiny Tapeout ZIP, reads both test reports, checks the SRAM power connections and displays the slack and electrical limits at all three timing corners.
-
-```sh
-python3 -m pip install gdstk==1.0.3 numpy
-python3 bench/plain65.py --strict
-```
-
-<details>
-<summary>Verify the archived timing study on build #23</summary>
-
-From `main`, use Python 3.11 with gdstk 1.0.3 and NumPy. These checks read the archived build, validate the source and reports, and test that the checker rejects incorrect connections and timing failures.
-
-```sh
-python3 -m pip install gdstk==1.0.3 numpy
-python3 bench/clean65.py
-python3 bench/sta65.py
-python3 bench/test_clean65.py
-```
-
-</details>
-
-### Test the current design
-
-Install Make, Icarus Verilog and Python 3.11. From the repository root, run the same 33 test cases with two memory models.
-
-```sh
-python3 -m pip install -r test/requirements.txt
-make pins
-make ihp
-```
-
-To repeat physical design, fork the repository and select **Actions → gds → Run workflow → main**. The official Tiny Tapeout workflow builds the layout and then runs precheck and gate simulation.
-
-## What changed after the hardware freeze?
-
-The [post-release experiments](docs/experiments.md) ran ten new wire formats on the frozen **50 MHz** chip and connected an unmodified Modbus client to the RTL. The [studio](https://unlighter.github.io/Signum/studio.html) includes all twelve examples. The same transmitter and Modbus cases are part of the 65 MHz gate suite.
-
-[![Four simulated pin traces from the public draw](docs/drawn-pins.svg)](docs/experiments.md)
-
 <details>
 <summary>50 MHz baseline · bridge, proofs and earlier layouts</summary>
 
@@ -361,7 +430,5 @@ The [v2.0.0 build](https://github.com/Unlighter/Signum/actions/runs/52585947932)
 [Physical evidence](docs/architecture.md#archived-50-mhz-release) · [Original release](https://github.com/Unlighter/Signum/releases/tag/v2.0.0) · [60 MHz trials](docs/60mhz.md) · [Development history](docs/history.md)
 
 </details>
-
-Run `python3 tools/map/build.py` on `main` to regenerate the five diagrams and offline studio from this README and the recorded results.
 
 [Competition brief](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Development and attribution](docs/verification.md#development-and-attribution) · [Apache 2.0](LICENSE)
