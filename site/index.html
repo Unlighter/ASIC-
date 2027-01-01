@@ -203,7 +203,7 @@ Signum - Project guide and interactive chip explorer.
         <h3 id="margin">UART margin sweep</h3>
         <p>A receiver expects a start bit, eight alternating data bits and a stop bit. What happens if the first transition comes late, or the sender runs slightly fast? Explore 405 simulated combinations. Both RTL and gates accepted 188 and rejected 217, agreeing with the predictions at every point.</p>
         <div class="margin">
-          <img src="uart-margin.svg" class="wide" loading="lazy" alt="405 UART timing cases showing a diagonal acceptance window">
+          <img src="uart-margin.svg" class="wide" loading="lazy" alt="UART timing sweep with 188 accepted cases in orange, 217 rejected in white and the nominal setting marked by a black dot">
           <div class="selectors">
             <label>Bit period <input type="range" min="36" max="44" value="40" id="period"><output for="period" id="ticks">40</output></label>
             <label>First-bit skew <input type="range" min="-22" max="22" value="0" id="skew"><output for="skew" id="offset">0</output></label>

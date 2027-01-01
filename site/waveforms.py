@@ -15,7 +15,7 @@ from io import BytesIO
 SOURCE = Path("build/signum/routed")
 DEST = Path("docs/traces")
 HASHES = json.loads(Path("evidence/captures.json").read_bytes())
-COLORS = ["#5bedaf","#64c5ff","#ffcb73","#c59afe"]
+TRACE = "#80ed42"
 
 
 def read(name):
@@ -52,40 +52,56 @@ def usb(index, idle):
 
 
 def window(title, subtitle, rows, lo, hi, ticks, spans):
-    """Use absolute launch cycles, including the sample at cycle zero."""
-    height = 137 + 52*len(rows)
+    """Annotate the sampled wires. All positions are absolute launch cycles."""
+    height = 138 + 52*len(rows)
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" width="1200" height="{height}">',
            f'<title>{escape(title)} · {escape(subtitle)}</title>',
-           f'<rect width="1200" height="{height}" fill="#091421" rx="9"/>',
+           f'<desc>Gate simulation, cycles {lo} to {hi}. Green tracks show logic levels. '
+           'The upper row labels the decoded intervals.</desc>',
+           f'<rect width="1200" height="{height}" fill="#0b161c"/>',
+           '<rect width="1200" height="47" fill="#192329"/>',
+           f'<rect y="47" width="171" height="{height-47}" fill="#101b21"/>',
            '<g font-family="DejaVu Sans Mono,monospace" font-size="17">']
-    def text(x,y,s,color="#c4d5e5",anchor="start",size=17):
-        svg.append(f'<text x="{x:.2f}" y="{y}" font-size="{size}" fill="{color}" text-anchor="{anchor}">{escape(str(s))}</text>')
+
+    def text(x, y, label, color="#dae4e8", anchor="start", size=17):
+        svg.append(f'<text x="{x:.2f}" y="{y}" font-size="{size}" fill="{color}" '
+                   f'text-anchor="{anchor}">{escape(str(label))}</text>')
+
     def xpos(tick):
         return 171+996*(tick-lo)/(hi-lo)
-    text(23,33,title,"#f0f6fc",size=22)
-    text(1170,33,subtitle,"#9dc0dc","end",18)
-    svg.append('<path d="M0 51H1200" stroke="#243746"/>')
+
+    text(19,31,title,"#ffffff",size=21)
+    text(1174,30,subtitle,"#c6cfd3","end",18)
+    text(19,72,"Cycle","#b6c7cb",size=16)
+    text(19,109,"Decode","#b6c7cb",size=16)
+    for i in range(len(rows)):
+        if i % 2:
+            svg.append(f'<rect y="{125+52*i}" width="1200" height="52" fill="#101d23"/>')
+    svg.append(f'<path d="M171 47V{height} M0 82H1200 M0 125H1200" stroke="#314046"/>')
     for t in ticks:
         x = xpos(t)
-        svg.append(f'<path d="M{x:.2f} 52V{height-33}" stroke="#284053" stroke-dasharray="4 4"/>')
-        text(x,height-13,t,"#93abc1","middle",15)
-    text(23,height-13,"Cycle","#93abc1",size=15)
-    for i,(a,b,label) in enumerate(spans):
+        svg.append(f'<path d="M{x:.2f} 78v5" stroke="#9babaf"/>')
+        svg.append(f'<path d="M{x:.2f} 83V{height}" stroke="#243239"/>')
+        text(x,72,t,"#c6d2d6","middle",16)
+    # A bus-style outline distinguishes decoded fields from the sampled wires.
+    for a,b,label in spans:
         x,w = xpos(a),xpos(b)-xpos(a)
-        color = ["#163754","#12403f"][i%2]
-        svg.append(f'<rect x="{x+1:.2f}" y="63" width="{w-2:.2f}" height="29" rx="3" fill="{color}"/>')
-        text(x+w/2,83,label,"#dbf8ff","middle",min(17,int(1.48*w/max(1,len(label)))))
+        svg.append(f'<path d="M{x:.2f} 103l6 -15h{w-12:.2f}l6 15 -6 15h-{w-12:.2f}Z" '
+                   'stroke="#75c84a" fill="#163020" stroke-width="1.4"/>')
+        text(x+w/2,109,label,"#edffe7","middle",min(18,int(1.5*(w-9)/max(1,len(label)))))
     for i,(name,signal) in enumerate(rows):
-        color,y = COLORS[i],132+52*i
-        text(23,y-5,name,color)
-        svg.append(f'<path d="M171 {y}H1167" stroke="#2c4154"/>')
+        y = 165+52*i
+        label, *pad = name.split()
+        text(19,y-6,label,"#f0f4f5")
+        if pad:
+            text(156,y-6,pad[0],"#a1b4bd","end",15)
         path = f"M171 {y-24*signal[lo]}"
         for j in range(lo+1,hi):
             if signal[j] != signal[j-1]:
                 path += f"H{xpos(j):.2f}V{y-24*signal[j]}"
         path += "H1167"
-        svg.append(f'<path d="{path}V{y}H171Z" fill="{color}" fill-opacity=".105"/>')
-        svg.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2.4"/>')
+        svg.append(f'<path d="{path}V{y}H171Z" fill="#63cd30" fill-opacity=".17"/>')
+        svg.append(f'<path d="{path}" fill="none" stroke="{TRACE}" stroke-width="2.1"/>')
     return ("\n".join(svg)+"\n</g></svg>\n").encode()
 
 

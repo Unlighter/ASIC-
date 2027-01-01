@@ -1,55 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 345" width="1200" height="345">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 346" width="1200" height="346">
 <title>Ethernet   /   CRC rejection · 50 MHz  ·  two bits per clock</title>
-<rect width="1200" height="345" fill="#091421" rx="9"/>
+<desc>Gate simulation, cycles 0 to 680. Green tracks show logic levels. The upper row labels the decoded intervals.</desc>
+<rect width="1200" height="346" fill="#0b161c"/>
+<rect width="1200" height="47" fill="#192329"/>
+<rect y="47" width="171" height="299" fill="#101b21"/>
 <g font-family="DejaVu Sans Mono,monospace" font-size="17">
-<text x="23.00" y="33" font-size="22" fill="#f0f6fc" text-anchor="start">Ethernet   /   CRC rejection</text>
-<text x="1170.00" y="33" font-size="18" fill="#9dc0dc" text-anchor="end">50 MHz  ·  two bits per clock</text>
-<path d="M0 51H1200" stroke="#243746"/>
-<path d="M171.00 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="171.00" y="332" font-size="15" fill="#93abc1" text-anchor="middle">0</text>
-<path d="M258.88 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="258.88" y="332" font-size="15" fill="#93abc1" text-anchor="middle">60</text>
-<path d="M346.76 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="346.76" y="332" font-size="15" fill="#93abc1" text-anchor="middle">120</text>
-<path d="M434.65 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="434.65" y="332" font-size="15" fill="#93abc1" text-anchor="middle">180</text>
-<path d="M522.53 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="522.53" y="332" font-size="15" fill="#93abc1" text-anchor="middle">240</text>
-<path d="M610.41 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="610.41" y="332" font-size="15" fill="#93abc1" text-anchor="middle">300</text>
-<path d="M698.29 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="698.29" y="332" font-size="15" fill="#93abc1" text-anchor="middle">360</text>
-<path d="M786.18 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="786.18" y="332" font-size="15" fill="#93abc1" text-anchor="middle">420</text>
-<path d="M874.06 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="874.06" y="332" font-size="15" fill="#93abc1" text-anchor="middle">480</text>
-<path d="M961.94 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="961.94" y="332" font-size="15" fill="#93abc1" text-anchor="middle">540</text>
-<path d="M1049.82 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="1049.82" y="332" font-size="15" fill="#93abc1" text-anchor="middle">600</text>
-<path d="M1137.71 52V312" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="1137.71" y="332" font-size="15" fill="#93abc1" text-anchor="middle">660</text>
-<text x="23.00" y="332" font-size="15" fill="#93abc1" text-anchor="start">Cycle</text>
-<rect x="183.72" y="63" width="419.84" height="29" rx="3" fill="#163754"/>
-<text x="393.64" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">Incoming frame</text>
-<rect x="605.55" y="63" width="81.49" height="29" rx="3" fill="#12403f"/>
-<text x="646.30" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">57 clk</text>
-<rect x="689.04" y="63" width="419.84" height="29" rx="3" fill="#163754"/>
-<text x="898.96" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">Reply · valid FCS only</text>
-<text x="23.00" y="127" font-size="17" fill="#5bedaf" text-anchor="start">TX_EN good</text>
-<path d="M171 132H1167" stroke="#2c4154"/>
-<path d="M171 132H688.04V108H1109.88V132H1167V132H171Z" fill="#5bedaf" fill-opacity=".105"/>
-<path d="M171 132H688.04V108H1109.88V132H1167" fill="none" stroke="#5bedaf" stroke-width="2.4"/>
-<text x="23.00" y="179" font-size="17" fill="#64c5ff" text-anchor="start">TX_EN bad</text>
-<path d="M171 184H1167" stroke="#2c4154"/>
-<path d="M171 184H1167V184H171Z" fill="#64c5ff" fill-opacity=".105"/>
-<path d="M171 184H1167" fill="none" stroke="#64c5ff" stroke-width="2.4"/>
-<text x="23.00" y="231" font-size="17" fill="#ffcb73" text-anchor="start">TX0   UIO0</text>
-<path d="M171 236H1167" stroke="#2c4154"/>
-<path d="M171 236H172.46V212H734.91V236H799.36V212H800.82V236H811.08V212H815.47V236H819.86V212H824.26V236H827.19V212H828.65V236H830.12V212H837.44V236H838.91V212H840.37V236H841.84V212H846.23V236H1087.91V212H1089.37V236H1090.84V212H1092.30V236H1093.76V212H1095.23V236H1099.62V212H1102.55V236H1104.02V212H1108.41V236H1112.81V212H1167V236H171Z" fill="#ffcb73" fill-opacity=".105"/>
-<path d="M171 236H172.46V212H734.91V236H799.36V212H800.82V236H811.08V212H815.47V236H819.86V212H824.26V236H827.19V212H828.65V236H830.12V212H837.44V236H838.91V212H840.37V236H841.84V212H846.23V236H1087.91V212H1089.37V236H1090.84V212H1092.30V236H1093.76V212H1095.23V236H1099.62V212H1102.55V236H1104.02V212H1108.41V236H1112.81V212H1167" fill="none" stroke="#ffcb73" stroke-width="2.4"/>
-<text x="23.00" y="283" font-size="17" fill="#c59afe" text-anchor="start">TX1   UIO1</text>
-<path d="M171 288H1167" stroke="#2c4154"/>
-<path d="M171 288H733.45V264H736.38V288H764.21V264H765.67V288H770.06V264H771.53V288H806.68V264H808.15V288H809.61V264H811.08V288H814.01V264H818.40V288H824.26V264H825.72V288H828.65V264H830.12V288H1086.44V264H1089.37V288H1090.84V264H1092.30V288H1093.76V264H1098.16V288H1099.62V264H1101.09V288H1102.55V264H1106.95V288H1108.41V264H1112.81V288H1167V288H171Z" fill="#c59afe" fill-opacity=".105"/>
-<path d="M171 288H733.45V264H736.38V288H764.21V264H765.67V288H770.06V264H771.53V288H806.68V264H808.15V288H809.61V264H811.08V288H814.01V264H818.40V288H824.26V264H825.72V288H828.65V264H830.12V288H1086.44V264H1089.37V288H1090.84V264H1092.30V288H1093.76V264H1098.16V288H1099.62V264H1101.09V288H1102.55V264H1106.95V288H1108.41V264H1112.81V288H1167" fill="none" stroke="#c59afe" stroke-width="2.4"/>
+<text x="19.00" y="31" font-size="21" fill="#ffffff" text-anchor="start">Ethernet   /   CRC rejection</text>
+<text x="1174.00" y="30" font-size="18" fill="#c6cfd3" text-anchor="end">50 MHz  ·  two bits per clock</text>
+<text x="19.00" y="72" font-size="16" fill="#b6c7cb" text-anchor="start">Cycle</text>
+<text x="19.00" y="109" font-size="16" fill="#b6c7cb" text-anchor="start">Decode</text>
+<rect y="177" width="1200" height="52" fill="#101d23"/>
+<rect y="281" width="1200" height="52" fill="#101d23"/>
+<path d="M171 47V346 M0 82H1200 M0 125H1200" stroke="#314046"/>
+<path d="M171.00 78v5" stroke="#9babaf"/>
+<path d="M171.00 83V346" stroke="#243239"/>
+<text x="171.00" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">0</text>
+<path d="M258.88 78v5" stroke="#9babaf"/>
+<path d="M258.88 83V346" stroke="#243239"/>
+<text x="258.88" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">60</text>
+<path d="M346.76 78v5" stroke="#9babaf"/>
+<path d="M346.76 83V346" stroke="#243239"/>
+<text x="346.76" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">120</text>
+<path d="M434.65 78v5" stroke="#9babaf"/>
+<path d="M434.65 83V346" stroke="#243239"/>
+<text x="434.65" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">180</text>
+<path d="M522.53 78v5" stroke="#9babaf"/>
+<path d="M522.53 83V346" stroke="#243239"/>
+<text x="522.53" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">240</text>
+<path d="M610.41 78v5" stroke="#9babaf"/>
+<path d="M610.41 83V346" stroke="#243239"/>
+<text x="610.41" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">300</text>
+<path d="M698.29 78v5" stroke="#9babaf"/>
+<path d="M698.29 83V346" stroke="#243239"/>
+<text x="698.29" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">360</text>
+<path d="M786.18 78v5" stroke="#9babaf"/>
+<path d="M786.18 83V346" stroke="#243239"/>
+<text x="786.18" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">420</text>
+<path d="M874.06 78v5" stroke="#9babaf"/>
+<path d="M874.06 83V346" stroke="#243239"/>
+<text x="874.06" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">480</text>
+<path d="M961.94 78v5" stroke="#9babaf"/>
+<path d="M961.94 83V346" stroke="#243239"/>
+<text x="961.94" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">540</text>
+<path d="M1049.82 78v5" stroke="#9babaf"/>
+<path d="M1049.82 83V346" stroke="#243239"/>
+<text x="1049.82" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">600</text>
+<path d="M1137.71 78v5" stroke="#9babaf"/>
+<path d="M1137.71 83V346" stroke="#243239"/>
+<text x="1137.71" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">660</text>
+<path d="M182.72 103l6 -15h409.84l6 15 -6 15h-409.84Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="393.64" y="109" font-size="18" fill="#edffe7" text-anchor="middle">Incoming frame</text>
+<path d="M604.55 103l6 -15h71.49l6 15 -6 15h-71.49Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="646.30" y="109" font-size="18" fill="#edffe7" text-anchor="middle">57 clk</text>
+<path d="M688.04 103l6 -15h409.84l6 15 -6 15h-409.84Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="898.96" y="109" font-size="18" fill="#edffe7" text-anchor="middle">Reply · valid FCS only</text>
+<text x="19.00" y="159" font-size="17" fill="#f0f4f5" text-anchor="start">TX_EN</text>
+<text x="156.00" y="159" font-size="15" fill="#a1b4bd" text-anchor="end">good</text>
+<path d="M171 165H688.04V141H1109.88V165H1167V165H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 165H688.04V141H1109.88V165H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
+<text x="19.00" y="211" font-size="17" fill="#f0f4f5" text-anchor="start">TX_EN</text>
+<text x="156.00" y="211" font-size="15" fill="#a1b4bd" text-anchor="end">bad</text>
+<path d="M171 217H1167V217H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 217H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
+<text x="19.00" y="263" font-size="17" fill="#f0f4f5" text-anchor="start">TX0</text>
+<text x="156.00" y="263" font-size="15" fill="#a1b4bd" text-anchor="end">UIO0</text>
+<path d="M171 269H172.46V245H734.91V269H799.36V245H800.82V269H811.08V245H815.47V269H819.86V245H824.26V269H827.19V245H828.65V269H830.12V245H837.44V269H838.91V245H840.37V269H841.84V245H846.23V269H1087.91V245H1089.37V269H1090.84V245H1092.30V269H1093.76V245H1095.23V269H1099.62V245H1102.55V269H1104.02V245H1108.41V269H1112.81V245H1167V269H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 269H172.46V245H734.91V269H799.36V245H800.82V269H811.08V245H815.47V269H819.86V245H824.26V269H827.19V245H828.65V269H830.12V245H837.44V269H838.91V245H840.37V269H841.84V245H846.23V269H1087.91V245H1089.37V269H1090.84V245H1092.30V269H1093.76V245H1095.23V269H1099.62V245H1102.55V269H1104.02V245H1108.41V269H1112.81V245H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
+<text x="19.00" y="315" font-size="17" fill="#f0f4f5" text-anchor="start">TX1</text>
+<text x="156.00" y="315" font-size="15" fill="#a1b4bd" text-anchor="end">UIO1</text>
+<path d="M171 321H733.45V297H736.38V321H764.21V297H765.67V321H770.06V297H771.53V321H806.68V297H808.15V321H809.61V297H811.08V321H814.01V297H818.40V321H824.26V297H825.72V321H828.65V297H830.12V321H1086.44V297H1089.37V321H1090.84V297H1092.30V321H1093.76V297H1098.16V321H1099.62V297H1101.09V321H1102.55V297H1106.95V321H1108.41V297H1112.81V321H1167V321H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 321H733.45V297H736.38V321H764.21V297H765.67V321H770.06V297H771.53V321H806.68V297H808.15V321H809.61V297H811.08V321H814.01V297H818.40V321H824.26V297H825.72V321H828.65V297H830.12V321H1086.44V297H1089.37V321H1090.84V297H1092.30V321H1093.76V297H1098.16V321H1099.62V297H1101.09V321H1102.55V297H1106.95V321H1108.41V297H1112.81V321H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
 </g></svg>

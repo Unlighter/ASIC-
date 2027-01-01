@@ -95,7 +95,7 @@ code{font: .92em/1.6 ui-monospace,Consolas,monospace}
 pre{padding:18px 24px}
 pre code{font-size:15px}
 :not(pre)>code{color:#104f85;background:#edf3f9;padding:.08em .23em}
-.scope{padding:17px;margin:22px 0 16px}
+.scope{background:#0d1117;padding:17px;margin:22px 0 16px}
 .scopebar,.selectors{justify-content:space-between;gap:10px;flex-wrap:wrap}
 .scope label,.selectors label{display:flex;align-items:center;gap:9px}
 select{background:#f3f9ff;color:#173557;border-radius:3px;padding:5px 10px;border:0}
@@ -111,11 +111,13 @@ tr.active{background:#e8f7f5}
 .wide{display:block;width:100%;height:auto;border-radius:4px}
 .illustration{display:grid;grid-template-columns:190px minmax(0,1fr);gap:27px;align-items:center}
 .etching{display:grid;place-items:center;padding:15px;background:#092039;border-radius:5px}
+.scope input{accent-color:#ff922e}
 .margin{margin-bottom:20px}
+.margin input{accent-color:#b94f00}
 .selectors{padding:12px 15px;background:var(--pale);font-size:15px}
 .selectors output{font-variant-numeric:tabular-nums;min-width:30px}
-#result{font-weight:700;color:var(--teal)}
-#result.reject{color:#a13526}
+#result{font-weight:700;color:#974200}
+#result.reject{color:#303942}
 .bars div{display:grid;align-items:center;grid-template-columns:70px 1fr 105px;gap:12px;margin:10px 0;font-size:15px}
 .bars i{display:block;background:#2676a9;height:17px}
 .bars div:nth-child(2) i{background:#00807e}
