@@ -13,6 +13,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from rig import BASE, OUT, check, compile_chip, replay, upload
+from frozen import RELEASE_TOP
 
 
 REPORTS = Path("evidence/power")
@@ -42,7 +43,7 @@ def capacitors():
     # ground. Four columns describe coupling to a second node, excluded here.
     caps, names = {}, {}
     with ZipFile(BASE) as chip:
-        path = "tt_submission/tt_um_unlighter_weave2.nom.spef"
+        path = f"tt_submission/{RELEASE_TOP}.nom.spef"
         source = TextIOWrapper(chip.open(path), encoding="ascii")
         section = ""
         units = None

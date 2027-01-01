@@ -17,6 +17,15 @@ from zipfile import ZipFile
 import subprocess
 
 
+# Literal identifiers in archived masks, receipts and the Ethernet test frame.
+# Keep these together so a rename never rewrites an input to an old measurement.
+RELEASE_TOP = "tt_um_unlighter_weave2"
+RELEASE_ART = "rivet_portrait"
+RELEASE_LANE = "tools/rivet.py"
+RELEASE_PROGRAMS = "weave/"
+RELEASE_PAYLOAD = b"RIVET"
+
+
 # A comment must begin at byte zero and end at its first closing delimiter.
 # Match specific comment forms rather than discarding all source comments.
 _VERILOG = re.compile(
@@ -37,10 +46,10 @@ _OLD_COMMENT = (
 
 def current_path(name):
     """Resolve an original tag or receipt path in a current checkout."""
-    if name.startswith("weave/"):
-        return "signum/" + name.removeprefix("weave/")
+    if name.startswith(RELEASE_PROGRAMS):
+        return "signum/" + name.removeprefix(RELEASE_PROGRAMS)
     return {
-        "tools/rivet.py": "tools/lane.py",
+        RELEASE_LANE: "tools/lane.py",
         "evidence/Weave2-CMOS5L.zip": "evidence/Signum-CMOS5L.zip",
         "evidence/Weave2.oas": "evidence/Signum.oas",
     }.get(name, name)

@@ -16,6 +16,7 @@ from zipfile import ZipFile
 import gdstk
 import numpy as np
 from die import layers, rectangles
+from frozen import RELEASE_TOP
 
 out = Path("build/layout/signum")
 out.mkdir(exist_ok=True,parents=True)
@@ -25,7 +26,7 @@ colors = ["34618b","8bbde3","1cb29b","97ecdd","d7723f","ffd29e","edb642"]
 
 def extract(artwork=False, faster=False, clean65=False):
     filename = "evidence/Signum-CMOS5L.zip"
-    member = "tt_submission/tt_um_unlighter_weave2.gds"
+    member = f"tt_submission/{RELEASE_TOP}.gds"
     if faster or clean65:
         sys.path.insert(0, "bench")
         if clean65:

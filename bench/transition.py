@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 from rig import check
 from portrait import ARCHIVE, SUBMISSION
+from frozen import RELEASE_ART
 from release import corners, project
 
 WORK = Path("build/transition")
@@ -64,7 +65,7 @@ exit
     (WORK/(corner+".log")).write_text(run.stdout)
     check("Error:" not in run.stdout, "STA rejected a command")
     for warning in re.findall(r"^Warning:.*", run.stdout, re.M):
-        check("rivet_portrait not found" in warning, warning)
+        check(f"{RELEASE_ART} not found" in warning, warning)
     original, strict = run.stdout.split("-- transition 750 ps --")
     check("-- as supplied --" in original, corner)
     before = [s.split() for s in original.splitlines() if s.endswith("(VIOLATED)")]

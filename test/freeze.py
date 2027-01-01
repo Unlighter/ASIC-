@@ -11,7 +11,7 @@ import sys
 import unittest
 
 sys.path.insert(0, "tools")
-from frozen import current_path, original_input, released_bytes
+from frozen import RELEASE_PROGRAMS, current_path, original_input, released_bytes
 
 
 class FrozenInputs(unittest.TestCase):
@@ -38,8 +38,8 @@ class FrozenInputs(unittest.TestCase):
             ("src/top.v", b" * Pins", b" */\nwire injected;\n/* Pins"),
             ("boot/slots.py", b"else 2", b"else 3"),
             ("test/Makefile", b"peers,bus,links", b"peers,bus"),
-            ("weave/asm.py", b"len(rows) <= 256", b"len(rows) <= 257"),
-            ("weave/examples/uart.w", b"delay 59", b"delay 60"),
+            (RELEASE_PROGRAMS+"asm.py", b"len(rows) <= 256", b"len(rows) <= 257"),
+            (RELEASE_PROGRAMS+"examples/uart.w", b"delay 59", b"delay 60"),
         ]:
             with self.subTest(name=name, mutation=old):
                 raw = Path(current_path(name)).read_bytes()

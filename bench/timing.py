@@ -20,6 +20,7 @@ import subprocess
 
 from rig import BASE, OUT, check, fingerprint, replay, upload
 from gates import models_for
+from frozen import RELEASE_ART
 
 RELEASE_SDF = "87b744e0bc871ad9a9354bf8a15682aa446337510de7d08760cdf0072b6b8492"
 REDUCED_SHA = "3415db8565f485f18ea0030a482dac57d86c5a500d62c10e0848bc32c931f278"
@@ -137,9 +138,9 @@ def run(archive, model, hz, bounds):
     models = models_for(archive, WORK)
     chip = WORK/"chip.v"
     chip.write_text(annotate(chip.read_text(),model))
-    if "rivet_portrait" in chip.read_text() and not any(x.name=="tb.v" for x in models):
+    if RELEASE_ART in chip.read_text() and not any(x.name=="tb.v" for x in models):
         stub = WORK/"art.v"
-        stub.write_text("module rivet_portrait(); endmodule\n")
+        stub.write_text(f"module {RELEASE_ART}(); endmodule\n")
         models.append(stub)
     # Observe nonzero propagation at the outputs, independent of text matching.
     fixture = Path("signum/v2/replay.v").read_text()

@@ -17,6 +17,7 @@ import gdstk
 
 from qualify import verify_tests
 from portrait import MACRO, checks, compare, corners, inspect, project, require
+from frozen import RELEASE_ART
 
 ROOT = Path("evidence/65mhz")
 ARCHIVE = ROOT/"tt_submission.zip"
@@ -111,7 +112,7 @@ def audit(root=ROOT, submission=SUBMISSION, commit=COMMIT, run=RUN, gds_digest=G
             require(cfg[key] == value, key)
         stats = dict(csv.reader(z.read("tt_submission/stats/metrics.csv").decode().splitlines()))
         worst = timing(stats, root)
-        require(z.read("src/art/rivet_portrait.gds") == MACRO.read_bytes(), "wrong stencil")
+        require(z.read(f"src/art/{RELEASE_ART}.gds") == MACRO.read_bytes(), "wrong stencil")
         gds = Path(tmp)/"tile.gds"
         gds.write_bytes(z.read("tt_submission/"+project+".gds"))
         require(sha256(gds.read_bytes()).hexdigest() == gds_digest, "wrong GDS")

@@ -17,6 +17,7 @@ sys.path[:0] = ["tools", "signum", "signum/v2"]
 from formats import FORMATS
 from gates import models_for
 from portrait import ARCHIVE, SUBMISSION
+from frozen import RELEASE_ART
 from release import bundle, receipt, require, tests
 
 
@@ -47,10 +48,10 @@ def replay(mhz, archive, digest):
     require(sha256(archive.read_bytes()).hexdigest() == digest, "wrong archive")
     work = Path(f"build/qualify/{mhz}").resolve()
     models = models_for(archive, work)
-    if "rivet_portrait" in (work/"chip.v").read_text():
+    if RELEASE_ART in (work/"chip.v").read_text():
         # It is intentionally pinless. It has no digital behavior to simulate.
         macro = work/"art.v"
-        macro.write_text("module rivet_portrait(); endmodule\n")
+        macro.write_text(f"module {RELEASE_ART}(); endmodule\n")
         models.append(macro)
     models.append(Path("test/tb.v").resolve())
     report = work/"results.xml"

@@ -18,6 +18,7 @@ import gdstk
 
 sys.path.insert(0, "signum/v2")
 from release import checks, tests, inspect, require, project, corners
+from frozen import RELEASE_ART
 
 ROOT = Path("evidence/60mhz")
 ARCHIVE = ROOT / "tt_submission.zip"
@@ -58,7 +59,7 @@ def verify_geometry():
         require(metadata("pdk")["PDK"] == "ihp-sg13cmos5l", "unexpected process")
         require(metadata("resolved")["CLOCK_PERIOD"] == 16.666, "unexpected period")
         require(b"clock_hz: 60000000" in z.read("info.yaml"), "unexpected clock")
-        require(z.read("src/art/rivet_portrait.gds") == MACRO.read_bytes(), "wrong stencil")
+        require(z.read(f"src/art/{RELEASE_ART}.gds") == MACRO.read_bytes(), "wrong stencil")
         stats = dict(csv.reader(z.read("tt_submission/stats/metrics.csv").decode().splitlines()))
         for key in ("klayout__drc_error__count", "design__lvs_error__count",
                     "design__power_grid_violation__count", "route__drc_errors",

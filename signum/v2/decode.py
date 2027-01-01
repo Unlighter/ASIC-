@@ -6,6 +6,10 @@
 """Independent decodes of the Icarus captures produced by labtest.py."""
 from pathlib import Path
 import subprocess
+import sys
+
+sys.path.insert(0, "tools")
+from frozen import RELEASE_PAYLOAD
 
 work = Path("build/signum")
 
@@ -54,7 +58,7 @@ def check_ethernet():
     packet = bytes(sum(pairs[k+i]<<(i*2) for i in range(4)) for k in range(0,288,4))
     assert packet[:8]==b"\x55"*7+b"\xd5"
     assert packet[8:22]==bytes.fromhex("02000000000202000000000188b5")
-    assert packet[22:-4]==b"RIVET"+bytes(41)
+    assert packet[22:-4]==RELEASE_PAYLOAD+bytes(41)
     # Verify the serial residue over data plus FCS without the compiler's CRC library.
     crc = 0xffffffff
     for byte in packet[8:]:

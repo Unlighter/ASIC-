@@ -9,7 +9,8 @@ import binascii
 import json
 import sys
 
-sys.path.insert(0,"signum")
+sys.path[:0] = ["signum", "tools"]
+from frozen import RELEASE_PAYLOAD
 from rmii import responder, reply
 from patterns import table
 from usb_in import firmware, encode, check
@@ -29,7 +30,7 @@ def examples():
     pairs = [(b>>k)&3 for b in frame for k in range(0,8,2)]
     lines = [f"{i+8} {x<<6:02x} 80" for i,x in enumerate(pairs) if not i or pairs[i-1]!=x]
     # Keep the payload used to record the archived Ethernet pin traces.
-    captured_reply = responder(reply(b"RIVET"))
+    captured_reply = responder(reply(RELEASE_PAYLOAD))
     for fault in [False,True]:
         yield dict(title="Ethernet · "+("injected error" if fault else "clean FCS"), hz=50000000,
                    code=[captured_reply,loop,"halt",loop], stim="0 00 00\n"+"\n".join(lines)+"\n296 00 00",

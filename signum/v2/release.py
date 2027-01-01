@@ -18,14 +18,14 @@ from xml.etree import ElementTree
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 sys.path[:0] = ["signum", "tools"]
-from frozen import current_path, released_bytes
+from frozen import RELEASE_TOP, RELEASE_LANE, RELEASE_PROGRAMS, current_path, released_bytes
 from contacts import contacts, interface, require
 import gdstk
 
 bundle = Path("evidence/Signum-CMOS5L.zip")
 receipt = Path("evidence/receipt.json")
 stage = Path("build/submission")
-project = "tt_um_unlighter_weave2"
+project = RELEASE_TOP
 repo = "https://github.com/Unlighter/Signum"
 legacy_repo = "https://github.com/Unlighter/ASIC-"
 legacy_commit = "595a3053318c2f54e69198871d07fc1ecd84cbb5"
@@ -37,9 +37,9 @@ original_inputs = sources + [
     ".github/workflows/gds.yaml", "docs/info.md", "test/tb.v", "test/Makefile",
     "test/test.py", f"test/{macro}.v", "test/RM_IHPSG13_1P_core_behavioral_bm_bist.v",
     "boot/slots.py", "tools/host.py", "tools/symbols.py", "tools/recognize.py",
-    "tools/rivet.py", "tools/relay.py", "weave/v2/links.py", "weave/v2/usb_in.py"
+    RELEASE_LANE, "tools/relay.py", RELEASE_PROGRAMS+"v2/links.py", RELEASE_PROGRAMS+"v2/usb_in.py"
 ]
-original_inputs += ["weave/"+name for name in (
+original_inputs += [RELEASE_PROGRAMS+name for name in (
     "driver.py", "asm.py", "peers.py", "stream.py", "spdif.py", "read_register.py",
     "bus.py", "examples/uart.w", "examples/filter.w", "examples/spi.w",
     "examples/receipt.w", "examples/controller.w", "examples/collect.w",
@@ -56,13 +56,13 @@ tests = station_tests | link_tests
 corners = ("fast_1p32V_m40C","typ_1p20V_25C","slow_1p08V_125C")
 
 
-def inspect(path):
+def inspect(path, top_name=project):
     with ZipFile(path) as archive, TemporaryDirectory() as tmp:
-        stem = "tt_submission/"+project
+        stem = "tt_submission/"+top_name
         gds = Path(tmp)/"tile.gds"
         gds.write_bytes(archive.read(stem+".gds"))
         top, = gdstk.read_gds(gds).top_level()
-        require(top.name==project and top.bounding_box()==((0.,0.),(1724.16,710.64)), "wrong tile")
+        require(top.name==top_name and top.bounding_box()==((0.,0.),(1724.16,710.64)), "wrong tile")
         grid = archive.read("src/supply.tcl").decode()
         columns = {int(x):rail for rail,x in re.findall(r"^    (VPWR|VGND) (\d+)$",grid,re.M)}
         require(len(columns)==180, "unexpected stripe count")

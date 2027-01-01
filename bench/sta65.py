@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 from clean65 import ARCHIVE, ROOT, SUBMISSION, project, require
 from transition import RAM, STD, corners, library
+from frozen import RELEASE_ART
 
 WORK = Path("build/sta65")
 VERSION = "26Q4-5157-gb9ea992711"
@@ -39,7 +40,7 @@ def prepare(archive, revision, binary):
         require(sha256(dest.read_bytes()).hexdigest() == digest, path)
     for ext in (".v", ".nom.spef"):
         (WORK/("chip"+ext)).write_bytes(archive.read("tt_submission/"+project+ext))
-    (WORK/"rivet_portrait.lef").write_bytes(archive.read("src/art/rivet_portrait.lef"))
+    (WORK/f"{RELEASE_ART}.lef").write_bytes(archive.read(f"src/art/{RELEASE_ART}.lef"))
     (WORK/"portrait.sdc").write_bytes((ROOT/"resolved.sdc").read_bytes())
 
 
@@ -47,7 +48,7 @@ def run(binary, revision, corner):
     std = library(revision, STD+corner, WORK)
     ram = library(revision, RAM+corner.replace("m40C", "m55C"), WORK)
     script = WORK/(corner+".tcl")
-    script.write_text("".join(f"read_lef {Path(p).name}\n" for p in LEFS)+f"""read_lef rivet_portrait.lef
+    script.write_text("".join(f"read_lef {Path(p).name}\n" for p in LEFS)+f"""read_lef {RELEASE_ART}.lef
 read_liberty {std}
 read_liberty {ram}
 read_verilog chip.v
@@ -73,7 +74,7 @@ exit
 def verify(text, stats, corner, loads):
     require(text.startswith("OpenROAD "+VERSION), "unexpected tool")
     warnings = re.findall(r"^\[WARNING .*", text, re.M)
-    require(warnings == ["[WARNING ORD-2011] LEF master rivet_portrait has no liberty cell."],
+    require(warnings == [f"[WARNING ORD-2011] LEF master {RELEASE_ART} has no liberty cell."],
             "unexpected warning")
     require("Found 0 partially unannotated drivers." in text and
             "Found 95 unannotated drivers." in text, "SPEF annotations")
