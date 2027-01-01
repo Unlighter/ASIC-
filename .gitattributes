@@ -18,3 +18,7 @@ evidence/signum65/*.rpt -text -whitespace
 evidence/signum65/*.oas binary
 evidence/signum65/*.xml -text -whitespace
 evidence/signum65/*.sdc -text -whitespace
+docs/traces/*.vcd text eol=lf
+docs/traces/*.svg text eol=lf
+docs/drawn-pins.svg text eol=lf
+docs/uart-margin.svg text eol=lf
