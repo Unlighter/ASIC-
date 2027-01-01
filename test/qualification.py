@@ -22,7 +22,7 @@ from test import encode, start
 from trial import check_pads
 
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
-PERIOD = int(os.environ["WEAVE_PERIOD_PS"])
+PERIOD = int(os.environ["SIGNUM_PERIOD_PS"])
 
 
 def pins(dut):

@@ -1,8 +1,6 @@
 # Verifying Signum
 
-Start with the [65 MHz report](65mhz.md) and [build #23 inputs](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [README](../README.md#run-the-65-mhz-source) shows how to run all 33 cases with either SRAM model at that exact revision. Use `python3 bench/clean65.py` on `main` to check the archived result.
-
-The [root configuration](../info.yaml) on `main` preserves the 50 MHz release. The commands below run from the repository root on `main`. The [history page](history.md) records earlier implementations.
+Run [the test suite](../README.md#test-the-current-design) from the root of `main` to exercise the current artwork-free [65 MHz design](../info.yaml). The [archived 65 MHz report](65mhz.md) covers build #23. Use `python3 bench/clean65.py` to check that earlier result. The [history page](history.md) records the original 50 MHz release and other implementations.
 
 For tests added after v2.0.0, follow the [experiment guide](experiments.md). It covers protocol selection, decoder limits, margin measurements, processor lockstep and power estimates.
 

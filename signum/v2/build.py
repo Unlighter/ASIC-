@@ -17,5 +17,5 @@ for name in ("control", "engine", "station", "flash", "wire", "top"):
     shutil.copyfile(Path("src") / (name + ".v"), out / (name + ".v"))
 
 physical = Path("src/primitives.v").read_text()
-alu = physical[physical.index("module rivet_register_op"):]
+alu = physical[physical.index("module signum_register_op"):]
 (out / "primitives.v").write_text(Path("test/bank.v").read_text() + "\n" + alu)

@@ -61,7 +61,7 @@ def replay(mhz, archive, digest):
                     "VERILOG_SOURCES=" + " ".join(map(str, models)),
                     f"SIM_BUILD={work}/sim", f"COCOTB_RESULTS_FILE={report}",
                     "COCOTB_TEST_MODULES=peers,bus,links,qualification",
-                    f"WEAVE_PERIOD_PS={period}"], env=env, check=True)
+                    f"SIGNUM_PERIOD_PS={period}"], env=env, check=True)
     verify_tests(report)
 
 

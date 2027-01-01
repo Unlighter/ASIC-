@@ -71,7 +71,7 @@ def compile_net(m):
         pins = c["connections"]
         if op=="$scopeinfo":
             continue
-        if op=="rivet_bank":
+        if op=="signum_bank":
             assert pins["clk"]==bits("clk")
             banks[name] = pins
             roots.update(pins["result"])
@@ -145,11 +145,11 @@ def build(reuse):
     if not reuse:
         subprocess.run([sys.executable,"signum/v2/build.py"],check=True)
         subprocess.run(["yosys","-qp",
-            "read_verilog build/signum/[a-z]*.v; blackbox rivet_bank; "
-            "hierarchy -top tt_um_unlighter_weave2; proc; flatten; memory_map; opt -full; "
+            "read_verilog build/signum/[a-z]*.v; blackbox signum_bank; "
+            "hierarchy -top tt_um_unlighter_signum; proc; flatten; memory_map; opt -full; "
             "async2sync; techmap; opt -full; dffunmap; simplemap; opt_clean; check -assert; "
             f"write_json {dest}"],check=True)
-    design = compile_net(json.loads(dest.read_text())["modules"]["tt_um_unlighter_weave2"])
+    design = compile_net(json.loads(dest.read_text())["modules"]["tt_um_unlighter_signum"])
     (work/"model.json").write_text(json.dumps(design,separators=(",",":")))
     print(design["gates"],"gates,",design["flops"],"flip-flops")
 

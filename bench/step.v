@@ -22,7 +22,7 @@ module step;
     wire [3:0] pads;
     wire [7:0] pc, epc, cause, errors, shift;
     wire [31:0] crc;
-    weave_engine dut(.*);
+    signum_engine dut(.*);
     wire [59:0] effect = {address, outgoing, debug, send_byte, receive_byte,
                           stage, release_peer, patch};
     wire [198:0] state = {active, handling, marker, pads, pc, epc, cause,

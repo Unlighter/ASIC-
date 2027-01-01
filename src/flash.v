@@ -13,7 +13,7 @@
 // stopped programs may run before the whole slot passes its integrity checks.
 // A bad attempt resets the station metadata before a backup can be loaded.
 `default_nettype none
-module weave_flash(
+module signum_flash(
     input wire clk, reset, strap, miso, rejected,
     output wire owns, clear, select_n, mosi,
     output reg sck, fault, backup, used,

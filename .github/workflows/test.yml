@@ -30,7 +30,7 @@ on:
 permissions:
   contents: read
 env:
-  WEAVE_PERIOD_PS: '20000'
+  SIGNUM_PERIOD_PS: '15384'
 jobs:
   pins:
     strategy:

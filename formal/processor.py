@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 
 source = "build/signum/[a-z]*.v"
-name = "weave_engine"
+name = "signum_engine"
 dest = Path("build/signum-engine.json")
 subprocess.run(["yosys","-qp",f"read_verilog {source}; hierarchy -check -top {name}; "
                 "proc; memory_map; flatten; opt -full; techmap; opt -full; dffunmap; "

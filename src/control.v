@@ -8,7 +8,7 @@
 // The only authority to retire an instruction. The same address feeds
 // both the PC register and the synchronous program store on this edge.
 `default_nettype none
-module weave_control (
+module signum_control (
     input wire reset, stop, start, active, handling, legal, has_vector,
     input wire blocked, alarm, halt, recover, sleep_op,
     input wire [7:0] pc, entry, vector, successor,
@@ -31,7 +31,7 @@ module weave_control (
                        (retire && sleep_op) ? limit : 0;
 endmodule
 
-module weave_fold (
+module signum_fold (
     input wire [31:0] crc, polynomial,
     input wire sample,
     output wire [31:0] folded
@@ -41,7 +41,7 @@ endmodule
 
 // One independent elastic slot per directed link. No combinational
 // ready chain around the ring. A full slot takes one clock to drain.
-module weave_slot (
+module signum_slot (
     input wire clk, reset, push, pop,
     input wire [7:0] data,
     output reg valid,

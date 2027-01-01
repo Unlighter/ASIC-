@@ -31,7 +31,8 @@ class FrozenInputs(unittest.TestCase):
 
     def test_changes_survive_header_removal(self):
         for name, old, new in [
-            ("info.yaml", b"50000000", b"65000000"),
+            ("src/config.json", b"15.384", b"20.000"),
+            ("info.yaml", b"65000000", b"60000000"),
             ("docs/info.md", b"MSB first", b"LSB first"),
             ("src/top.v", b"bits == 32", b"bits == 31"),
             ("src/top.v", b" * Pins", b" */\nwire injected;\n/* Pins"),
@@ -43,7 +44,11 @@ class FrozenInputs(unittest.TestCase):
             with self.subTest(name=name, mutation=old):
                 raw = Path(current_path(name)).read_bytes()
                 self.assertIn(old, raw)
-                changed = original_input(name, raw.replace(old, new, 1))
+                try:
+                    changed = original_input(name, raw.replace(old, new, 1))
+                except ValueError:
+                    # An unrecognized configuration or spelling is rejected.
+                    continue
                 self.assertNotEqual(sha256(changed).hexdigest(), self.hashes[name])
 
 

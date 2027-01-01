@@ -21,7 +21,7 @@ module bridge (
             assign pins[i] = oe[i] ? data[i] : 1'bz;
         end
     endgenerate
-    tt_um_unlighter_weave2 chip (
+    tt_um_unlighter_signum chip (
         .clk(clock), .rst_n(reset_n), .ena(1'b1),
         .ui_in({probe, cs_n, sck, mosi}), .uo_out(status),
         .uio_in(pins), .uio_out(data), .uio_oe(oe)

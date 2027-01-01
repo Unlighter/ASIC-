@@ -1,11 +1,10 @@
 # Signum《西格纳姆》— New protocols on the same silicon 
 
 <p>
-  <a href="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml?query=branch%3Aexperiment%2F65mhz-local" title="65 MHz GDS, precheck and gate tests"><img src="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml/badge.svg?branch=experiment%2F65mhz-local" alt="65 MHz GDS, precheck and gate tests"></a>
+  <a href="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml?query=branch%3Amain" title="Tiny Tapeout build on main"><img src="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml/badge.svg?branch=main" alt="Tiny Tapeout build on main"></a>
   <a href="https://github.com/Unlighter/Signum/actions/workflows/test.yml?query=branch%3Amain" title="Tests, formal proofs and gate replay on main"><img src="https://github.com/Unlighter/Signum/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests, formal proofs and gate replay on main"></a>
   <a href="https://github.com/Unlighter/Signum/actions/workflows/fpga.yml?query=branch%3Amain" title="FPGA synthesis and routing at 50 MHz on ECP5"><img src="https://github.com/Unlighter/Signum/actions/workflows/fpga.yml/badge.svg?branch=main" alt="FPGA synthesis and routing at 50 MHz on ECP5"></a>
   <a href="https://github.com/Unlighter/Signum/actions/workflows/docs.yaml?query=branch%3Amain" title="Tiny Tapeout documentation"><img src="https://github.com/Unlighter/Signum/actions/workflows/docs.yaml/badge.svg?branch=main" alt="Tiny Tapeout documentation"></a>
-  <a href="https://github.com/Unlighter/Signum/actions/workflows/limits.yml?query=branch%3Amain" title="65 MHz electrical limits"><img src="https://github.com/Unlighter/Signum/actions/workflows/limits.yml/badge.svg?branch=main" alt="65 MHz electrical limits"></a>
 </p>
 
 <a href="https://raw.githubusercontent.com/Unlighter/Signum/main/docs/signum-65mhz.svg" title="View the full-size illustration">
@@ -19,46 +18,11 @@ Signum is a protocol emulator ASIC you can reprogram after fabrication. Four ind
 
 A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’s open-source protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). The design occupies 8 × 4 Tiny Tapeout tiles on IHP’s 130 nm process. **Signum has not yet been fabricated.** The results below come from simulation, formal proofs and post-layout analysis.
 
-**[65 MHz build #23](https://github.com/Unlighter/Signum/actions/runs/52841619754) · [Source `af05833`](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581) · [Tiny Tapeout ZIP](evidence/65mhz-clean/tt_submission.zip)**
+**Current design** · [Signum RTL](src/top.v) · [65 MHz constraints](src/config.json) · [Build status](https://github.com/Unlighter/Signum/actions/workflows/gds.yaml?query=branch%3Amain)
 
-| 8 × 4 tiles · IHP SG13CMOS5L | Result |
-|---|---|
-| [Tiny Tapeout `ttihp27a`](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/.github/workflows/gds.yaml) | GDS passed · [10/10 prechecks](evidence/65mhz-clean/precheck.xml) · [33/33 gate tests](evidence/65mhz-clean/gates.xml) |
-| [Post-route timing](docs/65mhz.md#official-checks) | 65 MHz · worst setup +1.801 ns · worst hold +0.143 ns |
-| [Electrical audit](https://github.com/Unlighter/Signum/actions/runs/52857172361) | Zero slew, fanout and capacitance violations at all three signoff corners |
+The current layout targets 65 MHz with four SRAMs and no artwork. The [previous 65 MHz layout](docs/65mhz.md) passed timing, precheck and 33 gate tests with a fifth, decorative block. Removing it changes the routing, so those results apply only to that earlier build. The bridge captures below come from the original 50 MHz reference.
 
-[Explore the chip](https://unlighter.github.io/Signum/) · [Run four UARTs](https://unlighter.github.io/Signum/studio.html#21) · [Layer explorer](https://unlighter.github.io/Signum/stack.html) · [Zoomable map](https://unlighter.github.io/Signum/map.html) · [Offline map and studio](lab/Signum-Map.zip)
-
-## Inside the 65 MHz layout
-
-[![Signum rotates from its top face into an exploded view of the drawing layers, then folds back together](docs/signum-explode.webp)](https://unlighter.github.io/Signum/stack.html)
-
-**[Rotate the die](https://unlighter.github.io/Signum/stack.html)** · [Start exploded](https://unlighter.github.io/Signum/stack.html#explode) · [Inspect the original in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://unlighter.github.io/Signum/portrait65.oas&pdk=ihp-sg13cmos5l)
-
-Select **Explode** to separate the stack. Choose **Only** beside a layer to isolate it, or zoom in to see individual shapes. The viewer reads the [routed layout from build #23](docs/65mhz.md) and offers 13 controls for cell boundaries, devices, contacts, wiring, supply rails and pins.
-
-At the center of the die, 1,837 rectangles form a [portrait on Metal2](https://unlighter.github.io/Signum/stack.html#portrait). Isolate that layer to see it beneath the upper wiring. Colors and vertical spacing are illustrative.
-
-<details>
-<summary>Top view and a close-up of one inverter</summary>
-
-### Four memories on one die
-
-The die measures 1,724.16 × 710.64 µm. Look for two SRAMs along the upper edge and two along the lower edge. Each holds 256 instructions of 32 bits. The vertical stripes crossing the memory regions connect power and ground.
-
-[![Top view of the 65 MHz Signum die with four SRAM blocks around the Metal2 portrait](docs/signum-layout.png)](https://unlighter.github.io/Signum/stack.html#top)
-
-### From a row of logic to one cell
-
-The white outline marks one inverter. The right panel shows that same instance enlarged. Input **A** reaches the gate through a contact. Output **Y** connects the two transistor drains through Metal1.
-
-[![Rows of placed cells beside an enlarged inverter showing active regions, gate polysilicon, contacts and Metal1](docs/signum-cells.svg)](https://unlighter.github.io/Signum/stack.html#logic)
-
-[Zoom to the logic cells](https://unlighter.github.io/Signum/stack.html#logic) · [Inspect an SRAM](https://unlighter.github.io/Signum/stack.html#sram) · [Rebuild the views](site/README.md)
-
-Cell geometry comes from the [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK), Apache 2.0.
-
-</details>
+[Run four UARTs](https://unlighter.github.io/Signum/studio.html#21) · [Zoomable map](https://unlighter.github.io/Signum/map.html) · [Offline map and studio](lab/Signum-Map.zip)
 
 ## Signum architecture
 
@@ -215,6 +179,8 @@ The USB and Ethernet examples exercise the [digital interface](docs/architecture
 
 ## What passed
 
+The diagram and timing results in this section describe the archived 65 MHz build #23.
+
 [![Build 23 verification paths from the source and timing constraints to the routed netlist, layout and timing reports](docs/signum-checks.svg)](https://unlighter.github.io/Signum/map.html#checks)
 
 [Inspect individual checks](https://unlighter.github.io/Signum/map.html#checks) · [Full-size SVG](docs/signum-checks.svg) · [Official reports](docs/65mhz.md) · [Artifact IDs](evidence/65mhz-clean/origin.json) · [Checksums](evidence/65mhz-clean/SHA256SUMS)
@@ -256,13 +222,12 @@ flowchart LR
 
 ## Reproduce Signum
 
-**Build #23 uses [`af05833730e8fecdb517eb91329c4edd82a98581`](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581).** This page on `main` hosts the reports and verification tools. The hardware files at the root of `main` preserve the 50 MHz v2.0.0 baseline for the earlier experiments. Use the pinned revision below to rebuild the 65 MHz chip. The [build history](docs/history.md) explains why older archives and the physical top cell retain their original names.
+The root of this repository contains the current [chip design](src/top.v), [pinout](info.yaml), [placement constraints](src/config.json) and [tests](test). [Build history](docs/history.md) explains how to reproduce older results.
 
 | Review task | Files |
 |---|---|
-| Inspect the physical build | [RTL](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581/src) · [Top module](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/top.v) · [Pinout](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml) · [Placement and routing](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/src/config.json) |
-| Program the four stations | [Instruction set](docs/isa.md#pins-and-instructions) · [Assembler](signum/asm.py) · [Example programs](signum/examples) · [Programming guide](docs/architecture.md#program-the-chip) |
-| Review verification | [Tests](https://github.com/Unlighter/Signum/tree/af05833730e8fecdb517eb91329c4edd82a98581/test) · [Method](docs/verification.md) · [Formal proof scope](docs/verification.md#proof-boundaries) · [Development and AI use](docs/verification.md#development-and-attribution) |
+| Program the four stations | [Instruction set](docs/isa.md#pins-and-instructions) · [Assembler](signum/asm.py) · [Examples](signum/examples) · [Programming guide](docs/architecture.md#program-the-chip) |
+| Review verification | [Method](docs/verification.md) · [Formal proof scope](docs/verification.md#proof-boundaries) · [Development and AI use](docs/verification.md#development-and-attribution) |
 
 ### Verify the archived result
 
@@ -275,21 +240,17 @@ python3 bench/sta65.py
 python3 bench/test_clean65.py
 ```
 
-### Run the 65 MHz source
+### Test the current design
 
-From a full clone, create a separate checkout so the results on `main` remain accessible. Install Make, Icarus Verilog and Python 3.11 first.
+Install Make, Icarus Verilog and Python 3.11. From the repository root, run the same 33 test cases with two memory models.
 
 ```sh
-git worktree add --detach ../signum-65 af05833730e8fecdb517eb91329c4edd82a98581
-cd ../signum-65
 python3 -m pip install -r test/requirements.txt
 make pins
 make ihp
 ```
 
-To repeat physical design in a fork, create a branch at this exact revision and run **Actions → gds → Run workflow** on that branch. See the [reproduction guide](docs/65mhz.md#reproduce-the-results) for delay replay, the separate electrical audit and 3D export.
-
-The center of the tile includes a supplied character portrait on Metal2. Permission to use the artwork for submission and fabrication remains unconfirmed.
+To repeat physical design, fork the repository and select **Actions → gds → Run workflow → main**. The official Tiny Tapeout workflow builds the layout and then runs precheck and gate simulation.
 
 ## What changed after the hardware freeze?
 

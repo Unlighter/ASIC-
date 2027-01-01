@@ -7,13 +7,13 @@
 
 // Portable synchronous SRAM model for simulation and FPGA synthesis.
 `default_nettype none
-module rivet_bank (
+module signum_bank (
     input wire clk, write,
     input wire [7:0] address,
     input wire [31:0] data,
     output wire [31:0] result
 );
-`ifdef WEAVE_IHP
+`ifdef SIGNUM_IHP
     RM_IHPSG13_1P_256x32_c2_bm_bist mem(
         .A_CLK(clk), .A_MEN(1'b1), .A_WEN(write), .A_REN(!write),
         .A_ADDR(address), .A_DIN(data), .A_DOUT(result), .A_BM(32'hffffffff),

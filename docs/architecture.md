@@ -6,7 +6,7 @@ Both examples execute the same four programs. In the injected version a bit flip
 
 ## Submission
 
-The [65 MHz design](65mhz.md) uses the [build #23 configuration](https://github.com/Unlighter/Signum/blob/af05833730e8fecdb517eb91329c4edd82a98581/info.yaml). The [root project](../info.yaml) preserves the 50 MHz baseline. Each processor has a private 256 × 32 SRAM. The four stations share a byte ring, a dual-slot flash loader and a programmable two-bit receiver. The [pin guide](info.md) covers reset and external connections. [Earlier architectures](history.md) have separate pinouts and results. [Development and AI use](verification.md#development-and-attribution) apply to this version.
+The [root project](../info.yaml) targets 65 MHz with four SRAMs and no artwork. Each processor has a private 256 × 32 SRAM. The four stations share a byte ring, a dual-slot flash loader and a programmable two-bit receiver. The [pin guide](info.md) covers reset and external connections. [Earlier architectures](history.md) have separate pinouts and results. [Development and AI use](verification.md#development-and-attribution) apply to this version.
 
 ### Physical evidence
 

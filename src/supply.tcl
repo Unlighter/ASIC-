@@ -201,7 +201,7 @@ add_pdn_connect -grid tile -layers {Metal1 Metal4}
 
 # The default grid clips at the halo. Restore only the parts above the
 # matching macro pins before the flow writes the DEF and checks both nets.
-proc weave_supply {command code result operation} {
+proc signum_supply {command code result operation} {
     if {$code != 0} {return}
     set block [ord::get_db_block]
     set metal [[[ord::get_db] getTech] findLayer Metal4]
@@ -631,7 +631,7 @@ proc weave_supply {command code result operation} {
         odb::createSBoxes $wire($rail) $metal [list $rect] STRIPE
     }
     foreach rail {VPWR VGND} {
-        puts "Weave $rail SRAM bridges: [llength [$wire($rail) getWires]]"
+        puts "Signum $rail SRAM bridges: [llength [$wire($rail) getWires]]"
 
         # Only a continuous trunk can meet the shuttle grid at both edges.
         # pdngen also proposes ports on the short stripes beside each macro.
@@ -653,7 +653,7 @@ proc weave_supply {command code result operation} {
         }
         if {$trunks != 18} {error "unexpected $rail trunk count $trunks"}
         foreach pin $proposed {odb::dbBPin_destroy $pin}
-        puts "Weave $rail full-height Metal4 ports: $trunks"
+        puts "Signum $rail full-height Metal4 ports: $trunks"
     }
 }
-trace add execution pdngen leave weave_supply
+trace add execution pdngen leave signum_supply

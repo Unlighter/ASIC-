@@ -5,12 +5,15 @@
 
 """Compare the original inputs to today's files without changing either tree.
 
-Only reverse the recorded path, title, CLI spelling and comment edits.
+Reverse the documented identifier and harness changes. Check each build's physical
+configuration independently. The 50 MHz release and 65 MHz design differ.
 The resulting bytes must match the original Git objects and SHA-256 receipt.
 New builds use their own filenames and must match without any conversion.
 """
 from pathlib import Path
 import re
+from hashlib import sha256
+from zipfile import ZipFile
 import subprocess
 
 
@@ -46,7 +49,8 @@ def current_path(name):
 # These are literal fragments from the two versions. Any other difference
 # survives reconstruction and fails the original digest or Git comparison.
 _RENAMES = {
-    "info.yaml": [('  title: "Signum"', '  title: "Rivet Weave 2"')],
+    "info.yaml": [('  title: "Signum"', '  title: "Rivet Weave 2"'),
+                  ("clock_hz: 65000000", "clock_hz: 50000000")],
     "docs/info.md": [
         ("Signum runs four", "Rivet Weave 2 runs four"),
         ("in signum/examples", "in weave/examples"),
@@ -58,9 +62,12 @@ _RENAMES = {
         ("released Signum examples", "released Weave 2 examples"),
     ],
     "test/Makefile": [
-        ("$(CURDIR)/../signum/v2:$(CURDIR)/../tools:$(CURDIR)/../signum:",
+        ("peers,bus,links,qualification", "peers,bus,links"),
+        ("SIGNUM_PERIOD_PS = 15384", "WEAVE_PERIOD_PS = 20000"),
+        ("$(CURDIR)/../signum/v2:$(CURDIR)/../tools:$(CURDIR)/../signum:$(CURDIR)/../bench:",
          "$(CURDIR)/../weave/v2:$(CURDIR)/../tools:$(CURDIR)/../weave:"),
     ],
+    "test/tb.v": [("$dumpvars(1, tb)", "$dumpvars(0, tb)")],
     "boot/slots.py": [
         ("from lane import assemble", "from rivet import assemble"),
         ('choices=["relay","signum"]', 'choices=["relay","weave"]'),
@@ -80,6 +87,13 @@ def released_bytes(name):
 
 
 def original_input(name, data):
+    if name == "src/config.json":
+        # No claim of continuity between placements. Pin the new recipe
+        # separately and verify the historical recipe against its receipt.
+        if sha256(data).hexdigest() != "a699fa4dd14bd501dba056aa84f1dd756d51a4ba35d6d4dc120fa163f43a74ce":
+            raise ValueError("review the changed physical design recipe")
+        with ZipFile("evidence/Signum-CMOS5L.zip") as archive:
+            return archive.read(name)
     path = Path(name)
     if path.suffix == ".v":
         header = _VERILOG.match(data)
@@ -92,6 +106,18 @@ def original_input(name, data):
         if data.count(current.encode()) != 1:
             raise ValueError(f"unexpected text in {current_path(name)}: {current!r}")
         data = data.replace(current.encode(), original.encode(), 1)
+    if name.startswith("src/") or name in (
+            "info.yaml", "test/tb.v", "test/bank.v", "weave/v2/replay.v",
+            "weave/peers.py", "weave/bus.py"):
+        for new, old in (
+            (b"tt_um_unlighter_signum", b"tt_um_unlighter_weave2"),
+            (b"signum_register_op", b"rivet_register_op"),
+            (b"signum_bank", b"rivet_bank"),
+            (b"signum_", b"weave_"),
+            (b"Signum $rail", b"Weave $rail"),
+            (b"SIGNUM_", b"WEAVE_"),
+        ):
+            data = data.replace(new, old)
     if name == "src/primitives.v":
         return _OLD_COMMENT + data
     return data

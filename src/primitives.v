@@ -9,7 +9,7 @@
  */
 
 `default_nettype none
-module rivet_bank (
+module signum_bank (
     input wire clk, write,
     input wire [7:0] address,
     input wire [31:0] data,
@@ -31,7 +31,7 @@ module rivet_bank (
 
 endmodule
 
-module rivet_register_op (
+module signum_register_op (
     input wire [3:0] fn,
     input wire [7:0] a, b,
     output reg [7:0] result

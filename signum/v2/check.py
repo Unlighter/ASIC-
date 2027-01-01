@@ -43,14 +43,14 @@ def proof(top, rtl, mutations):
         print(top, label, "counterexample" if before else "proved", flush=True)
 
 
-abstract = """module rivet_bank(input clk,we,input [7:0] addr,input [31:0] data,
+abstract = """module signum_bank(input clk,we,input [7:0] addr,input [31:0] data,
                              output [31:0] q);
     assign q=$anyseq;
 endmodule
 """
-common = read("control") + read("engine") + abstract + "module rivet_register_op" + read("primitives").split("module rivet_register_op")[1]
-engine = read("control") + "module rivet_register_op" + read("primitives").split("module rivet_register_op")[1]
-proof("weave_engine", engine + add("engine"), [
+common = read("control") + read("engine") + abstract + "module signum_register_op" + read("primitives").split("module signum_register_op")[1]
+engine = read("control") + "module signum_register_op" + read("primitives").split("module signum_register_op")[1]
+proof("signum_engine", engine + add("engine"), [
     ("late","age >= limit","age > limit"),
     ("reenter","faulted && !handling","faulted"),
     ("hold_pins","!running || faulted","!running"),
@@ -60,7 +60,7 @@ proof("weave_engine", engine + add("engine"), [
     ("no_rearm","retire && recover","1'b0"),
     ("skip_delay","pause - 1'b1","pause - 2'd2"),
 ])
-proof("weave_station", common+add("station"), [
+proof("signum_station", common+add("station"), [
     ("early","group_start || (pending_start && !stop)","group_start || (peer_launch && can_launch)"),
     ("swap","{value,low}","{low,value}"),
     ("alias","pending_address <= length[7:0]","pending_address <= length[7:0]+1"),
@@ -68,7 +68,7 @@ proof("weave_station", common+add("station"), [
     ("unbounded","length<grant;","length<=grant;"),
     ("cancel","(stop && grant!=0)","1'b0"),
 ])
-proof("weave_wire", add("wire"), [
+proof("signum_wire", add("wire"), [
     ("tap","POLY = 32'hedb88320","POLY = 32'he1b88320"),
     ("order","crc[0]^pair[0]","crc[0]^pair[1]"),
     ("header","if (!preamble) crc","if (1) crc"),
@@ -83,7 +83,7 @@ proof("weave_wire", add("wire"), [
     ("clear","errors <= errors |","errors <= 0 |"),
 ])
 ring = common+read("station")+read("flash")+read("wire")+add("top","ring")
-proof("tt_um_unlighter_weave2", ring, [
+proof("tt_um_unlighter_signum", ring, [
     ("echo","outgoing[PREV],full[n]","outgoing[n],full[n]"),
     ("short","bits == 32","bits == 31"),
     ("pair","{{2{!enabled}},6'h3f}","8'hff"),

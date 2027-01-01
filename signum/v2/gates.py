@@ -51,7 +51,12 @@ def models_for(path, work):
     work.mkdir(exist_ok=True, parents=True)
     with ZipFile(path) as archive:
         pdk = json.loads(archive.read("tt_submission/pdk.json"))["PDK_VERSION"]
-        (work/"chip.v").write_bytes(archive.read(f"tt_submission/{project}.v"))
+        # Connect the current testbench to the older top without touching
+        # any gate instance, signal name or archived submission file.
+        netlist = archive.read(f"tt_submission/{project}.v")
+        old = b"module " + project.encode() + b" "
+        require(netlist.count(old)==1, "unexpected archived top declaration")
+        (work/"chip.v").write_bytes(netlist.replace(old,b"module tt_um_unlighter_signum ",1))
     models = []
     for part, sha in [
         ("udp", "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055"),

@@ -1,6 +1,6 @@
 # Signum development history
 
-[Signum](../README.md) has two reference builds. [Build #23](65mhz.md) is the 65 MHz layout. [v2.0.0](architecture.md#archived-50-mhz-release) records the 50 MHz baseline used for the programming experiments.
+The [current Signum source](../src/top.v) targets 65 MHz without an artwork macro. Two historical builds remain available for reproducing experiments. [Build #23](65mhz.md) is the 65 MHz layout. [v2.0.0](architecture.md#archived-50-mhz-release) records the 50 MHz baseline used for the programming experiments.
 
 The layout, testbench and reports must agree on the physical cell names. Original tool logs, receipts and tagged source therefore retain the identifiers recorded at build time. The [archive checker](../tools/frozen.py) maps today's paths back to the released files before verifying their hashes.
 

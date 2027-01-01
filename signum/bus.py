@@ -93,7 +93,7 @@ async def target(dut, data, nack=0, fault=None):
 
 @cocotb.test()
 async def register_read(dut):
-    await start(dut, int(os.getenv("WEAVE_PERIOD_PS","20000")))
+    await start(dut, int(os.getenv("SIGNUM_PERIOD_PS","20000")))
     await upload(dut, 0, source(0x52, 0x37, 4, True))
     await upload(dut, 1, (Path(__file__).parent/"examples"/"collect.w").read_text())
     await write(dut, 0x40, 2)

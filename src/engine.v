@@ -6,13 +6,13 @@
  *
  * The instruction word selects an ALU operation, timed pin action or
  * mailbox transfer. Only the retirement logic may commit its effects.
- * See docs/weave.md for encodings and timing.
+ * See docs/isa.md for encodings and timing.
  */
 
 // Four instances execute unrelated images. Neither a stalled transfer
 // nor an exception may update a register or fire an external operation.
 `default_nettype none
-module weave_engine (
+module signum_engine (
     input wire clk, reset, start, stop,
     input wire [7:0] entry, vector, inputs, incoming,
     input wire [8:0] length,
@@ -36,14 +36,14 @@ module weave_engine (
     wire [7:0] x = regs[d];
     wire [7:0] y = regs[ins[23:21]];
     wire [7:0] alu;
-    rivet_register_op math(ins[3:0],x,y,alu);
+    signum_register_op math(ins[3:0],x,y,alu);
     assign debug = regs[inspect];
     wire pin = inputs[d];
     wire [3:0] action = pin ? ins[19:16] : ins[23:20];
     wire edge_op = op[4:2] == 5;
     wire [31:0] folded;
     wire sample = op == 22 ? action[0] : pin;
-    weave_fold feedback(crc,polynomial,sample,folded);
+    signum_fold feedback(crc,polynomial,sample,folded);
     wire [7:0] next_pc = pc+1'b1;
     wire take = (op == 8 && (ins[20] || x == 0)) || (op == 9 && x != 0) ||
                 (op == 10 && x != 1) || (op == 11 && x[ins[18:16]]) || op == 25;
@@ -57,7 +57,7 @@ module weave_engine (
     wire legal = {1'b0,pc} < length;
     wire [11:0] new_age, new_pause;
     wire running, handler, retire, faulted;
-    weave_control flow(
+    signum_control flow(
         reset,stop,start,active,handling,legal,vector != 255 && {1'b0,vector} < length,
         blocked,alarm,op==0,op==25,op==15,
         pc,entry,vector,successor,age,pause,ins[11:0],

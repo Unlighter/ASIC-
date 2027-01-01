@@ -132,7 +132,7 @@ def bench(name,stream):
         io = """wire owns,clear,cs,mosi,sck,fault,backup,used,commit;
     wire [7:0] cmd;
     wire [15:0] arg;
-    weave_flash dut(clk,v[3],v[2],v[1],v[0],owns,clear,cs,mosi,sck,
+    signum_flash dut(clk,v[3],v[2],v[1],v[0],owns,clear,cs,mosi,sck,
                     fault,backup,used,commit,cmd,arg);
     wire [32:0] observation={owns,clear,cs,mosi,sck,fault,backup,used,
                             commit,commit?{cmd,arg}:24'b0};"""
@@ -140,7 +140,7 @@ def bench(name,stream):
         io = """wire enabled;
     wire [3:0] events;
     wire [15:0] reply;
-    weave_wire dut(clk,v[28],v[27],v[26],v[25:24],v[23:16],v[15:0],enabled,events,reply);
+    signum_wire dut(clk,v[28],v[27],v[26],v[25:24],v[23:16],v[15:0],enabled,events,reply);
     wire [20:0] observation={enabled,events,reply};"""
     data = list(stream)
     (out/"stim.hex").write_text("".join(f"{v:08x}\n" for v in data))

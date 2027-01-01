@@ -12,7 +12,7 @@
 // The SPI host owns an idle store unless it explicitly grants the
 // preceding engine a single bounded upload. No running store is writable.
 `default_nettype none
-module weave_station (
+module signum_station (
     input wire clk, reset, accept, selected, group_start, stop,
     input wire [7:0] command,
     input wire [15:0] value,
@@ -90,7 +90,7 @@ module weave_station (
             pending_word <= word;
         end
     end
-    rivet_bank store(clk,pending && !reset,pending ? pending_address : address,pending_word,ins);
+    signum_bank store(clk,pending && !reset,pending ? pending_address : address,pending_word,ins);
     always @(posedge clk) begin
         if (reset) begin
             length <= 0;
@@ -108,7 +108,7 @@ module weave_station (
             if (start || stop || (host && cmd==1)) grant <= 0;
         end
     end
-    weave_engine engine(
+    signum_engine engine(
         clk,reset,start,stop,entry,vector,inputs,incoming,length,rx_valid,tx_free,
         writable,launchable,ins,value[2:0],address,outgoing,debug,
         send_byte,receive_byte,stage,release_peer,patch,active,handling,

@@ -67,8 +67,8 @@ def extract(module, path, inputs, regs, outputs):
 
 
 print("import Std\nnamespace Boot\nset_option maxRecDepth 16000\nset_option maxHeartbeats 80000000\nnoncomputable section")
-extract("weave_crc2", "wire", "crc pair", "", "folded")
-extract("weave_flash", "flash", "reset strap miso rejected",
+extract("signum_crc2", "wire", "crc pair", "", "folded")
+extract("signum_flash", "flash", "reset strap miso rejected",
         "state idle phase index left shift crc residue mask write sck fault backup used",
         "owns clear select_n mosi sck fault backup used commit command value")
 print(Path("formal/Boot.lean").read_text())

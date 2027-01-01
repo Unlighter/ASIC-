@@ -40,13 +40,13 @@
  *   uio[5:4]      C                 uio[7:6]   D / symbol input
  *
  * The receiver disables both D output drivers while it owns uio[7:6].
- * See docs/info.md for reset and wiring, docs/weave2.md for commands.
+ * See docs/info.md for reset and wiring, docs/isa.md for commands.
  */
 
 // Host SPI is sampled in the system clock domain. CS rising commits
 // exactly 32 clocks with a zero CRC-8 residue. All other frames are inert.
 `default_nettype none
-module tt_um_unlighter_weave2 (
+module tt_um_unlighter_signum (
     input wire [7:0] ui_in,
     output wire [7:0] uo_out,
     input wire [7:0] uio_in,
@@ -97,7 +97,7 @@ module tt_um_unlighter_weave2 (
     wire [3:0] events, prepared;
     wire boot_rejected;
     wire enabled;
-    weave_flash loader(
+    signum_flash loader(
         clk,reset,ui_in[0],probe[0],boot_rejected,
         owns,clear,select_n,tx,serial,fault,backup,used,commit,boot_op,boot_value
     );
@@ -105,7 +105,7 @@ module tt_um_unlighter_weave2 (
     wire accept = owns ? commit : host_accept;
     wire [7:0] command = owns ? boot_op : packet[31:24];
     wire [15:0] data = owns ? boot_value : packet[23:8];
-    weave_wire receiver(
+    signum_wire receiver(
         clk,restart,accept,probe[4],sync[7:6],command,data,enabled,events,wire_reply
     );
     wire [3:0] local_input = enabled ? events : probe[3:0];
@@ -135,11 +135,11 @@ module tt_um_unlighter_weave2 (
         wire [3:0] pads;
         assign uio_out[2*n+:2] = pads[1:0];
         assign drivers[2*n+:2] = pads[3:2];
-        weave_slot inbox(
+        signum_slot inbox(
             clk,restart || (accept && flush),push[PREV],pop[n],
             outgoing[PREV],full[n],mail[n]
         );
-        weave_station core(
+        signum_station core(
             clk,restart,accept,command[7:4]==n,accept && launch && mask[n],
             host_accept && stop && packet[8+n],command,data,
             {marker[PREV],probe[4],local_input[n],sync[2*n+:2]},mail[n],

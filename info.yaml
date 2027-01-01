@@ -9,9 +9,9 @@ project:
   author: "Unlighter"
   description: "Four programmable protocol engines with traps and private SRAM"
   language: "Verilog"
-  clock_hz: 50000000
+  clock_hz: 65000000
   tiles: "8x4"
-  top_module: "tt_um_unlighter_weave2"
+  top_module: "tt_um_unlighter_signum"
   source_files:
     - "control.v"
     - "engine.v"

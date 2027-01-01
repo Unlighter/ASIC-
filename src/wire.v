@@ -11,14 +11,14 @@
 // The receiver consumes one aligned pair on each valid clock.
 // Table rows are {reject, emit, next state}. CRC covers payload plus FCS.
 `default_nettype none
-module weave_crc2(input wire [31:0] crc, input wire [1:0] pair,
+module signum_crc2(input wire [31:0] crc, input wire [1:0] pair,
                  output wire [31:0] folded);
     localparam POLY = 32'hedb88320;
     wire [31:0] first = {1'b0,crc[31:1]} ^ ({32{crc[0]^pair[0]}} & POLY);
     assign folded = {1'b0,first[31:1]} ^ ({32{first[0]^pair[1]}} & POLY);
 endmodule
 
-module weave_wire (
+module signum_wire (
     input wire clk, reset, accept, valid,
     input wire [1:0] pair,
     input wire [7:0] command,
@@ -91,7 +91,7 @@ module weave_wire (
     wire [15:0] compare = first_field ? pattern : field;
     wire bad_field = mode[3] && (first_field || remaining!=0) && symbol!=compare[1:0];
     wire [31:0] folded;
-    weave_crc2 update(crc,symbol,folded);
+    signum_crc2 update(crc,symbol,folded);
     wire [5:0] verdict = errors |
         {1'b0,1'b0,mode[3] && (count<=offset || remaining!=0),
          mode[2] && crc!=32'hdebb20e3,limit!=0 && count!=limit,mode[1] && count<32};
