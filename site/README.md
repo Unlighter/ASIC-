@@ -23,6 +23,12 @@ The full die opens with every layer visible. The [Metal 2 preset](https://unligh
 
 The archived build #23 [cell drawing](cells.py) crops a group of placed cells and enlarges the same inverter instance on the right. Its input and output positions come from the pin labels in the IHP cell. The optional local WebP in `build/` uses the same projection and layer ordering as the viewer. Chromium versions, fonts and image codecs can affect preview pixels.
 
+## Check the figures before rebuilding
+
+Run `make figures` from the repository root with Python 3.11. The check reads the [Surfer presets](../tools/scope.py) and VCD files to compare the visible edges with the six annotated plots. It also checks each square in the UART chart against [the recorded sweep](../evidence/margin.json).
+
+The three bridge views share a recording. For example, the byte received on MISO in the [SPI view](../docs/traces/spi.svg) leaves on UIO5 in the [UART view](../docs/traces/uart.svg). The [laptop guide](../docs/laptop.md#match-the-two-time-scales) shows how to line up their cycle numbers with the picosecond axis in Surfer.
+
 ## Regenerate the waveform plots
 
 ```sh
