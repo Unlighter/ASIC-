@@ -30,6 +30,27 @@ Slew measures how quickly a signal changes. A circuit can have positive timing m
 
 [Summary](../evidence/signum65/summary.rpt) · [Fast](../evidence/signum65/nom_fast_1p32V_m40C-checks.rpt) · [Typical](../evidence/signum65/nom_typ_1p20V_25C-checks.rpt) · [Slow](../evidence/signum65/nom_slow_1p08V_125C-checks.rpt)
 
+## Power at 65 MHz
+
+The [Tiny Tapeout archive](../evidence/signum65/tt_submission.zip) gives an estimated total of **17.16 mW**. Internal cell activity accounts for 14.49 mW, switching for 2.63 mW and leakage for 0.04 mW. These are model estimates. Workload and operating conditions affect the result.
+
+To inspect the numbers, run the following from the repository root. The metrics file stores power in watts.
+
+```sh
+python3 - <<'PYTHON'
+import csv
+from zipfile import ZipFile
+
+with ZipFile("evidence/signum65/tt_submission.zip") as archive:
+    data = archive.read("tt_submission/stats/metrics.csv").decode()
+for name, value in csv.reader(data.splitlines()):
+    if name.startswith("power__") and name.endswith("__total"):
+        print(name, round(1000 * float(value), 2), "mW")
+PYTHON
+```
+
+The [50 MHz activity experiment](experiments.md#power-and-activity) measures a different quantity. It counts transitions on selected wires during a UART workload.
+
 ## What changed in the final route?
 
 [Build #26](https://github.com/Unlighter/Signum/actions/runs/53134068590) met setup and hold with the artwork removed. However, the slow model flagged [seven pins on three nets](../evidence/signum65/before-slew.csv). Two of those pins also exceeded the typical-corner limit. The worst slow-corner transition was 1.656 ns against a 0.750 ns limit.

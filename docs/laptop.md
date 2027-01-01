@@ -38,6 +38,12 @@ Run one command at a time. Close the window to return to the prompt.
 
 The launcher extracts the VCD files and writes a command file for each view in `build/scope/`. A VCD records value changes. A SUCL file tells Surfer which signals and time range to display. Use `python3 tools/scope.py` without arguments to prepare all files without opening the viewer. You can also drag a VCD into Surfer, expand its scope and double-click the signals you want. To save your own picture, use your operating system’s window capture shortcut.
 
+### Match the two time scales
+
+Open the [SPI plot](traces/spi.svg) and compare it with the SPI preset in Surfer. Both show the same four wires. The plot adds the bit numbers above the signals. In the [UART plot](traces/uart.svg), look for the start of the reply at cycle 10,075. At 50 MHz each cycle takes 20,000 ps, so the falling edge appears at 201,500,000 ps in Surfer. The SPI, UART and I²C presets all select different wires from `bridge.vcd`.
+
+Use `make figures` from the repository root to check the plotted edges against the VCD files. This check needs only Make and Python. It also compares the colors and labels in the [UART timing sweep](uart-margin.svg) with the recorded decisions.
+
 ### Recreate the measurements
 
 For the **65 MHz RTL** example install [Icarus Verilog](https://steveicarus.github.io/iverilog/). Make sure both `iverilog` and `vvp` are on your PATH. Run the following to compile the current source, load the four programs over simulated SPI and check all 802 samples.
@@ -55,7 +61,7 @@ The other six windows come from the **archived 50 MHz reference netlist**. USB r
 Install [KLayout](https://www.klayout.de/build.html). For interactive viewing you only need the OASIS file and a layer preset. OASIS and GDS are two formats for the shapes of the same routed design. A layer preset changes which shapes you see and how the viewer draws them.
 
 1. Choose **File → Open** and select [Signum.oas](../evidence/signum65/Signum.oas). The top cell is `tt_um_unlighter_signum`.
-2. Show the full hierarchy with the ***** key. Press **F** to fit the die in the window. Four large rectangles in two pairs are the station memories.
+2. Show the full hierarchy with the `*` key. Press **F** to fit the die in the window. Four large rectangles in two pairs are the station memories.
 3. Choose **File → Load Layer Properties**. Open [routing.lyp](klayout/routing.lyp) for the violet wiring view or [mono.lyp](klayout/mono.lyp) for grayscale. In the Layers panel, toggle Metal 4 to see the tracks below the supply stripes. Zoom in with the mouse wheel.
 4. Load [cells.lyp](klayout/cells.lyp) to inspect the transistors, contacts and first metal layer. For the rows shown below, zoom to the area around **930.240 µm, 474.475 µm**. The rectangle in the screenshot spans 30 × 17 µm.
 5. In the Cells panel, find `sg13cmos5l_xor2_1`, open it as the new top cell and fit the view again. This shows one two-input XOR from the IHP library, without the wires placed over it by the router. Reopen `tt_um_unlighter_signum` to return to the whole die.

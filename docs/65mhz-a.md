@@ -18,7 +18,7 @@ Both 65 MHz runs used Tiny Tapeout’s [ttihp27a workflow](https://github.com/Un
 
 Only [src/config.json changed between A and B](https://github.com/Unlighter/Signum/compare/9431e8e3bfde1cb3569b394851a5877eef501f1c...83e1089a54efd769bca8c242dcafc018a7717049). A uses 46% target placement density, shorter wire limits, 36% slew repair margins and 0.26/0.30 ns placement and global routing hold targets. B uses 44% density, longer wire limits, 20/24% slew repair margins and 0.23/0.27 ns hold targets. The setup repair targets are 4.5 and 3.8 ns respectively. These guide optimization. The final timing checks use the same clock and uncertainty.
 
-B has 54 ps more hold margin. A improves hold by 129 ps over the 60 MHz portrait while leaving 895 ps more setup margin and 64 fewer slow-corner violations than B. A is the reference archive for subsequent electrical checks. **Use commit 9431e8e for A.** The experiment branch tip is B. The repository root keeps the 50 MHz v2.0.0 design so that the [post-release trials](experiments.md) remain reproducible.
+B has 54 ps more hold margin. A improves hold by 129 ps over the 60 MHz portrait while leaving 895 ps more setup margin and 64 fewer slow-corner violations than B. A is the reference archive for subsequent electrical checks. **Use commit 9431e8e for A.** The experiment branch tip is B. The [v2.0.0 tag](https://github.com/Unlighter/Signum/tree/v2.0.0) preserves the 50 MHz design for the [post-release trials](experiments.md). The repository root now contains [build #28](signum65.md).
 
 ## What the official flow checked
 
