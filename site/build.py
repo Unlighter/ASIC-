@@ -25,6 +25,9 @@ TRACE = Path("build/bench/replay-rtl")
 
 def render():
     stack.generate()
+    shutil.copy("build/layout/signum65/Signum65-Layout.html", ROOT/"signum65.html")
+    shutil.copy("evidence/signum65/Signum.oas", ROOT/"signum65.oas")
+    shutil.copy("docs/signum-layout.png", ROOT)
     shutil.copytree("docs/traces", ROOT/"traces", dirs_exist_ok=True)
     shutil.copy("docs/signum-cells.svg", ROOT)
     shutil.copy(LAYOUT/"Portrait65-Clean-Layout.html", ROOT/"portrait65.html")

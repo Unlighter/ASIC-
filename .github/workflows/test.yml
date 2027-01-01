@@ -135,6 +135,8 @@ jobs:
       - run: pip install gdstk==1.0.3 numpy
       - name: Match the archived inputs to the root, then replay the studio examples and bridge
         run: |
+          python3 bench/plain65.py --strict
+          python3 bench/test_plain65.py
           python3 signum/v2/release.py
           python3 signum/v2/gates.py
           python3 site/waveforms.py --check

@@ -32,11 +32,11 @@ def require(condition, message):
 
 
 def read_evidence(svg):
-    root = EVIDENCE / "65mhz-clean"
+    root = EVIDENCE / "signum65"
     receipt = json.loads((root / "origin.json").read_bytes())
     run = receipt["commit_id"]
-    require(run["commit"] == "af05833730e8fecdb517eb91329c4edd82a98581"
-            and run["workflow_url"] == "https://github.com/Unlighter/ASIC-/actions/runs/52841619754",
+    require(run["commit"] == "46fd5279043b873681b698202bb6ca679c4341af"
+            and run["workflow_url"] == "https://github.com/Unlighter/Signum/actions/runs/53157859921",
             "unexpected build for the map")
     path = root / "tt_submission.zip"
     require("sha256:" + sha256(path.read_bytes()).hexdigest()
@@ -53,6 +53,9 @@ def read_evidence(svg):
                 f"{key} contains unsuccessful cases")
         require(len(names) == len(set(names)) == count, f"{key} test inventory")
         require(svg[key].strip() == f"{count}/{count} {description}", f"refresh {key} in README")
+        if key == "gates":
+            require({"four_uart_channels", "modbus_bad_crc_then_retry"} <= set(names),
+                    "missing highlighted gate tests")
         stats[key] = names
     with ZipFile(path) as archive:
         files = archive.read("tt_submission/stats/metrics.csv").decode().splitlines()
@@ -63,8 +66,7 @@ def read_evidence(svg):
         require(build["CLOCK_PERIOD"] == 15.384 and build["MAX_TRANSITION_CONSTRAINT"] == 0.75,
                 "expected the 65 MHz build with a 750 ps transition limit")
     require("65 MHz" in svg["flow"] and run["commit"][:7] in svg["rtl"], "refresh map revision")
-    # Validate the historical URL above, but link to the repository's current name.
-    stats["url"] = run["workflow_url"].replace("/Unlighter/ASIC-/", "/Unlighter/Signum/")
+    stats["url"] = run["workflow_url"]
     stats["commit"] = run["commit"]
     stats["timing"] = []
     stats["limits"] = []

@@ -2,27 +2,26 @@
 
 Run `make site` from the repository root. Use Python 3.11 with gdstk 1.0.3, NumPy, Pillow and Playwright 1.55.0. Install Icarus, sigrok-cli and Chromium or Google Chrome on PATH. The [workflow](../.github/workflows/pages.yml) contains the exact steps. The self-contained output is in `build/pages`. For a local server run `python3 -m http.server --directory build/pages`.
 
-The builder checks trace digests and reads the 50 MHz release and both 60 and 65 MHz artwork archives. The 65 MHz layer explorer has 13 visibility controls. The original layout inspectors remain available. Each artwork viewer opens directly on the Metal2 portrait. The 50 MHz viewer starts at the supply trunks. The experimental portrait is separate from the released layout. The Pages version of the studio appends 60 and 65 MHz four-transmitter demos to the 20 original presets. The released studio remains independently reproducible. Replace `site/logo.svg` to change the project mark.
+The builder checks trace digests and reads the current four-memory 65 MHz layout, the 50 MHz release and both 60 and 65 MHz artwork archives. The 65 MHz layer explorer has 13 visibility controls. The original layout inspectors remain available. Each artwork viewer opens directly on the Metal2 portrait. The 50 MHz viewer starts at the supply trunks. The experimental portrait is separate from the released layout. The Pages version of the studio appends 60 and 65 MHz four-transmitter demos to the 20 original presets. The released studio remains independently reproducible. Replace `site/logo.svg` to change the project mark.
 
 [The live site](https://unlighter.github.io/Signum/) is served from the root of the gh-pages branch. A relevant push to main builds and tests a Pages artifact. To publish a checked build with the current source setting, copy the contents of build/pages into a clean checkout of gh-pages, commit the changes and push. If the repository switches its source to GitHub Actions, the workflow deploys the artifact directly. The offline ZIP needs no hosted scripts or analytics. The external repository, viewer and release downloads still require a connection.
 
 ## Rebuild the illustrations
 
-Run these commands from the repository root after installing the site dependencies. The first two commands rebuild the 65 MHz geometry. The rest generate the cell illustration, the complete site and the README previews.
+Run these commands from the repository root after installing the site dependencies. The first two commands rebuild the 65 MHz geometry. The remaining commands build the site and optional local previews. The README uses separate [KLayout exports](../docs/laptop.md#export-the-four-pictures).
 
 ```sh
-python3 tools/layout.py --clean65
-python3 test/layout_check.py --clean65
-python3 site/cells.py
+python3 tools/layout.py --plain65
+python3 test/layout_check.py --plain65
 make site
 python3 site/preview.py
 ```
 
-The [geometry builder](stack.py) checks the GDS hash for build #23. It uses the seven verified metal and via drawings, plus active, gate poly, contacts, instance boundaries and top-level pins. The 36 full-height Metal4 supply rails are split out for independent visibility. The preview uses coverage images. At 12× zoom the full viewer fetches compressed rectangles with integer nanometre coordinates. Vertical spacing is adjustable for inspection and has no physical scale. The compact view on the homepage uses the overview images.
+The [geometry builder](stack.py) checks the GDS hash for build #28. It uses the seven verified metal and via drawings, plus active, gate poly, contacts, instance boundaries and top-level pins. The 36 full-height Metal4 supply rails are split out for independent visibility. The preview uses coverage images. At 12× zoom the full viewer fetches compressed rectangles with integer nanometre coordinates. Vertical spacing is adjustable for inspection and has no physical scale. The compact view on the homepage uses the overview images.
 
-The full die opens with every layer visible. The [Metal 2 portrait](https://unlighter.github.io/Signum/stack.html#portrait) preset isolates the routed Metal2 drawing and centers the camera on the macro bounds from the GDS. SRAM labels are optional.
+The full die opens with every layer visible. The [Metal 2 preset](https://unlighter.github.io/Signum/stack.html#wiring) isolates the second metal level. The [logic preset](https://unlighter.github.io/Signum/stack.html#logic) centers the view on the same XOR gate as the KLayout instructions. SRAM labels are optional.
 
-[The cell drawing](cells.py) crops a group of placed cells and enlarges the same inverter instance on the right. Its input and output positions come from the pin labels in the IHP cell. The animated WebP uses the same projection and layer ordering as the viewer. Chromium versions, fonts and image codecs can affect preview pixels.
+The archived build #23 [cell drawing](cells.py) crops a group of placed cells and enlarges the same inverter instance on the right. Its input and output positions come from the pin labels in the IHP cell. The optional local WebP in `build/` uses the same projection and layer ordering as the viewer. Chromium versions, fonts and image codecs can affect preview pixels.
 
 ## Regenerate the waveform plots
 

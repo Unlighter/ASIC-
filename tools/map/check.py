@@ -108,16 +108,17 @@ def exercise(page):
     canvas = page.locator("#canvas")
     inspect_sheets(page)
     page.click("#fit")
-    assert page.locator("#workflow").get_attribute("href").endswith("/runs/52841619754")
+    assert page.locator("#workflow").get_attribute("href").endswith("/runs/53157859921")
     for key, count in (("gates",33), ("precheck",10), ("timing",3), ("layout",6), ("limits",3)):
         page.locator(f'[data-node="{key}"]').click()
         assert page.locator("#detail li, #detail tbody tr").count() == count, key
         assert page.locator("#inspect").is_hidden()
         if key == "timing":
-            assert "+1.801" in page.inner_text("#detail") and "+0.143" in page.inner_text("#detail")
+            assert "+1.299" in page.inner_text("#detail") and "+0.128" in page.inner_text("#detail")
         if key == "limits":
-            assert "19 slow-corner pins" in page.inner_text("#detail")
-            assert page.locator("#detail td").all_text_contents()[9:] == ["0", "0", "0"]
+            assert "0.75 ns" in page.inner_text("#detail")
+            cells = page.locator("#detail td").all_text_contents()
+            assert [cells[i:i+3] for i in (1,5,9)] == [['0', '0', '0'], ['0', '0', '0'], ['0', '0', '0']]
     page.select_option("#sheet","chip")
     page.locator('[data-node="b"]').press("Enter")
     assert "Station B" in page.inner_text("#title")

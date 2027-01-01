@@ -14,6 +14,7 @@ on:
       - 'docs/uart-margin.svg'
       - 'docs/signum-sram.jpg'
       - 'docs/signum-cells.svg'
+      - 'docs/signum-layout.png'
       - 'docs/traces/**'
       - 'tools/layout.py'
       - 'tools/portrait.py'

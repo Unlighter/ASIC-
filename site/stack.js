@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Aditya Bhoj
  * SPDX-License-Identifier: Apache-2.0
  *
- * Signum - Orthographic die viewer and deterministic README camera path.
+ * Signum - Orthographic die viewer and deterministic camera path.
  */
 "use strict";
 const $ = id => document.getElementById(id);
@@ -166,7 +166,7 @@ function substrate(z) {
   transform(m);
   ctx.save();
   ctx.shadowColor="#000b";ctx.shadowBlur=26;ctx.shadowOffsetY=14;
-  ctx.fillStyle="#070e1a";ctx.fillRect(0,0,W,H);ctx.restore();
+  ctx.fillStyle="#101010";ctx.fillRect(0,0,W,H);ctx.restore();
   const corners=[[0,0],[W,0],[W,H],[0,H],[0,0]];
   const floor=project(z-21);
   ctx.resetTransform();
@@ -175,11 +175,11 @@ function substrate(z) {
     const c=projectPoint(floor,...corners[i+1]),d=projectPoint(floor,...corners[i]);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
     ctx.lineTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.closePath();
-    ctx.fillStyle=i%2 ? "#4d657a" : "#263b51";ctx.fill();
+    ctx.fillStyle=i%2 ? "#656565" : "#393939";ctx.fill();
   }
   transform(m);
-  ctx.fillStyle="#0b1723";ctx.fillRect(0,0,W,H);
-  ctx.lineWidth=1.5/scale;ctx.strokeStyle="#6f8ca4";ctx.strokeRect(0,0,W,H);
+  ctx.fillStyle="#0b0b0b";ctx.fillRect(0,0,W,H);
+  ctx.lineWidth=1.5/scale;ctx.strokeStyle="#888888";ctx.strokeRect(0,0,W,H);
 }
 
 function paint(l,z) {
@@ -204,8 +204,8 @@ function shine() {
   if (!$("lighting").checked || cam.zoom>4 || !visible.size) return;
   const x=W*(.38+Math.sin(rad(cam.az))*.4);
   const g=ctx.createLinearGradient(x-1000,0,x+1000,H);
-  for(const [n,c] of [[0,"#00122d67"],[.25,"#83d3ff0a"],[.43,"#ccf3ff31"],
-                      [.57,"#6996ba09"],[.81,"#0a0a2529"],[1,"#8dccf223"]])g.addColorStop(n,c);
+  for(const [n,c] of [[0,"#11111167"],[.25,"#d0d0d00a"],[.43,"#eeeeee31"],
+                      [.57,"#99999909"],[.81,"#12121229"],[1,"#cccccc23"]])g.addColorStop(n,c);
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 }
 
@@ -270,16 +270,15 @@ function topView() {
 function split() {cam={...initial(),az:-5,tilt:78,gap:91};}
 const presets={
   top:topView,
-  portrait:()=>{
+  wiring:()=>{
     topView();
-    const [[x,y],[u,v]]=geometry.center;
-    Object.assign(cam,{zoom:.85*H/(v-y),x:(x+u)/2,y:H-(y+v)/2});
+    Object.assign(cam,{zoom:5,x:W/2,y:H/2});
     isolate(layers.find(l=>l.key==="metal2"));
   },
   explode:()=>{if(cam.gap)cam=initial();else split();},
   logic:()=>{
     reset();topView();
-    Object.assign(cam,{zoom:88,x:605.52,y:H-364.68});
+    Object.assign(cam,{zoom:88,x:geometry.gate[0],y:H-geometry.gate[1]});
     for(const l of layers)if(l.index>4)visible.delete(l);
     layerButtons();
   },

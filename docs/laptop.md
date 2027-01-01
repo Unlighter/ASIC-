@@ -49,3 +49,43 @@ python3 tools/scope.py --check
 The check compares the actual pin values with the expected two frames and compares the PC and pin trace with the saved VCD. Zero on this time axis is the first sample after group launch. For your own experiments, `--capture` overwrites the local copy of `docs/traces/uart65.vcd`.
 
 The other six windows come from the **archived 50 MHz reference netlist**. USB runs at its own 48 or 24 MHz clock. To regenerate them on Linux or WSL, install Icarus, curl and sigrok-cli, then follow the [gate replay instructions](../site/README.md#regenerate-the-waveform-plots). The [processor proof](verification.md#proof-boundaries), functional simulations and static timing checks answer different questions. None measures a fabricated chip.
+
+## Open the chip in KLayout
+
+Install [KLayout](https://www.klayout.de/build.html). For interactive viewing you only need the OASIS file and a layer preset. OASIS and GDS are two formats for the shapes of the same routed design. A layer preset changes which shapes you see and how the viewer draws them.
+
+1. Choose **File → Open** and select [Signum.oas](../evidence/signum65/Signum.oas). The top cell is `tt_um_unlighter_signum`.
+2. Show the full hierarchy with the ***** key. Press **F** to fit the die in the window. Four large rectangles in two pairs are the station memories.
+3. Choose **File → Load Layer Properties**. Open [routing.lyp](klayout/routing.lyp) for the violet wiring view or [mono.lyp](klayout/mono.lyp) for grayscale. In the Layers panel, toggle Metal 4 to see the tracks below the supply stripes. Zoom in with the mouse wheel.
+4. Load [cells.lyp](klayout/cells.lyp) to inspect the transistors, contacts and first metal layer. For the rows shown below, zoom to the area around **930.240 µm, 474.475 µm**. The rectangle in the screenshot spans 30 × 17 µm.
+5. In the Cells panel, find `sg13cmos5l_xor2_1`, open it as the new top cell and fit the view again. This shows one two-input XOR from the IHP library, without the wires placed over it by the router. Reopen `tt_um_unlighter_signum` to return to the whole die.
+
+The four memory blocks each hold 256 instructions of 32 bits. The violet and blue lines mark different levels of wiring. Vias join two adjacent levels. At this scale many tracks fall within one screen pixel, so use the layout file to inspect a particular connection.
+
+[![Routing and four memories](klayout/routing.png)](klayout/routing.png)
+
+| Placed logic near the selected gate | XOR cell by itself |
+|---|---|
+| ![Rows of IHP cells in the routed design](klayout/rows.png) | ![IHP two-input XOR](klayout/xor.png) |
+
+In the close-ups, green is active silicon, orange is gate polysilicon, pale yellow marks contacts and blue is Metal 1. The XOR output is high when exactly one input is high. The IHP standard-cell geometry is from the [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK), Apache 2.0.
+
+### Export the four pictures
+
+The checked-in PNGs are KLayout exports. You can produce them without opening the desktop app. These commands create an isolated Python environment on Linux or macOS.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install klayout==0.30.5
+.venv/bin/python tools/layout_views.py
+```
+
+On Windows use PowerShell in the repository folder.
+
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\python.exe -m pip install klayout==0.30.5
+.venv\Scripts\python.exe tools\layout_views.py
+```
+
+The [exporter](../tools/layout_views.py) prints the input checksum, cell name and coordinates. It writes `mono.png`, `routing.png`, `rows.png`, `xor.png` and the three layer presets under `build/klayout/`. It opens the chip read-only. You can change the palette in a copy of the script without changing the design or its timing.

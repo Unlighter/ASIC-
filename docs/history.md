@@ -1,6 +1,8 @@
 # Signum development history
 
-The [current Signum source](../src/top.v) targets 65 MHz without an artwork macro. Two historical builds remain available for reproducing experiments. [Build #23](65mhz.md) is the 65 MHz layout. [v2.0.0](architecture.md#archived-50-mhz-release) records the 50 MHz baseline used for the programming experiments.
+[Signum build #28](signum65.md) uses the current four-SRAM design at 65 MHz. [Build #23](65mhz.md) was a separate 65 MHz route with a fifth, decorative macro. [v2.0.0](architecture.md#archived-50-mhz-release) records the 50 MHz baseline used for the programming experiments.
+
+A GitHub link containing `/tree/` and a commit hash opens the files as they were on that date. Renaming a repository cannot change those files without changing the commit hash. Start from [main](https://github.com/Unlighter/Signum) for the latest documentation or the [exact build source](https://github.com/Unlighter/Signum/tree/46fd5279043b873681b698202bb6ca679c4341af) to reproduce the current chip.
 
 The layout, testbench and reports must agree on the physical cell names. Original tool logs, receipts and tagged source therefore retain the identifiers recorded at build time. The [archive checker](../tools/frozen.py) maps today's paths back to the released files before verifying their hashes.
 

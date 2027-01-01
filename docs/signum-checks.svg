@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" data-sheet="checks" viewBox="0 0 1142 861" width="1142" height="861" font-family="Arial, Liberation Sans, sans-serif" font-size="17" text-anchor="middle" fill="#dedede">
-<title>Signum · Build #23 · 65 MHz</title>
+<title>Signum · Build #28 · 65 MHz</title>
 <defs>
 <marker id="checks-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 5L0 10Z" fill="#c6c9cd"/></marker>
 </defs>
@@ -11,8 +11,8 @@
 <path data-from="sim" data-to="cases" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M486 60H578" marker-end="url(#checks-arrow)"/>
 <path data-from="flow" data-to="net" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M486 382H512Q520 382 520 374V226Q520 218 528 218H578" marker-end="url(#checks-arrow)"/>
 <path data-from="net" data-to="gates" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 204H829Q837 204 837 196V133Q837 125 845 125H888" marker-end="url(#checks-arrow)"/>
-<path data-from="net" data-to="delay" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 218H888" marker-end="url(#checks-arrow)"/>
-<path data-from="net" data-to="buffers" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 232H829Q837 232 837 240V300Q837 308 845 308H888" marker-end="url(#checks-arrow)"/>
+<path data-from="net" data-to="uart" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 218H888" marker-end="url(#checks-arrow)"/>
+<path data-from="net" data-to="retry" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 232H829Q837 232 837 240V300Q837 308 845 308H888" marker-end="url(#checks-arrow)"/>
 <path data-from="flow" data-to="route" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M486 400H542Q550 400 550 408V482Q550 490 558 490H578" marker-end="url(#checks-arrow)"/>
 <path data-from="route" data-to="precheck" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 472H829Q837 472 837 464V404Q837 396 845 396H888" marker-end="url(#checks-arrow)"/>
 <path data-from="route" data-to="layout" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 490H888" marker-end="url(#checks-arrow)"/>
@@ -22,7 +22,7 @@
 <path data-from="sta" data-to="limits" fill="none" stroke="#c6c9cd" stroke-width="1.25" d="M786 724H829Q837 724 837 732V772Q837 780 845 780H888" marker-end="url(#checks-arrow)"/>
 <g data-node="rtl"><rect x="26" y="143" width="176" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
 <text x="114" y="176">Signum RTL</text>
-<text x="114" y="198">af05833</text>
+<text x="114" y="198">46fd527</text>
 </g>
 <g data-node="config"><rect x="26" y="377" width="176" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
 <text x="114" y="410">Physical constraints</text>
@@ -57,13 +57,13 @@
 <g data-node="gates"><rect x="890" y="98" width="222" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
 <text x="1001" y="131">33/33 gate tests</text>
 </g>
-<g data-node="delay"><rect x="890" y="180" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
-<text x="1001" y="213">Slow-corner replay</text>
-<text x="1001" y="235">802 samples match</text>
+<g data-node="uart"><rect x="890" y="180" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="213">Four UARTs</text>
+<text x="1001" y="235">1 Mbaud each</text>
 </g>
-<g data-node="buffers"><rect x="890" y="270" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
-<text x="1001" y="303">5 buffers checked</text>
-<text x="1001" y="325">Logic matches #22</text>
+<g data-node="retry"><rect x="890" y="270" width="222" height="76" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
+<text x="1001" y="303">Modbus recovery</text>
+<text x="1001" y="325">Bad CRC then retry</text>
 </g>
 <g data-node="precheck"><rect x="890" y="369" width="222" height="54" fill="#212121" stroke="#9c9c9c" stroke-width="1.25"/>
 <text x="1001" y="402">10/10 prechecks</text>

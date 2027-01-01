@@ -10,7 +10,9 @@ The [root project](../info.yaml) targets 65 MHz with four SRAMs and no artwork. 
 
 ### Physical evidence
 
-[Build #23](65mhz.md#official-checks) passed 10 prechecks and 33 functional gate cases. Its worst setup and hold margins at 65 MHz were +1.801 ns and +0.143 ns. [Explore the 65 MHz layout](https://unlighter.github.io/Signum/portrait65.html).
+[Build #28](signum65.md) is the four-memory design. It passed 10 prechecks and 33 functional gate cases. Its worst setup and hold margins were +1.299 ns and +0.128 ns. All three corners meet the 0.75 ns transition constraint, fanout and capacitance limits.
+
+The earlier [build #23](65mhz.md#official-checks) passed 10 prechecks and 33 functional gate cases. Its worst setup and hold margins at 65 MHz were +1.801 ns and +0.143 ns. [Explore the archived 65 MHz layout](https://unlighter.github.io/Signum/portrait65.html).
 
 ### Archived 50 MHz release
 

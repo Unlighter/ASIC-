@@ -1,6 +1,8 @@
 # Gate-level regression
 
-The [65 MHz build #23](65mhz.md) passed [all 33 official gate cases](../evidence/65mhz-clean/gates.xml) with zero skips. The [earlier 65 MHz layout A](65mhz-a.md) also [passed all 33](../evidence/65mhz/gates.xml). The original 50 and 60 MHz netlists passed all 33 in local replays. Each test uses the external pins and a program loaded over SPI or flash. The 50 and 60 MHz Tiny Tapeout jobs ran 13 of those tests. Their archived XML and the v2.0.0 hardware inputs remain unchanged.
+The [current four-memory layout](signum65.md) passed [33 of 33 gate tests](../evidence/signum65/gates.xml) in Tiny Tapeout build #28.
+
+The [archived 65 MHz build #23](65mhz.md) passed [all 33 official gate cases](../evidence/65mhz-clean/gates.xml) with zero skips. The [earlier 65 MHz layout A](65mhz-a.md) also [passed all 33](../evidence/65mhz/gates.xml). The original 50 and 60 MHz netlists passed all 33 in local replays. Each test uses the external pins and a program loaded over SPI or flash. The 50 and 60 MHz Tiny Tapeout jobs ran 13 of those tests. Their archived XML and the v2.0.0 hardware inputs remain unchanged.
 
 | Chip | Original action | Expanded functional replay |
 |---|---|---|

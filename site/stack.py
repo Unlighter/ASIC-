@@ -3,7 +3,7 @@
 #
 # Signum - Build the layer atlas and zoom data from the checked 65 MHz layout.
 
-"""Build after tools/layout.py --clean65. No changes to GDS or OASIS."""
+"""Build after tools/layout.py --plain65. No changes to GDS or OASIS."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -15,10 +15,10 @@ import numpy as np
 from PIL import Image
 
 sys.path[:0] = ["tools", "bench"]
-from clean65 import GDS
+from plain65 import GDS, TOP
 from die import rectangles
 
-SOURCE = Path("build/layout/clean65")
+SOURCE = Path("build/layout/signum65")
 OUT = Path("build/pages")
 WIDTH, HEIGHT = 1724160, 710640  # nm
 
@@ -71,7 +71,13 @@ def generate():
     top, = gdstk.read_gds(chip).top_level()
     memories = [r.bounding_box() for r in top.references if r.cell_name.startswith("RM_IHP")]
     assert len(memories) == 4
-    mark, = [r.bounding_box() for r in top.references if "portrait" in r.cell_name]
+    assert top.name == TOP and not any("portrait" in r.cell_name for r in top.references)
+    # Pick the same unrotated XOR as the KLayout cell view, using GDS coordinates.
+    gates = [r.bounding_box() for r in top.references
+             if r.cell_name == "sg13cmos5l_xor2_1" and not r.x_reflection and not r.rotation]
+    centers = [((a+c)/2, (b+d)/2) for (a,b),(c,d) in gates]
+    gate = min(centers, key=lambda p: (p[0]-WIDTH/2000)**2 + (p[1]-HEIGHT/2000)**2)
+    print("XOR center (µm)", gate)
     specs = []
     OUT.mkdir(exist_ok=True, parents=True)
 
@@ -91,18 +97,18 @@ def generate():
                           alpha=weight, count=len(data)))
 
     bounds = drawing(top, 189, 4)
-    plane("cells", "Cell outlines", "189/4", "9eb5cf", .14, bounds)
+    plane("cells", "Cell outlines", "189/4", "bdbdbd", .14, bounds)
     for number, key, title, color, weight in [
-        (1, "active", "Active", "71ef69", .65),
-        (5, "poly", "Gate poly", "ff504c", .63),
-        (6, "contact", "Contacts", "ffe37a", .88),
+        (1, "active", "Active", "737373", .65),
+        (5, "poly", "Gate poly", "999999", .63),
+        (6, "contact", "Contacts", "e8e8e8", .88),
     ]:
         plane(key, title, f"{number}/0", color, weight, drawing(top, number))
 
     with np.load(SOURCE/"layers.npz") as layers:
-        assert sum(len(layers[k]) for k in layers.files) == 4464378
+        assert sum(len(layers[k]) for k in layers.files) == 4595599
         numbers = [8,19,10,29,30,49,50]
-        colors = ["166bff","00d7ff","00f2bf","ffdd00","ff126a","ff9460","b5ff12"]
+        colors = ["585858","808080","707070","bdbdbd","969696","dedede","efefef"]
         for i, key in enumerate(layers.files):
             kind = "Via" if i%2 else "Metal"
             data = layers[key]
@@ -115,11 +121,11 @@ def generate():
                 rails, data = data[mask], data[~mask]
             plane(kind.lower()+str(i//2+1), kind+" "+str(i//2+1), str(numbers[i])+"/0",
                   colors[i], [.96, .96, .76, .96, .97, .95, .96][i], data)
-    plane("rails", "Supply rails", "50/0", "ffcf53", .95, rails)
+    plane("rails", "Supply rails", "50/0", "fafafa", .95, rails)
     pins = [p for p in top.polygons if (p.layer,p.datatype)==(50,2)]
-    plane("pads", "Pin shapes", "50/2", "ff739c", 1., np.array(list(boxes(pins))))
+    plane("pads", "Pin shapes", "50/2", "ffffff", 1., np.array(list(boxes(pins))))
     meta = dict(sha=GDS, width=WIDTH/1000, height=HEIGHT/1000, layers=specs,
-                sram=sorted(memories), center=mark)
+                sram=sorted(memories), gate=gate)
     (OUT/"stack-data.js").write_text("const geometry = "+json.dumps(meta)+";\n")
 
 

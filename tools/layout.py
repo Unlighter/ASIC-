@@ -24,10 +24,15 @@ names = ["Metal1","Via1","Metal2","Via2","Metal3","Via3","Metal4"]
 colors = ["34618b","8bbde3","1cb29b","97ecdd","d7723f","ffd29e","edb642"]
 
 
-def extract(artwork=False, faster=False, clean65=False):
+def extract(artwork=False, faster=False, clean65=False, plain65=False):
     filename = "evidence/Signum-CMOS5L.zip"
     member = f"tt_submission/{RELEASE_TOP}.gds"
-    if faster or clean65:
+    if plain65:
+        sys.path.insert(0, "bench")
+        from plain65 import ARCHIVE, GDS, TOP
+        filename, expected = ARCHIVE, GDS
+        member = f"tt_submission/{TOP}.gds"
+    elif faster or clean65:
         sys.path.insert(0, "bench")
         if clean65:
             from clean65 import ARCHIVE, GDS
@@ -99,6 +104,8 @@ def archive(digest,arrays,name="Signum"):
     viewer = viewer.replace('windowAt("Rails",864,351)', 'windowAt("Supply trunks",866,351)')
     viewer = viewer.replace('windowAt("Signal paths",540,426)', 'windowAt("Array power",392,673)')
     viewer = viewer.replace('windowAt("Corner",1640,630)', 'windowAt("SRAM edge",1190,153)')
+    if name == "Signum65":
+        page = page.replace("Explore the SRAM tile", "Signum · 65 MHz · Four SRAMs")
     if name in ("Portrait", "Portrait65", "Portrait65-Clean"):
         mhz = 60 if name == "Portrait" else 65
         if name == "Portrait65-Clean":
@@ -181,8 +188,12 @@ if __name__=="__main__":
     build.add_argument("--portrait", action="store_true", help="extract the 60 MHz artwork build")
     build.add_argument("--65mhz", dest="faster", action="store_true", help="extract 65 MHz layout A")
     build.add_argument("--clean65", action="store_true", help="extract 65 MHz build #23")
+    build.add_argument("--plain65", action="store_true", help="extract 65 MHz Signum without artwork")
     args = cli.parse_args()
-    if args.clean65:
+    if args.plain65:
+        out, variant = Path("build/layout/signum65"), "Signum65"
+        colors = ["585858","808080","707070","bdbdbd","969696","dedede","efefef"]
+    elif args.clean65:
         out, variant = Path("build/layout/clean65"), "Portrait65-Clean"
     elif args.faster:
         out, variant = Path("build/layout/portrait65"), "Portrait65"
@@ -191,6 +202,6 @@ if __name__=="__main__":
     else:
         variant = "Signum"
     out.mkdir(parents=True, exist_ok=True)
-    digest, arrays = extract(args.portrait, args.faster, args.clean65)
+    digest, arrays = extract(args.portrait, args.faster, args.clean65, args.plain65)
     glb(digest, arrays, variant)
     archive(digest, arrays, variant)

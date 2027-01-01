@@ -14,3 +14,7 @@ evidence/65mhz-clean/*.rpt -text -whitespace
 evidence/65mhz-clean/*.oas binary
 evidence/65mhz-clean/*.xml -text -whitespace
 evidence/65mhz-clean/*.sdc -text -whitespace
+evidence/signum65/*.rpt -text -whitespace
+evidence/signum65/*.oas binary
+evidence/signum65/*.xml -text -whitespace
+evidence/signum65/*.sdc -text -whitespace

@@ -16,7 +16,7 @@ on:
       - lab/Signum-Map.zip
       - lab/Signum.html
       - tools/map/**
-      - evidence/65mhz-clean/**
+      - evidence/signum65/**
       - evidence/captures.json
       - .github/workflows/map.yml
 

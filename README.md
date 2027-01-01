@@ -1,4 +1,4 @@
-# Signum《西格纳姆》— New protocols on the same silicon 
+# Signum《西格纳姆》— New protocols on the same silicon
 
 <p>
   <a href="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml?query=branch%3Amain" title="Tiny Tapeout build on main"><img src="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml/badge.svg?branch=main" alt="Tiny Tapeout build on main"></a>
@@ -20,9 +20,9 @@ Four small processors, called **stations**, share the work. Each controls two pi
 
 A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’s open-source protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). The design occupies 8 × 4 Tiny Tapeout tiles on IHP’s 130 nm process. **Signum has not yet been fabricated.** The results below come from simulation, formal proofs and post-layout analysis.
 
-**Current design** · [Signum RTL](src/top.v) · [65 MHz constraints](src/config.json) · [Build status](https://github.com/Unlighter/Signum/actions/workflows/gds.yaml?query=branch%3Amain)
+**65 MHz** · [Source](https://github.com/Unlighter/Signum/tree/46fd5279043b873681b698202bb6ca679c4341af) · [Tiny Tapeout build #28](https://github.com/Unlighter/Signum/actions/runs/53157859921) · [Timing and tests](docs/signum65.md)
 
-The current layout targets 65 MHz with four SRAMs and no artwork. The [previous 65 MHz layout](docs/65mhz.md) passed timing, precheck and 33 gate tests with a fifth, decorative block. Removing it changes the routing, so those results apply only to that earlier build. The bridge captures below come from the original 50 MHz reference.
+The current four-memory layout meets setup and hold at 65 MHz in all three timing models. The electrical checks found no slew, fanout or capacitance violations. The original 50 MHz release supplies the bridge recording below.
 
 [Run four UARTs](https://unlighter.github.io/Signum/studio.html#21) · [Zoomable map](https://unlighter.github.io/Signum/map.html) · [Offline map and studio](lab/Signum-Map.zip)
 
@@ -214,34 +214,63 @@ The SPI, UART and I²C views share one [gate-level recording](signum/v2/gates.py
 
 ![Two Ethernet replays with and without an injected error](docs/traces/ethernet.svg)
 
-The USB and Ethernet examples exercise the [digital interface](docs/architecture.md) under controlled timing. The plots show functional gate simulation. External line drivers and analog behavior are outside these tests.
+These USB and Ethernet tests cover the [digital interface](docs/architecture.md) at controlled clock rates. Physical links also require suitable [external hardware](docs/info.md#external-hardware).
 
 </details>
 
 [Download four VCD recordings](docs/traces/Signum-traces.zip) · [How the plots are generated](site/waveforms.py) · [Recorded trace hashes](evidence/captures.json)
 
+## Inside the chip
+
+The four rectangular blocks along the upper and lower edges are the stations’ instruction memories. Each stores 256 instructions. Together they hold 4 KiB. The logic between them executes the instructions and routes signals to the pins.
+
+[![Signum at 65 MHz, showing four memory blocks and the wiring between them](docs/signum-layout.png)](evidence/signum65/Signum.oas)
+
+[Explore the layers](https://unlighter.github.io/Signum/stack.html) · [Open in Tiny Tapeout](https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/signum65/Signum.oas&pdk=ihp-sg13cmos5l) · [Download OASIS](evidence/signum65/Signum.oas) · [Run KLayout on your laptop](docs/laptop.md#open-the-chip-in-klayout)
+
+KLayout can show the same wiring by layer. Violet and blue distinguish the metal levels in this view. The bright vertical stripes carry power across the die. The colors are display settings. The chip has no decorative metal.
+
+[![KLayout view of Signum’s four metal levels and three via levels](docs/klayout/routing.png)](docs/klayout/routing.png)
+
+Zoom in and the repeated rows resolve into individual logic gates. The left image shows a 30 × 17 µm region of the chip. The right image isolates a two-input XOR from that region. Its output is high when the inputs differ.
+
+<p>
+  <a href="docs/klayout/rows.png"><img src="docs/klayout/rows.png" width="62%" alt="Rows of placed standard cells near the center of the die"></a>
+  <a href="docs/klayout/xor.png"><img src="docs/klayout/xor.png" width="35%" alt="The corresponding IHP two-input XOR cell"></a>
+</p>
+
+[Display these layers and export the pictures](docs/laptop.md#export-the-four-pictures) · [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) · [Apache 2.0](LICENSE)
+
 ## What passed
 
-The diagram and timing results in this section describe the archived 65 MHz build #23.
+[Build #28](https://github.com/Unlighter/Signum/actions/runs/53157859921) is the 65 MHz layout shown above. The tests ask three different questions.
 
-[![Build 23 verification paths from the source and timing constraints to the routed netlist, layout and timing reports](docs/signum-checks.svg)](https://unlighter.github.io/Signum/map.html#checks)
+| Question | Result |
+|---|---|
+| Did the chip respond correctly? | [33 of 33 gate tests](evidence/signum65/gates.xml) passed, including a bad Modbus request followed by a valid retry. The [same suite](docs/qualification.md) runs on the RTL with two memory models. |
+| Did the physical layout pass inspection? | [10 of 10 prechecks](evidence/signum65/precheck.xml) passed. The flow reported zero routing, antenna, KLayout DRC and layout-versus-schematic errors. |
+| Is the clock period long enough? | With a 15.384 ns period, the smallest [setup and hold margins](docs/signum65.md) were **+1.299 ns** and **+0.128 ns** across three corners. All three corners meet the 0.75 ns transition constraint, fanout and capacitance limits. |
 
-[Inspect individual checks](https://unlighter.github.io/Signum/map.html#checks) · [Full-size SVG](docs/signum-checks.svg) · [Official reports](docs/65mhz.md) · [Artifact IDs](evidence/65mhz-clean/origin.json) · [Checksums](evidence/65mhz-clean/SHA256SUMS)
+The [formal checks](docs/verification.md#proof-boundaries) examine processor state and selected peripheral behavior. The [timing reports](evidence/signum65/summary.rpt) describe a routed design before fabrication. Individual interfaces use their own bit rates.
+
+[![Build 28 verification paths from the source and timing constraints to the routed netlist, layout and timing reports](docs/signum-checks.svg)](https://unlighter.github.io/Signum/map.html#checks)
+
+[Inspect individual checks](https://unlighter.github.io/Signum/map.html#checks) · [Full-size SVG](docs/signum-checks.svg) · [Official reports](docs/signum65.md) · [Artifact IDs](evidence/signum65/origin.json) · [Checksums](evidence/signum65/SHA256SUMS)
 
 <details>
-<summary>Verification arrows · build #23</summary>
+<summary>Verification arrows · build #28</summary>
 
 ```mermaid
 flowchart LR
-  rtl["Signum RTL<br/>af05833"] --> sim["RTL simulation<br/>Two SRAM models"]
+  rtl["Signum RTL<br/>46fd527"] --> sim["RTL simulation<br/>Two SRAM models"]
   rtl --> proof["Formal checks<br/>Lean · Yosys SAT"]
   rtl --> flow["Tiny Tapeout<br/>ttihp27a · 65 MHz"]
   config["Physical constraints<br/>15.384 ns clock"] --> flow
   sim --> cases["33 pin tests<br/>per memory model"]
   flow --> net["Routed netlist"]
   net --> gates["33/33 gate tests"]
-  net --> delay["Slow-corner replay<br/>802 samples match"]
-  net --> buffers["5 buffers checked<br/>Logic matches #22"]
+  net --> uart["Four UARTs<br/>1 Mbaud each"]
+  net --> retry["Modbus recovery<br/>Bad CRC then retry"]
   flow --> route["GDS and OASIS"]
   route --> precheck["10/10 prechecks"]
   route --> layout["DRC and LVS<br/>0 errors"]
@@ -253,6 +282,13 @@ flowchart LR
 
 </details>
 
+<details>
+<summary>Earlier 65 MHz build #23 · timing repairs and inverter close-up</summary>
+
+This earlier route included an artwork block. Its five timing repairs and the margins below belong to that layout.
+
+[![An inverter in a row of standard cells from build 23](docs/signum-cells.svg)](docs/signum-cells.svg)
+
 | Evidence | What it establishes |
 |---|---|
 | [33 external-pin cases](docs/qualification.md#what-the-tests-exercise) | The routed netlist passed all cases with no skips. Tests include flash fallback, interrupted updates, USB token replies, Ethernet FCS rejection and a Modbus retry after a corrupt request. |
@@ -263,6 +299,8 @@ flowchart LR
 
 **Timing scope.** The official flow and a separate OpenROAD 26Q4 replay agree at the 0.75 ns transition limit. A [legacy OpenSTA 2.0.17 replay](evidence/65mhz-clean/legacy-slow.rpt) flags 19 slow-corner pins. The 65 MHz result is a static timing target. Silicon speed and board power remain unmeasured. USB and Ethernet use their own interface clocks and aligned digital inputs with suitable [external hardware](docs/info.md#external-hardware).
 
+</details>
+
 ## Reproduce Signum
 
 The root of this repository contains the current [chip design](src/top.v), [pinout](info.yaml), [placement constraints](src/config.json) and [tests](test). [Build history](docs/history.md) explains how to reproduce older results.
@@ -272,7 +310,17 @@ The root of this repository contains the current [chip design](src/top.v), [pino
 | Program the four stations | [Instruction set](docs/isa.md#pins-and-instructions) · [Assembler](signum/asm.py) · [Examples](signum/examples) · [Programming guide](docs/architecture.md#program-the-chip) |
 | Review verification | [Method](docs/verification.md) · [Formal proof scope](docs/verification.md#proof-boundaries) · [Development and AI use](docs/verification.md#development-and-attribution) |
 
-### Verify the archived result
+### Check the 65 MHz layout
+
+With Python 3.11 installed, run the following from the repository root. This checks the source against the Tiny Tapeout ZIP, reads both test reports, checks the SRAM power connections and displays the slack and electrical limits at all three timing corners.
+
+```sh
+python3 -m pip install gdstk==1.0.3 numpy
+python3 bench/plain65.py --strict
+```
+
+<details>
+<summary>Verify the archived timing study on build #23</summary>
 
 From `main`, use Python 3.11 with gdstk 1.0.3 and NumPy. These checks read the archived build, validate the source and reports, and test that the checker rejects incorrect connections and timing failures.
 
@@ -282,6 +330,8 @@ python3 bench/clean65.py
 python3 bench/sta65.py
 python3 bench/test_clean65.py
 ```
+
+</details>
 
 ### Test the current design
 
@@ -304,7 +354,7 @@ The [post-release experiments](docs/experiments.md) ran ten new wire formats on 
 <details>
 <summary>50 MHz baseline · bridge, proofs and earlier layouts</summary>
 
-[Build #24](https://github.com/Unlighter/Signum/actions/runs/52931764200) rebuilt the 50 MHz design on `main`. It passed precheck and all 13 gate tests. See [build #23](docs/65mhz.md) for the 65 MHz results.
+[Build #24](https://github.com/Unlighter/Signum/actions/runs/52931764200) rebuilt the 50 MHz design on `main`. It passed precheck and all 13 gate tests.
 
 The [v2.0.0 build](https://github.com/Unlighter/Signum/actions/runs/52585947932) passed 13 original gate tests. A [later replay](evidence/qualification/50.xml) passed all 33 cases on that netlist. The studio matched RTL in all four SPI modes across 170,040 samples. The mode 2 bridge also matched all 27,040 samples on the routed baseline.
 
@@ -312,6 +362,6 @@ The [v2.0.0 build](https://github.com/Unlighter/Signum/actions/runs/52585947932)
 
 </details>
 
-Run `python3 tools/map/build.py` on `main` to regenerate the five diagrams and offline studio from this README and the archived results.
+Run `python3 tools/map/build.py` on `main` to regenerate the five diagrams and offline studio from this README and the recorded results.
 
 [Competition brief](https://blog.janestreet.com/protocol-emulator-asic-competition/) · [Development and attribution](docs/verification.md#development-and-attribution) · [Apache 2.0](LICENSE)

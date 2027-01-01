@@ -33,23 +33,31 @@ def check_buffers(netlist, targets):
     """Undo only the five specified identity gates, then compare the whole netlist."""
     before = gzip.decompress((ROOT/"before.v.gz").read_bytes())
     require(sha256(before).hexdigest() == BEFORE, "wrong netlist for build #22")
-    require(len(targets) == 5, "unexpected ECO count")
+    verify_buffers(netlist, before, targets, [4]*5)
+    print("Five non-inverting buffers verified, remaining logical netlists identical")
+
+
+def verify_buffers(netlist, before, targets, strengths):
+    """Check only the specified non-inverting repeaters and preserve every other connection."""
+    require(len(targets) == len(strengths), "unexpected ECO count")
     for i, target in enumerate(targets):
         driver, pin = target["target"].split("/")
         name = f"eco_buffer_{i}"
         cell = target["buffer"]
-        require(cell == "sg13cmos5l_buf_4", "unexpected ECO cell")
+        require(cell == f"sg13cmos5l_buf_{strengths[i]}", "unexpected ECO cell")
         upstream = re.search(rf" \w+ {driver} \(([^;]*)\);", netlist)
         require(upstream and f".{pin}({name}_net)" in upstream[1], driver)
         # Accept the exact pin pattern in this export. An extra sink, an
         # inverted buffer or any unrelated wiring change must fail the check.
-        gate = re.search(rf"^ {cell} {name} \(\.X\((\w+)\),\s+\.A\({name}_net\)\);\n",
-                         netlist, flags=re.M)
+        # OpenROAD exports named ports in library order. The stronger
+        # repeater lists A before X. Accept either order, once per pin.
+        pins = (rf"\.X\((\w+)\),\s+\.A\({name}_net\)" if strengths[i] == 4 else
+                rf"\.A\({name}_net\),\s+\.X\((\w+)\)")
+        gate = re.search(rf"^ {cell} {name} \({pins}\);\n", netlist, flags=re.M)
         require(gate and netlist.count(name+"_net") == 3, name)
         netlist = netlist.replace(gate[0], "").replace(f" wire {name}_net;\n", "")
         netlist = netlist.replace(f".{pin}({name}_net)", f".{pin}({gate[1]})")
-    require(logic(netlist) == logic(before.decode()), "logic differs from build #22")
-    print("Five non-inverting buffers verified, remaining logical netlists identical")
+    require(logic(netlist) == logic(before.decode()), "logic differs from the pre-repair route")
 
 
 def main():

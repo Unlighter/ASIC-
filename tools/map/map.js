@@ -33,7 +33,7 @@ const overview = {
     station: "All four processors use this circuit. The host grants permission before a neighbour can replace an idle program.",
     boot: "Hold UI0 low for host programming or high for flash boot. Both flash slots use the same checks.",
     bridge: "The 50 MHz bridge replays recorded target inputs. At D, R5 = 02 counts two writes and R6 = 01 counts one rejected address.",
-    checks: "Build #23 · 65 MHz. Select a block to inspect tests and timing margins. These are post-route calculations. Silicon measurements are pending."
+    checks: "Build #28 · 65 MHz. Select a block to inspect tests and timing margins. These are post-route calculations. Silicon measurements are pending."
 };
 const sections = {
     chip:"#program-the-chip", station:"#pins-and-instructions", boot:"#start-without-a-host",
@@ -101,25 +101,25 @@ const notes = {
         bus:"Both wires need pull-ups. The target stretches the first transfer by 137 clocks and rejects the second address. D issues STOP and the third transaction succeeds."
     },
     checks: {
-        rtl:"Build #23 uses commit " + reports.commit.slice(0,7) + ". The main branch keeps the 50 MHz Signum hardware for earlier experiments.",
+        rtl:"Build #28 uses commit " + reports.commit.slice(0,7) + ". It has four SRAMs and no artwork. The 50 MHz bridge is a separate reference capture.",
         config:"The source sets a 15.384 ns clock period, 0.250 ns clock uncertainty and 0.750 ns maximum transition. Tighter cell limits still apply.",
         proof:"Lean checks processor traces, flash launch and CRC folding. Yosys SAT checks selected station, receiver and ring properties. The proofs exclude physical timing.",
-        sim:"Run make pins for portable memory and make ihp for the IHP models in the build #23 checkout.",
+        sim:"Run make pins for portable memory and make ihp for the IHP models on the current source.",
         cases:"The 33 cases cover the four stations, the I²C peer, five link tests, ten transmitter checks, two Modbus exchanges and eight recovery or boundary cases.",
         flow:"The official ttihp27a flow built this 8 × 4 IHP SG13CMOS5L tile. The archive contains the GDS, netlist, parasitics and timing reports.",
-        net:"Functional gate simulations check the routed logic. The slow-corner replay adds a separate propagation delay model.",
-        delay:"Four UART senders run at 1.625 Mbaud. All 802 pin samples matched. The 19 UIO0 transitions arrived 4.475 to 4.543 ns after launch in this model.",
-        buffers:"Reverse the five non-inverting buffer connections and omit outputless physical cells. The remaining netlist matches build #22 byte for byte.",
+        net:"Functional gate simulations check the routed logic. Select a test to see an example. Static timing analysis checks delay separately.",
+        uart:"The gate test sends 35, C1, 00 and FF in hexadecimal together. It checks all four outputs every clock. The separate 1.625 Mbaud studio example uses two 55 bytes on each output.",
+        retry:"A bad CRC must produce no Modbus reply. The next valid request must receive the expected response without a reset.",
         route:"The map checks the archive digest, source commit and official run before displaying the results.",
-        geometry:"Both layouts match the 1,837-rectangle Metal2 stencil. The supply check covers all 416 SRAM contacts and 36 full-height trunks.",
-        sta:"The check uses extracted interconnect and three sets of cell models. A separate OpenROAD 26Q4 replay reproduced the margins.",
+        geometry:"The only macros are four 256-word memories. The supply check covers all 416 SRAM contacts and 36 full-height trunks.",
+        sta:"The check uses extracted interconnect and three sets of cell models. Positive margins mean the timing checks passed for those models.",
         gates:results(reports.gates),
         precheck:results(reports.precheck),
         layout:table(["Physical check","Errors"],Object.entries(reports.layout)),
         timing:table(["Corner","Setup (ns)","Hold (ns)"],reports.timing) +
             "<p>The fast corner uses a −55 °C SRAM library.</p>",
         limits:table(["Corner","Slew","Fanout","Cap"],reports.limits) +
-            "<p>Official signoff counts. An older OpenSTA 2.0.17 replay flags 19 slow-corner pins.</p>"
+            "<p>Official signoff counts. The global slew limit is 0.75 ns. Individual cells can have tighter limits.</p>"
     }
 };
 

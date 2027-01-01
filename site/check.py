@@ -73,11 +73,13 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
         viewer.set_viewport_size(dict(width=w,height=860))
         assert viewer.evaluate("document.documentElement.scrollWidth") <= w
     assert viewer.locator("#layers input:checked").count()==13
+    assert viewer.evaluate("geometry.sram.length === 4 && geometry.gate.length === 2")
+    assert viewer.evaluate("layers.every(l=>l.color.slice(1,3).repeat(3)===l.color.slice(1))")
     assert not viewer.is_checked("#labels")
     viewer.check("#labels")
     viewer.click("#explode")
     viewer.wait_for_function("cam.gap > 80")
-    viewer.click("#portrait")
+    viewer.click("#wiring")
     viewer.wait_for_function("cam.gap===0 && cam.tilt===0 && cam.zoom>2")
     assert viewer.evaluate("Array.from(visible, l=>l.key)") == ["metal2"]
     viewer.click("#all")
@@ -86,7 +88,7 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
     viewer.click("#reset")
     assert viewer.locator("#layers input:checked").count()==13
     assert not viewer.is_checked("#labels")
-    viewer.goto(base+"stack.html#portrait")
+    viewer.goto(base+"stack.html#wiring")
     viewer.wait_for_function("visible.size===1 && [...visible][0].key==='metal2'")
     viewer.goto(base+"stack.html#original")
     viewer.wait_for_function("visible.size===13 && cam.tilt===0 && cam.zoom===1")
@@ -137,6 +139,9 @@ with ThreadingHTTPServer(("127.0.0.1",0), partial(Site, directory=root)) as serv
     page.goto(base+"layout.html")
     page.wait_for_function("document.getElementById('total').innerText.includes('rectangles')",timeout=60000)
     page.click("#plan")
+    page.goto(base+"signum65.html")
+    page.wait_for_function("document.getElementById('total').textContent.includes('4,595,599')")
+    assert page.get_by_text("Portrait", exact=True).count() == 0
     for viewer in ("portrait.html", "portrait65.html"):
         page.goto(base+viewer)
         page.wait_for_function("document.getElementById('total').innerText.includes('rectangles')",timeout=60000)

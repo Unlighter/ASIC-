@@ -54,7 +54,7 @@ These arguments cover specific digital properties. They assume the documented re
 
 ## Physical checks
 
-[Build #23 and its independent timing replay](65mhz.md#timing-cross-check) cover the 65 MHz layout. The following packaging instructions apply to the archived 50 MHz release.
+[Build #28](signum65.md) covers the current 65 MHz layout. Check its source, precheck, gate results and physical limits with `python3 bench/plain65.py --strict`. [Build #23 and its timing replay](65mhz.md#timing-cross-check) cover the archived layout with artwork. The following packaging instructions apply to the archived 50 MHz release.
 
 The [GDS workflow](../.github/workflows/gds.yaml) uses the official Tiny Tapeout `ttihp27a` action and runs its precheck and gate jobs on the same build. The [archive](../evidence/Signum-CMOS5L.zip) includes the routed layout and reports. The [receipt](../evidence/receipt.json) identifies the build commit, workflow and hashes. For the measured setup and hold margins, see [physical evidence](architecture.md#physical-evidence).
 
