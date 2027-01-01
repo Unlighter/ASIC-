@@ -25,7 +25,8 @@ def anchors(doc):
 
 
 def links():
-    for doc in (ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))):
+    guides = sorted(ROOT.glob("*/README.md"))
+    for doc in (ROOT / "README.md", *guides, *sorted((ROOT / "docs").glob("*.md"))):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
             if link.startswith("https://"):
                 continue
