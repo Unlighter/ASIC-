@@ -115,6 +115,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+      - run: python3 tools/scope.py --check
       - run: make routes mutations
       - uses: actions/upload-artifact@v7
         with:

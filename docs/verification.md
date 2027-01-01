@@ -23,7 +23,7 @@ python3 tools/map/check.py
 
 | Test | What to inspect |
 |---|---|
-| `make test` | Assembler rejection tests, Verilator lint and 13 chip-level tests with inferred SRAM |
+| `make test` | Assembler rejection tests, Verilator lint and 33 chip-level tests with inferred SRAM |
 | `make ihp` | The same pin tests using the two IHP memory models shipped under [test/](../test) |
 | `make proof` | Lean certificates for the processor, boot and pin safety, plus four SAT harnesses and their negative controls |
 | `make replay` | Rebuild the browser simulator with Yosys and compare each built-in demo to Icarus. Decode the pin traces with sigrok |

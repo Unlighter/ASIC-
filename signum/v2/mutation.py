@@ -19,7 +19,6 @@ import sys
 sys.path[:0] = ["test","tools","boot","signum"]
 from host import packet
 from mutations import candidates
-from frozen import released_bytes
 from patterns import table
 from rmii import ethernet, symbols
 from slots import slot
@@ -172,7 +171,10 @@ def simulate(text):
 def campaign(name,stream):
     bench(name,stream)
     # The published mutation indices refer to the pre-header RTL.
-    source = released_bytes(f"src/{name}.v").decode()
+    rtl = Path(f"src/{name}.v").read_text()
+    header, end, source = rtl.partition(" */\n\n")
+    if not end or not header.startswith("/*\n * Copyright"):
+        raise ValueError(f"unrecognized RTL header in {name}")
     reference = simulate(source)
     assert reference and not any(b"x" in row or b"z" in row for row in reference)
     results = []

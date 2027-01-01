@@ -22,7 +22,7 @@ The ten transmitters replay the [frozen experiment](trial.md) payloads against t
 
 ## Repeat the tests
 
-Use the [65 MHz worktree instructions](../README.md#run-the-65-mhz-source) to run the 33 pin cases on the RTL for build #23. Check its routed gate results with `python3 bench/clean65.py` from `main`. The commands below replay the two earlier layouts.
+Use the [current source instructions](../README.md#test-the-current-design) to run all 33 cases against the artwork-free RTL. Check the archived gate results for build #23 with `python3 bench/clean65.py` from `main`. The commands below replay the two earlier layouts.
 
 Install the [verification prerequisites](verification.md), Icarus Verilog, curl and gdstk 1.0.3. The recorded runs used Icarus 12 and cocotb 2.0.1. From the repository root run
 

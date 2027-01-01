@@ -14,7 +14,9 @@
   </picture>
 </a>
 
-Signum is a protocol emulator ASIC you can reprogram after fabrication. Four independent processors control two pins each. In the [bridge demo](https://unlighter.github.io/Signum/map.html#bridge), they receive a command over UART, send it to an SPI device and forward the reply over both UART and I²C. You can load a new program over SPI for one processor while the other three keep running.
+Signum is a reprogrammable chip that lets one device speak to another. In the [bridge demo](https://unlighter.github.io/Signum/map.html#bridge), a computer sends a byte over UART. Signum passes it to an SPI device and sends the reply back to the computer. It also writes a copy to an I²C device.
+
+Four small processors, called **stations**, share the work. Each controls two pins and runs its own program. To change one interface, stop that station and load new instructions through SPI. The other three can keep running.
 
 A project by [**Aditya Bhoj**](https://github.com/Unlighter) for [Jane Street’s open-source protocol emulator ASIC competition](https://blog.janestreet.com/protocol-emulator-asic-competition/). The design occupies 8 × 4 Tiny Tapeout tiles on IHP’s 130 nm process. **Signum has not yet been fabricated.** The results below come from simulation, formal proofs and post-layout analysis.
 
@@ -140,13 +142,54 @@ To try the [65 MHz program](examples/signum-uart65.json) offline, select **65 MH
 | [Recover from a timeout](docs/isa.md#faults-and-replacement) | In **Recover from a timeout**, change station D’s delay from 55 to 12. Run again and compare A’s fault counter. |
 | [Compile a different protocol](docs/architecture.md#compile-a-packet-pipeline) | Load a packet filter and change the input bytes. The 31 examples share one UART transport. |
 
+## See four UARTs start together
+
+Each station sends `0x55` twice on its own pin. In the [65 MHz program](examples/signum-uart65.json), each bit lasts 40 clock cycles. That gives a nominal rate of 1.625 Mbaud. The four edges line up because one SPI command starts all four stations.
+
+![Surfer showing simultaneous UART outputs on four pins, the first driver enable and program counter](docs/scope/uart65.png)
+
+The green traces are from an RTL simulation. **OE_A** tells you when station A drives the wire. **PC_A** holds the next instruction address while a delay counts down. The horizontal axis is in picoseconds.
+
+[Open these signals on your laptop](docs/laptop.md) · [Download the VCD](docs/traces/uart65.vcd) · [Run the program in your browser](https://unlighter.github.io/Signum/studio.html#21)
+
 ## Follow a byte across three interfaces
 
-The SPI target returns **0xC2**. Watch the same byte leave Signum on UART and I²C. All three plots share the cycle counter from one [gate-level bridge replay](signum/v2/gates.py) on the 50 MHz reference layout. One cycle lasts 20 ns.
+Start at the SPI exchange below. Signum sends `0x35` on MOSI and receives `0xC2` on MISO. The clock idles high. Read both wires on the eight falling edges while SELECT is high.
+
+![SPI mode 2 in Surfer with eight falling edges during the selected interval](docs/scope/spi.png)
+
+The SPI, UART and I²C views share one [gate-level recording](signum/v2/gates.py) from the **50 MHz reference layout**. Surfer shows time in picoseconds. The annotated diagrams count clock cycles, each lasting 20 ns.
 
 **UART · UIO5** goes low for the start bit at cycle 10,075. Read the next eight bits from left to right, least significant first. The sequence `0 1 0 0 0 0 1 1` gives `0xC2`. The stop bit is high.
 
 ![UART TX returning 0xC2 at 115,200 baud](docs/traces/uart.svg)
+
+<details>
+<summary>Read the Surfer captures and compare their signals</summary>
+
+[Reproduce each window](docs/laptop.md#open-a-waveform-in-surfer) · [Download the gate-level VCDs](docs/traces/Signum-traces.zip)
+
+**UART** sends the SPI reply back to the host. The low start bit and the first zero data bit form one continuous low interval.
+
+![UART output in Surfer](docs/scope/uart.png)
+
+**I²C** delivers the same reply to address `0x52`. The target briefly holds the clock low.
+
+![SCL and SDA in Surfer](docs/scope/i2c.png)
+
+**Full-speed USB** transmits a DATA0 packet with a stuffed bit. DRIVE goes low when the station releases the pair.
+
+![Full-speed USB in Surfer](docs/scope/usb-full.png)
+
+**Low-speed USB** responds with a NAK handshake.
+
+![Low-speed USB in Surfer](docs/scope/usb-low.png)
+
+**Ethernet** compares two runs. A good frame enables transmission. One flipped bit keeps the reply off.
+
+![Two Ethernet runs in Surfer](docs/scope/ethernet.png)
+
+</details>
 
 <details>
 <summary>See SPI, I²C, full-speed USB, low-speed USB and Ethernet</summary>
