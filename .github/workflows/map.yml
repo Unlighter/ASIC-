@@ -10,6 +10,11 @@ on:
     branches: [main]
     paths:
       - README.md
+      - '*/README.md'
+      - Makefile
+      - test/figures.py
+      - tools/scope.py
+      - evidence/margin.json
       - docs/**
       - examples/signum-bridge.json
       - examples/signum-uart65.json
@@ -33,6 +38,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: python3 -m pip install playwright==1.55.0
+      - name: Compare the waveform plots with the VCD files and UART results
+        run: make figures
       - name: Check the release data, README links, navigation and bridge trace
         run: python3 tools/map/check.py
       - uses: actions/upload-artifact@v7
