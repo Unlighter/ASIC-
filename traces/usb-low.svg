@@ -1,47 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 293" width="1200" height="293">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 294" width="1200" height="294">
 <title>USB   /   low speed · 24 MHz  ·  1.5 Mbit/s</title>
-<rect width="1200" height="293" fill="#091421" rx="9"/>
+<desc>Gate simulation, cycles 590 to 970. Green tracks show logic levels. The upper row labels the decoded intervals.</desc>
+<rect width="1200" height="294" fill="#0b161c"/>
+<rect width="1200" height="47" fill="#192329"/>
+<rect y="47" width="171" height="247" fill="#101b21"/>
 <g font-family="DejaVu Sans Mono,monospace" font-size="17">
-<text x="23.00" y="33" font-size="22" fill="#f0f6fc" text-anchor="start">USB   /   low speed</text>
-<text x="1170.00" y="33" font-size="18" fill="#9dc0dc" text-anchor="end">24 MHz  ·  1.5 Mbit/s</text>
-<path d="M0 51H1200" stroke="#243746"/>
-<path d="M197.21 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="197.21" y="280" font-size="15" fill="#93abc1" text-anchor="middle">600</text>
-<path d="M302.05 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="302.05" y="280" font-size="15" fill="#93abc1" text-anchor="middle">640</text>
-<path d="M406.89 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="406.89" y="280" font-size="15" fill="#93abc1" text-anchor="middle">680</text>
-<path d="M511.74 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="511.74" y="280" font-size="15" fill="#93abc1" text-anchor="middle">720</text>
-<path d="M616.58 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="616.58" y="280" font-size="15" fill="#93abc1" text-anchor="middle">760</text>
-<path d="M721.42 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="721.42" y="280" font-size="15" fill="#93abc1" text-anchor="middle">800</text>
-<path d="M826.26 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="826.26" y="280" font-size="15" fill="#93abc1" text-anchor="middle">840</text>
-<path d="M931.11 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="931.11" y="280" font-size="15" fill="#93abc1" text-anchor="middle">880</text>
-<path d="M1035.95 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="1035.95" y="280" font-size="15" fill="#93abc1" text-anchor="middle">920</text>
-<path d="M1140.79 52V260" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="1140.79" y="280" font-size="15" fill="#93abc1" text-anchor="middle">960</text>
-<text x="23.00" y="280" font-size="15" fill="#93abc1" text-anchor="start">Cycle</text>
-<rect x="268.98" y="63" width="333.49" height="29" rx="3" fill="#163754"/>
-<text x="435.73" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">SYNC</text>
-<rect x="604.47" y="63" width="333.49" height="29" rx="3" fill="#12403f"/>
-<text x="771.22" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">NAK</text>
-<rect x="939.97" y="63" width="123.81" height="29" rx="3" fill="#163754"/>
-<text x="1001.87" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">EOP</text>
-<text x="23.00" y="127" font-size="17" fill="#5bedaf" text-anchor="start">D+    UIO0</text>
-<path d="M171 132H1167" stroke="#2c4154"/>
-<path d="M171 132H267.98V108H309.92V132H351.85V108H393.79V132H435.73V108H477.66V132H519.60V108H603.47V132H687.35V108H813.16V132H897.03V108H938.97V132H1167V132H171Z" fill="#5bedaf" fill-opacity=".105"/>
-<path d="M171 132H267.98V108H309.92V132H351.85V108H393.79V132H435.73V108H477.66V132H519.60V108H603.47V132H687.35V108H813.16V132H897.03V108H938.97V132H1167" fill="none" stroke="#5bedaf" stroke-width="2.4"/>
-<text x="23.00" y="179" font-size="17" fill="#64c5ff" text-anchor="start">D−    UIO1</text>
-<path d="M171 184H1167" stroke="#2c4154"/>
-<path d="M171 160H267.98V184H309.92V160H351.85V184H393.79V160H435.73V184H477.66V160H519.60V184H603.47V160H687.35V184H813.16V160H897.03V184H1022.84V160H1167V184H171Z" fill="#64c5ff" fill-opacity=".105"/>
-<path d="M171 160H267.98V184H309.92V160H351.85V184H393.79V160H435.73V184H477.66V160H519.60V184H603.47V160H687.35V184H813.16V160H897.03V184H1022.84V160H1167" fill="none" stroke="#64c5ff" stroke-width="2.4"/>
-<text x="23.00" y="231" font-size="17" fill="#ffcb73" text-anchor="start">Drive</text>
-<path d="M171 236H1167" stroke="#2c4154"/>
-<path d="M171 236H267.98V212H1064.78V236H1167V236H171Z" fill="#ffcb73" fill-opacity=".105"/>
-<path d="M171 236H267.98V212H1064.78V236H1167" fill="none" stroke="#ffcb73" stroke-width="2.4"/>
+<text x="19.00" y="31" font-size="21" fill="#ffffff" text-anchor="start">USB   /   low speed</text>
+<text x="1174.00" y="30" font-size="18" fill="#c6cfd3" text-anchor="end">24 MHz  ·  1.5 Mbit/s</text>
+<text x="19.00" y="72" font-size="16" fill="#b6c7cb" text-anchor="start">Cycle</text>
+<text x="19.00" y="109" font-size="16" fill="#b6c7cb" text-anchor="start">Decode</text>
+<rect y="177" width="1200" height="52" fill="#101d23"/>
+<path d="M171 47V294 M0 82H1200 M0 125H1200" stroke="#314046"/>
+<path d="M197.21 78v5" stroke="#9babaf"/>
+<path d="M197.21 83V294" stroke="#243239"/>
+<text x="197.21" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">600</text>
+<path d="M302.05 78v5" stroke="#9babaf"/>
+<path d="M302.05 83V294" stroke="#243239"/>
+<text x="302.05" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">640</text>
+<path d="M406.89 78v5" stroke="#9babaf"/>
+<path d="M406.89 83V294" stroke="#243239"/>
+<text x="406.89" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">680</text>
+<path d="M511.74 78v5" stroke="#9babaf"/>
+<path d="M511.74 83V294" stroke="#243239"/>
+<text x="511.74" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">720</text>
+<path d="M616.58 78v5" stroke="#9babaf"/>
+<path d="M616.58 83V294" stroke="#243239"/>
+<text x="616.58" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">760</text>
+<path d="M721.42 78v5" stroke="#9babaf"/>
+<path d="M721.42 83V294" stroke="#243239"/>
+<text x="721.42" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">800</text>
+<path d="M826.26 78v5" stroke="#9babaf"/>
+<path d="M826.26 83V294" stroke="#243239"/>
+<text x="826.26" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">840</text>
+<path d="M931.11 78v5" stroke="#9babaf"/>
+<path d="M931.11 83V294" stroke="#243239"/>
+<text x="931.11" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">880</text>
+<path d="M1035.95 78v5" stroke="#9babaf"/>
+<path d="M1035.95 83V294" stroke="#243239"/>
+<text x="1035.95" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">920</text>
+<path d="M1140.79 78v5" stroke="#9babaf"/>
+<path d="M1140.79 83V294" stroke="#243239"/>
+<text x="1140.79" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">960</text>
+<path d="M267.98 103l6 -15h323.49l6 15 -6 15h-323.49Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="435.73" y="109" font-size="18" fill="#edffe7" text-anchor="middle">SYNC</text>
+<path d="M603.47 103l6 -15h323.49l6 15 -6 15h-323.49Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="771.22" y="109" font-size="18" fill="#edffe7" text-anchor="middle">NAK</text>
+<path d="M938.97 103l6 -15h113.81l6 15 -6 15h-113.81Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="1001.87" y="109" font-size="18" fill="#edffe7" text-anchor="middle">EOP</text>
+<text x="19.00" y="159" font-size="17" fill="#f0f4f5" text-anchor="start">D+</text>
+<text x="156.00" y="159" font-size="15" fill="#a1b4bd" text-anchor="end">UIO0</text>
+<path d="M171 165H267.98V141H309.92V165H351.85V141H393.79V165H435.73V141H477.66V165H519.60V141H603.47V165H687.35V141H813.16V165H897.03V141H938.97V165H1167V165H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 165H267.98V141H309.92V165H351.85V141H393.79V165H435.73V141H477.66V165H519.60V141H603.47V165H687.35V141H813.16V165H897.03V141H938.97V165H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
+<text x="19.00" y="211" font-size="17" fill="#f0f4f5" text-anchor="start">D−</text>
+<text x="156.00" y="211" font-size="15" fill="#a1b4bd" text-anchor="end">UIO1</text>
+<path d="M171 193H267.98V217H309.92V193H351.85V217H393.79V193H435.73V217H477.66V193H519.60V217H603.47V193H687.35V217H813.16V193H897.03V217H1022.84V193H1167V217H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 193H267.98V217H309.92V193H351.85V217H393.79V193H435.73V217H477.66V193H519.60V217H603.47V193H687.35V217H813.16V193H897.03V217H1022.84V193H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
+<text x="19.00" y="263" font-size="17" fill="#f0f4f5" text-anchor="start">Drive</text>
+<path d="M171 269H267.98V245H1064.78V269H1167V269H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 269H267.98V245H1064.78V269H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
 </g></svg>

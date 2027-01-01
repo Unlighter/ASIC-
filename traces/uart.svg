@@ -1,53 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 189" width="1200" height="189">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 190" width="1200" height="190">
 <title>UART   /   0xC2 · 50 MHz  ·  115,200 baud  ·  8N1</title>
-<rect width="1200" height="189" fill="#091421" rx="9"/>
+<desc>Gate simulation, cycles 9700 to 14800. Green tracks show logic levels. The upper row labels the decoded intervals.</desc>
+<rect width="1200" height="190" fill="#0b161c"/>
+<rect width="1200" height="47" fill="#192329"/>
+<rect y="47" width="171" height="143" fill="#101b21"/>
 <g font-family="DejaVu Sans Mono,monospace" font-size="17">
-<text x="23.00" y="33" font-size="22" fill="#f0f6fc" text-anchor="start">UART   /   0xC2</text>
-<text x="1170.00" y="33" font-size="18" fill="#9dc0dc" text-anchor="end">50 MHz  ·  115,200 baud  ·  8N1</text>
-<path d="M0 51H1200" stroke="#243746"/>
-<path d="M229.59 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="229.59" y="176" font-size="15" fill="#93abc1" text-anchor="middle">10000</text>
-<path d="M327.24 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="327.24" y="176" font-size="15" fill="#93abc1" text-anchor="middle">10500</text>
-<path d="M424.88 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="424.88" y="176" font-size="15" fill="#93abc1" text-anchor="middle">11000</text>
-<path d="M522.53 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="522.53" y="176" font-size="15" fill="#93abc1" text-anchor="middle">11500</text>
-<path d="M620.18 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="620.18" y="176" font-size="15" fill="#93abc1" text-anchor="middle">12000</text>
-<path d="M717.82 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="717.82" y="176" font-size="15" fill="#93abc1" text-anchor="middle">12500</text>
-<path d="M815.47 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="815.47" y="176" font-size="15" fill="#93abc1" text-anchor="middle">13000</text>
-<path d="M913.12 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="913.12" y="176" font-size="15" fill="#93abc1" text-anchor="middle">13500</text>
-<path d="M1010.76 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="1010.76" y="176" font-size="15" fill="#93abc1" text-anchor="middle">14000</text>
-<path d="M1108.41 52V156" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="1108.41" y="176" font-size="15" fill="#93abc1" text-anchor="middle">14500</text>
-<text x="23.00" y="176" font-size="15" fill="#93abc1" text-anchor="start">Cycle</text>
-<rect x="245.24" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
-<text x="286.61" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">Start</text>
-<rect x="329.99" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
-<text x="371.37" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
-<rect x="414.75" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
-<text x="456.13" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">1</text>
-<rect x="499.51" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
-<text x="540.89" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
-<rect x="584.27" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
-<text x="625.64" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
-<rect x="669.02" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
-<text x="710.40" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
-<rect x="753.78" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
-<text x="795.16" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0</text>
-<rect x="838.54" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
-<text x="879.92" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">1</text>
-<rect x="923.30" y="63" width="82.76" height="29" rx="3" fill="#163754"/>
-<text x="964.68" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">1</text>
-<rect x="1008.05" y="63" width="82.76" height="29" rx="3" fill="#12403f"/>
-<text x="1049.43" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">Stop</text>
-<text x="23.00" y="127" font-size="17" fill="#5bedaf" text-anchor="start">TX   UIO5</text>
-<path d="M171 132H1167" stroke="#2c4154"/>
-<path d="M171 108H244.24V132H413.75V108H498.51V132H837.54V108H1167V132H171Z" fill="#5bedaf" fill-opacity=".105"/>
-<path d="M171 108H244.24V132H413.75V108H498.51V132H837.54V108H1167" fill="none" stroke="#5bedaf" stroke-width="2.4"/>
+<text x="19.00" y="31" font-size="21" fill="#ffffff" text-anchor="start">UART   /   0xC2</text>
+<text x="1174.00" y="30" font-size="18" fill="#c6cfd3" text-anchor="end">50 MHz  ·  115,200 baud  ·  8N1</text>
+<text x="19.00" y="72" font-size="16" fill="#b6c7cb" text-anchor="start">Cycle</text>
+<text x="19.00" y="109" font-size="16" fill="#b6c7cb" text-anchor="start">Decode</text>
+<path d="M171 47V190 M0 82H1200 M0 125H1200" stroke="#314046"/>
+<path d="M229.59 78v5" stroke="#9babaf"/>
+<path d="M229.59 83V190" stroke="#243239"/>
+<text x="229.59" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">10000</text>
+<path d="M327.24 78v5" stroke="#9babaf"/>
+<path d="M327.24 83V190" stroke="#243239"/>
+<text x="327.24" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">10500</text>
+<path d="M424.88 78v5" stroke="#9babaf"/>
+<path d="M424.88 83V190" stroke="#243239"/>
+<text x="424.88" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">11000</text>
+<path d="M522.53 78v5" stroke="#9babaf"/>
+<path d="M522.53 83V190" stroke="#243239"/>
+<text x="522.53" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">11500</text>
+<path d="M620.18 78v5" stroke="#9babaf"/>
+<path d="M620.18 83V190" stroke="#243239"/>
+<text x="620.18" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">12000</text>
+<path d="M717.82 78v5" stroke="#9babaf"/>
+<path d="M717.82 83V190" stroke="#243239"/>
+<text x="717.82" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">12500</text>
+<path d="M815.47 78v5" stroke="#9babaf"/>
+<path d="M815.47 83V190" stroke="#243239"/>
+<text x="815.47" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">13000</text>
+<path d="M913.12 78v5" stroke="#9babaf"/>
+<path d="M913.12 83V190" stroke="#243239"/>
+<text x="913.12" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">13500</text>
+<path d="M1010.76 78v5" stroke="#9babaf"/>
+<path d="M1010.76 83V190" stroke="#243239"/>
+<text x="1010.76" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">14000</text>
+<path d="M1108.41 78v5" stroke="#9babaf"/>
+<path d="M1108.41 83V190" stroke="#243239"/>
+<text x="1108.41" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">14500</text>
+<path d="M244.24 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="286.61" y="109" font-size="18" fill="#edffe7" text-anchor="middle">Start</text>
+<path d="M328.99 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="371.37" y="109" font-size="18" fill="#edffe7" text-anchor="middle">0</text>
+<path d="M413.75 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="456.13" y="109" font-size="18" fill="#edffe7" text-anchor="middle">1</text>
+<path d="M498.51 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="540.89" y="109" font-size="18" fill="#edffe7" text-anchor="middle">0</text>
+<path d="M583.27 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="625.64" y="109" font-size="18" fill="#edffe7" text-anchor="middle">0</text>
+<path d="M668.02 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="710.40" y="109" font-size="18" fill="#edffe7" text-anchor="middle">0</text>
+<path d="M752.78 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="795.16" y="109" font-size="18" fill="#edffe7" text-anchor="middle">0</text>
+<path d="M837.54 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="879.92" y="109" font-size="18" fill="#edffe7" text-anchor="middle">1</text>
+<path d="M922.30 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="964.68" y="109" font-size="18" fill="#edffe7" text-anchor="middle">1</text>
+<path d="M1007.05 103l6 -15h72.76l6 15 -6 15h-72.76Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="1049.43" y="109" font-size="18" fill="#edffe7" text-anchor="middle">Stop</text>
+<text x="19.00" y="159" font-size="17" fill="#f0f4f5" text-anchor="start">TX</text>
+<text x="156.00" y="159" font-size="15" fill="#a1b4bd" text-anchor="end">UIO5</text>
+<path d="M171 141H244.24V165H413.75V141H498.51V165H837.54V141H1167V165H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 141H244.24V165H413.75V141H498.51V165H837.54V141H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
 </g></svg>

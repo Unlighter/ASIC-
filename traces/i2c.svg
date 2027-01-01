@@ -1,39 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 241" width="1200" height="241">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 242" width="1200" height="242">
 <title>I²C   /   write to 0x52 · 50 MHz  ·  400 kHz nominal  ·  open drain</title>
-<rect width="1200" height="241" fill="#091421" rx="9"/>
+<desc>Gate simulation, cycles 10000 to 12900. Green tracks show logic levels. The upper row labels the decoded intervals.</desc>
+<rect width="1200" height="242" fill="#0b161c"/>
+<rect width="1200" height="47" fill="#192329"/>
+<rect y="47" width="171" height="195" fill="#101b21"/>
 <g font-family="DejaVu Sans Mono,monospace" font-size="17">
-<text x="23.00" y="33" font-size="22" fill="#f0f6fc" text-anchor="start">I²C   /   write to 0x52</text>
-<text x="1170.00" y="33" font-size="18" fill="#9dc0dc" text-anchor="end">50 MHz  ·  400 kHz nominal  ·  open drain</text>
-<path d="M0 51H1200" stroke="#243746"/>
-<path d="M239.69 52V208" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="239.69" y="228" font-size="15" fill="#93abc1" text-anchor="middle">10200</text>
-<path d="M377.07 52V208" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="377.07" y="228" font-size="15" fill="#93abc1" text-anchor="middle">10600</text>
-<path d="M514.45 52V208" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="514.45" y="228" font-size="15" fill="#93abc1" text-anchor="middle">11000</text>
-<path d="M651.83 52V208" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="651.83" y="228" font-size="15" fill="#93abc1" text-anchor="middle">11400</text>
-<path d="M789.21 52V208" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="789.21" y="228" font-size="15" fill="#93abc1" text-anchor="middle">11800</text>
-<path d="M926.59 52V208" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="926.59" y="228" font-size="15" fill="#93abc1" text-anchor="middle">12200</text>
-<path d="M1063.97 52V208" stroke="#284053" stroke-dasharray="4 4"/>
-<text x="1063.97" y="228" font-size="15" fill="#93abc1" text-anchor="middle">12600</text>
-<text x="23.00" y="228" font-size="15" fill="#93abc1" text-anchor="start">Cycle</text>
-<rect x="224.89" y="63" width="406.36" height="29" rx="3" fill="#163754"/>
-<text x="428.07" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0x52 + W</text>
-<rect x="633.25" y="63" width="40.93" height="29" rx="3" fill="#12403f"/>
-<text x="653.72" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">ACK</text>
-<rect x="676.18" y="63" width="341.45" height="29" rx="3" fill="#163754"/>
-<text x="846.91" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">0xC2</text>
-<rect x="1019.63" y="63" width="40.93" height="29" rx="3" fill="#12403f"/>
-<text x="1040.10" y="83" font-size="17" fill="#dbf8ff" text-anchor="middle">ACK</text>
-<text x="23.00" y="127" font-size="17" fill="#5bedaf" text-anchor="start">SCL   UIO7</text>
-<path d="M171 132H1167" stroke="#2c4154"/>
-<path d="M171 108H241.75V132H267.51V108H284.68V132H310.44V108H327.61V132H353.37V108H370.54V132H443.35V108H460.53V132H486.29V108H503.46V132H529.22V108H546.39V132H572.15V108H589.32V132H615.08V108H632.25V132H658.01V108H675.18V132H700.94V108H718.11V132H743.87V108H761.04V132H786.80V108H803.98V132H829.73V108H846.91V132H872.66V108H889.84V132H915.60V108H932.77V132H958.53V108H975.70V132H1001.46V108H1018.63V132H1044.39V108H1061.56V132H1087.32V108H1167V132H171Z" fill="#5bedaf" fill-opacity=".105"/>
-<path d="M171 108H241.75V132H267.51V108H284.68V132H310.44V108H327.61V132H353.37V108H370.54V132H443.35V108H460.53V132H486.29V108H503.46V132H529.22V108H546.39V132H572.15V108H589.32V132H615.08V108H632.25V132H658.01V108H675.18V132H700.94V108H718.11V132H743.87V108H761.04V132H786.80V108H803.98V132H829.73V108H846.91V132H872.66V108H889.84V132H915.60V108H932.77V132H958.53V108H975.70V132H1001.46V108H1018.63V132H1044.39V108H1061.56V132H1087.32V108H1167" fill="none" stroke="#5bedaf" stroke-width="2.4"/>
-<text x="23.00" y="179" font-size="17" fill="#64c5ff" text-anchor="start">SDA   UIO6</text>
-<path d="M171 184H1167" stroke="#2c4154"/>
-<path d="M171 160H223.89V184H243.81V160H286.74V184H329.67V160H372.60V184H505.52V160H548.45V184H675.18V160H763.10V184H934.83V160H977.76V184H1061.56V160H1063.62V184H1105.87V160H1167V184H171Z" fill="#64c5ff" fill-opacity=".105"/>
-<path d="M171 160H223.89V184H243.81V160H286.74V184H329.67V160H372.60V184H505.52V160H548.45V184H675.18V160H763.10V184H934.83V160H977.76V184H1061.56V160H1063.62V184H1105.87V160H1167" fill="none" stroke="#64c5ff" stroke-width="2.4"/>
+<text x="19.00" y="31" font-size="21" fill="#ffffff" text-anchor="start">I²C   /   write to 0x52</text>
+<text x="1174.00" y="30" font-size="18" fill="#c6cfd3" text-anchor="end">50 MHz  ·  400 kHz nominal  ·  open drain</text>
+<text x="19.00" y="72" font-size="16" fill="#b6c7cb" text-anchor="start">Cycle</text>
+<text x="19.00" y="109" font-size="16" fill="#b6c7cb" text-anchor="start">Decode</text>
+<rect y="177" width="1200" height="52" fill="#101d23"/>
+<path d="M171 47V242 M0 82H1200 M0 125H1200" stroke="#314046"/>
+<path d="M239.69 78v5" stroke="#9babaf"/>
+<path d="M239.69 83V242" stroke="#243239"/>
+<text x="239.69" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">10200</text>
+<path d="M377.07 78v5" stroke="#9babaf"/>
+<path d="M377.07 83V242" stroke="#243239"/>
+<text x="377.07" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">10600</text>
+<path d="M514.45 78v5" stroke="#9babaf"/>
+<path d="M514.45 83V242" stroke="#243239"/>
+<text x="514.45" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">11000</text>
+<path d="M651.83 78v5" stroke="#9babaf"/>
+<path d="M651.83 83V242" stroke="#243239"/>
+<text x="651.83" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">11400</text>
+<path d="M789.21 78v5" stroke="#9babaf"/>
+<path d="M789.21 83V242" stroke="#243239"/>
+<text x="789.21" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">11800</text>
+<path d="M926.59 78v5" stroke="#9babaf"/>
+<path d="M926.59 83V242" stroke="#243239"/>
+<text x="926.59" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">12200</text>
+<path d="M1063.97 78v5" stroke="#9babaf"/>
+<path d="M1063.97 83V242" stroke="#243239"/>
+<text x="1063.97" y="72" font-size="16" fill="#c6d2d6" text-anchor="middle">12600</text>
+<path d="M223.89 103l6 -15h396.36l6 15 -6 15h-396.36Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="428.07" y="109" font-size="18" fill="#edffe7" text-anchor="middle">0x52 + W</text>
+<path d="M632.25 103l6 -15h30.93l6 15 -6 15h-30.93Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="653.72" y="109" font-size="16" fill="#edffe7" text-anchor="middle">ACK</text>
+<path d="M675.18 103l6 -15h331.45l6 15 -6 15h-331.45Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="846.91" y="109" font-size="18" fill="#edffe7" text-anchor="middle">0xC2</text>
+<path d="M1018.63 103l6 -15h30.93l6 15 -6 15h-30.93Z" stroke="#75c84a" fill="#163020" stroke-width="1.4"/>
+<text x="1040.10" y="109" font-size="16" fill="#edffe7" text-anchor="middle">ACK</text>
+<text x="19.00" y="159" font-size="17" fill="#f0f4f5" text-anchor="start">SCL</text>
+<text x="156.00" y="159" font-size="15" fill="#a1b4bd" text-anchor="end">UIO7</text>
+<path d="M171 141H241.75V165H267.51V141H284.68V165H310.44V141H327.61V165H353.37V141H370.54V165H443.35V141H460.53V165H486.29V141H503.46V165H529.22V141H546.39V165H572.15V141H589.32V165H615.08V141H632.25V165H658.01V141H675.18V165H700.94V141H718.11V165H743.87V141H761.04V165H786.80V141H803.98V165H829.73V141H846.91V165H872.66V141H889.84V165H915.60V141H932.77V165H958.53V141H975.70V165H1001.46V141H1018.63V165H1044.39V141H1061.56V165H1087.32V141H1167V165H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 141H241.75V165H267.51V141H284.68V165H310.44V141H327.61V165H353.37V141H370.54V165H443.35V141H460.53V165H486.29V141H503.46V165H529.22V141H546.39V165H572.15V141H589.32V165H615.08V141H632.25V165H658.01V141H675.18V165H700.94V141H718.11V165H743.87V141H761.04V165H786.80V141H803.98V165H829.73V141H846.91V165H872.66V141H889.84V165H915.60V141H932.77V165H958.53V141H975.70V165H1001.46V141H1018.63V165H1044.39V141H1061.56V165H1087.32V141H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
+<text x="19.00" y="211" font-size="17" fill="#f0f4f5" text-anchor="start">SDA</text>
+<text x="156.00" y="211" font-size="15" fill="#a1b4bd" text-anchor="end">UIO6</text>
+<path d="M171 193H223.89V217H243.81V193H286.74V217H329.67V193H372.60V217H505.52V193H548.45V217H675.18V193H763.10V217H934.83V193H977.76V217H1061.56V193H1063.62V217H1105.87V193H1167V217H171Z" fill="#63cd30" fill-opacity=".17"/>
+<path d="M171 193H223.89V217H243.81V193H286.74V217H329.67V193H372.60V217H505.52V193H548.45V217H675.18V193H763.10V217H934.83V193H977.76V217H1061.56V193H1063.62V217H1105.87V193H1167" fill="none" stroke="#80ed42" stroke-width="2.1"/>
 </g></svg>

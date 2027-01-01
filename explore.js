@@ -45,9 +45,9 @@ function plot() {
   ctx.lineWidth=1;
   for (let i=0;i<=ticks;i++) {
     const k = first+Math.round(i*span/ticks);
-    ctx.fillStyle = "#324963";
+    ctx.fillStyle = "#283138";
     ctx.fillRect(x(k),9,1,h-40);
-    ctx.fillStyle = "#d6e8ff";
+    ctx.fillStyle = "#c2cad2";
     ctx.textAlign = i===ticks ? "right" : i ? "center" : "left";
     ctx.fillText(k,x(k),h-7);
   }
@@ -55,7 +55,7 @@ function plot() {
   ctx.fillText("Clock",0,h-7);
   data.labels.forEach((label,bit) => {
     const mid = (bit+.5)*(h-33)/data.labels.length+3;
-    ctx.strokeStyle = ctx.fillStyle = ["#68efcd","#ffca64","#8dc4ff"][bit];
+    ctx.strokeStyle = ctx.fillStyle = ["#ff922e","#ffca91","#ffffff"][bit];
     ctx.fillText(label,0,mid+4);
     const y = pins => mid+16-32*(pins>>bit&1);
     ctx.beginPath();
