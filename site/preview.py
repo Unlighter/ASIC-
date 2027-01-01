@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Aditya Bhoj
 # SPDX-License-Identifier: Apache-2.0
 #
-# Signum - Render the README die views with the actual interactive camera.
+# Signum - Export optional local previews with the actual interactive camera.
 
 """Run from the root after making the Pages directory. No video player required."""
 from base64 import b64decode
@@ -37,15 +37,15 @@ def export(browser, url):
         data = canvas(page, f"sample({t})")
         frames.append(Image.open(BytesIO(data)).convert("RGB"))
         durations.append(1600 if i in (0,34) else 65)
-    frames[0].save("docs/signum-explode.webp", save_all=True, append_images=frames[1:],
+    frames[0].save("build/signum-explode.webp", save_all=True, append_images=frames[1:],
                    quality=78, method=3, duration=durations, loop=0)
     data = canvas(page, """
         canvas.width=2304; canvas.height=1050;
         topView(); render()
     """)
-    Path("docs/signum-layout.png").write_bytes(data)
+    Path("build/signum-layout.png").write_bytes(data)
     page.close()
-    with Image.open("docs/signum-explode.webp") as animation:
+    with Image.open("build/signum-explode.webp") as animation:
         assert animation.is_animated and animation.n_frames >= 66
         print(animation.size, animation.n_frames, "frames")
 

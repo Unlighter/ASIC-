@@ -99,7 +99,7 @@ def original_input(name, data):
     if name == "src/config.json":
         # No claim of continuity between placements. Pin the new recipe
         # separately and verify the historical recipe against its receipt.
-        if sha256(data).hexdigest() != "a699fa4dd14bd501dba056aa84f1dd756d51a4ba35d6d4dc120fa163f43a74ce":
+        if sha256(data).hexdigest() != "da236097782cb7b80c7e606ded74f326dc2dec682c3708bf869c138e9f39c1c6":
             raise ValueError("review the changed physical design recipe")
         with ZipFile("evidence/Signum-CMOS5L.zip") as archive:
             return archive.read(name)
