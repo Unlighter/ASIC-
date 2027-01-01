@@ -41,7 +41,7 @@ Signum - Project guide and interactive chip explorer.
   <div class="hero">
     <div class="wrap stage">
       <div class="intro">
-        <div class="kicker">Tiny Tapeout &nbsp; / &nbsp; 65 MHz · build #23</div>
+        <div class="kicker">Tiny Tapeout &nbsp; / &nbsp; 65 MHz · build #28</div>
         <h1>Signum</h1>
         <p>Four programmable processors share eight pins. Load new protocols over SPI, or boot from flash. Reprogram one station while the other three keep running.</p>
         <div class="actions">
@@ -141,12 +141,12 @@ Signum - Project guide and interactive chip explorer.
       </section>
       <section id="layout">
         <h2>Physical layout</h2>
-        <p>Open the <a href="stack.html">65 MHz layer explorer</a> to separate the drawing layers in build #23. The four SRAMs sit near the long edges of the die. Between them, <a href="stack.html#portrait">1,837 rectangles on Metal2</a> form a portrait. The wiring on Metal3 and Metal4 passes above it.</p>
+        <p>The <a href="stack.html">65 MHz layer explorer</a> shows the routed chip from build #28. Look for two pairs of rectangular memory blocks along the long edges. The logic and wiring between them connect the four stations. The layout has no decorative block.</p>
         <figure>
-          <a href="stack.html#logic"><img class="wide" src="signum-cells.svg" loading="lazy" alt="Standard cell rows and an enlarged inverter with input A and output Y"></a>
-          <figcaption>The outlined cell is an inverter. Its gate connects to input A and its output is Y. Geometry from the IHP standard cell library, Apache 2.0.</figcaption>
+          <a href="stack.html#original"><img class="wide" src="signum-layout.png" loading="lazy" alt="The four memories and their routing in KLayout" width="2400" height="1024"></a>
+          <figcaption>Metal 1 through Metal 4 and the vias between them. Open the full die to inspect the geometry.</figcaption>
         </figure>
-        <div class="downloads"><a class="more" href="stack.html#explode">Exploded view →</a><a href="stack.html#logic">Logic cells</a><a href="stack.html#sram">SRAM</a></div>
+        <div class="downloads"><a class="more" href="stack.html#explode">Exploded view →</a><a href="stack.html#logic">Logic cells</a><a href="stack.html#sram">SRAM</a><a href="signum65.oas" download>65 MHz OASIS</a></div>
         <h3>Release layout at 50 MHz</h3>
         <p>Four SRAM blocks sit in two pairs near the long edges of a 1,724.16 × 710.64 µm tile. Supply stripes follow the memory pin locations. A geometry check compares the final GDS against all 416 SRAM power pins and the 36 full-height supply trunks.</p>
         <figure>
@@ -155,7 +155,7 @@ Signum - Project guide and interactive chip explorer.
         </figure>
         <div class="downloads"><a class="more" href="layout.html">Inspect the routed die →</a><a href="https://gds-viewer.tinytapeout.com/?model=https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/Signum.oas&amp;pdk=ihp-sg13cmos5l">Tiny Tapeout viewer <i class="out" aria-hidden="true"></i></a>
         <a href="Signum.oas" download>OASIS</a><a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Signum.glb">GLB (102 MiB)</a></div>
-        <h3 id="portrait">A portrait in the central metal layer</h3>
+        <details id="portrait"><summary>Archived experiments with artwork · 60 MHz and 65 MHz</summary>
         <div class="illustration">
           <div class="etching"><img src="portrait.svg" width="160" height="240" loading="lazy" alt="Black-and-white portrait traced from the rectangles in the experimental Metal2 block"></div>
           <div>
@@ -167,11 +167,13 @@ Signum - Project guide and interactive chip explorer.
             <a href="artwork.html">Isolated macro</a> · <a href="portrait.gds" download>Macro GDS</a>
           </div>
         </div>
+        </details>
       </section>
       <section id="testing">
         <h2>Verification</h2>
+        <p>The current <a href="https://github.com/Unlighter/Signum/actions/runs/53157859921">65 MHz build</a> uses a 15.384 ns clock. All 10 prechecks and 33 gate tests passed. The smallest setup margin was +1.299 ns and the smallest hold margin was +0.128 ns. All three corners report zero slew, fanout and capacitance violations. <a href="https://github.com/Unlighter/Signum/blob/main/docs/signum65.md">Review the timing and gate results</a>. The earlier experiments below used separate routes.</p>
         <p>For the 50 MHz release, the official <a href="https://github.com/Unlighter/Signum/actions/runs/52585947932">Tiny Tapeout ttihp27a run</a> passed 10 prechecks and 13 functional gate tests. Routing, KLayout design rules, layout versus schematic and antenna checks reported zero final errors.</p>
-        <h3 id="timing65">Closing timing at 65 MHz</h3>
+        <h3 id="timing65">Archived timing study at 65 MHz · build #23</h3>
         <p>The first route flagged 23 pins on 12 nets in the slow corner. Spreading the cells and repeating electrical repair reduced that to seven pins. Five local buffers cleared the remaining violations under the same 0.75 ns limit.</p>
         <table><thead><tr><th>15.384 ns build</th><th>Setup slack</th><th>Hold slack</th></tr></thead>
           <tbody><tr><td>Fast · 1.32 V · −40 °C</td><td>+7.312 ns</td><td>+0.200 ns</td></tr>
