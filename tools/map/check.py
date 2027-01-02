@@ -22,7 +22,10 @@ def anchors(doc):
 def links():
     guides = sorted(ROOT.glob("*/README.md"))
     for doc in (ROOT / "README.md", *guides, *sorted((ROOT / "docs").glob("*.md"))):
-        for link in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
+        text = doc.read_text()
+        markdown = re.findall(r"\]\(([^)]+)\)", text)
+        html = re.findall(r"""<a\s+[^>]*?\bhref=["']([^"']+)["']""", text, re.I)
+        for link in markdown + html:
             if link.startswith("https://"):
                 continue
             path, _, anchor = link.partition("#")
