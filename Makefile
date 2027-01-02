@@ -1,5 +1,16 @@
 # Run the same four-station program and peripheral tests as Tiny Tapeout.
 .DEFAULT_GOAL := test
+.PHONY: help
+help:
+	@printf '%s\n' \
+		'make test       Lint the design and run the pin tests with portable memory' \
+		'make ihp        Repeat the pin tests with the IHP memory model' \
+		'make proof      Run Lean and Yosys, including the negative controls' \
+		'make mutations  Compare 110 peripheral faults with the reference traces' \
+		'make figures    Check the waveform plots and UART timing chart' \
+		'make site       Build and test the website in build/pages' \
+		'make release65  Verify and package the frozen 65 MHz layout'
+
 .PHONY: test archive map figures
 test: check pins
 archive:
