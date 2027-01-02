@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - One-symbol-per-clock state machine compiler.
-
 """Lower a binary state machine to a one-clock-per-symbol Signum image.
 
 Input is the dedicated probe, sampled on every first symbol. Each row has

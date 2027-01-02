@@ -1,11 +1,4 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Browser assembler and timing directive expansion.
- */
-
-/* Browser assembler. All address checks happen after expanding timed regions. */
+// Check addresses after expanding timed regions.
 "use strict";
 const alu = "mov add sub xor and or shl shr swap lt eq rol ror fold reverse not".split(" ");
 const ops = "halt li addi xori andi _ read drive jz jnz djnz bit recv send wait delay poly seed load_shift mark edge sample transmit shiftout alarm recover fork expect stage handoff msb".split(" ");

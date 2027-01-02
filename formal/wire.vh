@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Parallel CRC and symbol receiver assertions.
- */
-
 // No assumptions on the table, command, pin levels or CRC state.
     wire [31:0] one = (crc >> 1) ^ (crc[0]!=symbol[0] ? 32'hedb88320 : 0);
     wire [31:0] two = (one >> 1) ^ (one[0]!=symbol[1] ? 32'hedb88320 : 0);

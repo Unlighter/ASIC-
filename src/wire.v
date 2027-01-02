@@ -1,13 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Two-bit symbol decoder and frame check.
- *
- * When enabled, take each pair from station D in pin order, bit 6
- * first. Feed the table and the frame checker from the same stream.
- */
-
 // The receiver consumes one aligned pair on each valid clock.
 // Table rows are {reject, emit, next state}. CRC covers payload plus FCS.
 `default_nettype none

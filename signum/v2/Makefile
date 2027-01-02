@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Processor verification, firmware replay and FPGA targets.
-
 # Included by the submission Makefile. Run all targets from the root.
 .PHONY: prepare pins ihp proof fpga
 prepare:

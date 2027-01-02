@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Station debugging, waveforms and project export.
- */
-
 "use strict";
 const $=id=>document.getElementById(id);
 const hex=(n,k=2)=>n.toString(16).toUpperCase().padStart(k,"0");

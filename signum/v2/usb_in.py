@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - USB IN transaction program generator.
-
 """Compile a USB IN transaction into one 256-word instruction memory.
 
 D+ is bit zero and D- bit one. Start from J. The matcher compares both

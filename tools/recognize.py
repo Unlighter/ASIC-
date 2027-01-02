@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Overlapping pattern compiler for the Relay target.
-
 """Compile overlapping byte patterns for the released 64-word Relay."""
 import argparse
 from dataclasses import dataclass

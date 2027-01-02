@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Four-station UART filter pipeline.
-
 """Connect a byte-stream filter to two UARTs and an independent activity counter.
 
 Accept the single-route subset of Relay assembly, a structured byte

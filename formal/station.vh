@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Program memory ownership and launch assertions.
- */
-
 // The parent issues group commands only when the mask is valid.
 // No assumptions on instruction memory, neighbor data or SPI payload.
     wire invariant =

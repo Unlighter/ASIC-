@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Binary state machine compiler for the Relay target.
-
 """Compile binary streaming machines into ordinary 64-word Relay programs.
 
 Each row has a zero edge and a one edge. Each edge is [next, symbols].

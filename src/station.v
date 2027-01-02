@@ -1,14 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Program loading, host readback and peer handoff.
- *
- * Combine the processor with a private 1 KiB program store. The host
- * loads a word in two halves. A delegated upload instead accepts whole
- * words from the preceding station until the grant is exhausted.
- */
-
 // The SPI host owns an idle store unless it explicitly grants the
 // preceding engine a single bounded upload. No running store is writable.
 `default_nettype none

@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Browser checks for navigation and interactive examples.
-
 """Exercise the static site, including links to the offline simulator."""
 from pathlib import Path
 import json

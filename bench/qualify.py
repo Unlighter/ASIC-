@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Pin regression for archived gates.
-
 """Replay the expanded pin suite on an archived, unmodified gate netlist."""
 import argparse
 from hashlib import sha256

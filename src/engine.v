@@ -1,14 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Protocol processor and byte data path.
- *
- * The instruction word selects an ALU operation, timed pin action or
- * mailbox transfer. Only the retirement logic may commit its effects.
- * See docs/isa.md for encodings and timing.
- */
-
 // Four instances execute unrelated images. Neither a stalled transfer
 // nor an exception may update a register or fire an external operation.
 `default_nettype none

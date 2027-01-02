@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Camera path and video export for the routed die.
-
 """Render a silent camera tour from the layout browser with ffmpeg and Chromium."""
 from pathlib import Path
 from base64 import b64decode

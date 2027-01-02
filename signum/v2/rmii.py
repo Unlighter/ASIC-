@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Ethernet response program generator.
-
 """Compile a fixed Ethernet II reply for an aligned two-bit PHY interface.
 
 The wire receiver on D filters the input and pulses station A. Mark 1

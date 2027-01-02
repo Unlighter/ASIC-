@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - XMODEM block and sequence validation.
-
 # Checksum-mode block receiver. ACK good blocks and duplicates.
 # Display the last accepted sequence, no payload storage.
 expected = 1

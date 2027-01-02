@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Build the layer atlas and zoom data from the checked 65 MHz layout.
-
 """Build after tools/layout.py --plain65. No changes to GDS or OASIS."""
 from hashlib import sha256
 import json

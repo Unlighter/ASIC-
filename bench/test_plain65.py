@@ -1,18 +1,15 @@
-# Copyright (c) 2027 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Negative tests for the four-memory signoff checker.
-
 """Reject a substituted repeater, crossed connection and false all-clear."""
 import csv
 import gzip
 import json
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from accept65 import violations
 from clean65 import verify_buffers
-from plain65 import ARCHIVE, ROOT, TOP
+from plain65 import ARCHIVE, ROOT, TOP, archived_body, check_gate_inputs
 
 
 class FinalRoute(unittest.TestCase):
@@ -23,6 +20,22 @@ class FinalRoute(unittest.TestCase):
             cls.targets = json.loads(z.read("src/config.json"))["INSERT_ECO_BUFFERS"]
             cls.stats = dict(csv.reader(z.read("tt_submission/stats/metrics.csv").decode().splitlines()))
         cls.before = gzip.decompress((ROOT/"before.v.gz").read_bytes())
+
+    def test_banner_cleanup(self):
+        with ZipFile(ARCHIVE) as z:
+            archived = z.read("src/top.v")
+            body = archived_body("src/top.v", archived)
+            self.assertEqual(body, Path("src/top.v").read_bytes())
+            changed = archived.replace(b" */\n\n", b" */\n\nwire injected;\n", 1)
+            self.assertNotEqual(archived_body("src/top.v", changed), body)
+            inputs = json.loads((ROOT / "origin.json").read_text())["test_inputs"]
+            read = Path.read_bytes
+            for path in inputs:
+                def modified(p):
+                    return (b"extra\n" if str(p) == path else b"") + read(p)
+                with self.subTest(path=path), patch.object(Path, "read_bytes", modified):
+                    with self.assertRaises(ValueError):
+                        check_gate_inputs(z, inputs)
 
     def test_connections(self):
         verify_buffers(self.netlist, self.before, self.targets, [8, 4, 4, 4])

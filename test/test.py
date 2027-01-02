@@ -1,7 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Host framing and pin-level exercises.
 # Adapted for Signum from the Tiny Tapeout Verilog template.
 
 """Black-box exercises shared by RTL and the Tiny Tapeout gate job."""

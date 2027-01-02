@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - I2C register-read program generator.
-
 """Generate a one-shot I²C combined transfer for a Signum station.
 
 SCL is the upper pad. Both lines require external pull-ups. At 50 MHz

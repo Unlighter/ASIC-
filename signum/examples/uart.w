@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - UART receiver with stop-bit recovery.
-
 # Receive 8N1 on A0 at clock/40. Never forward a bad stop bit.
 .trap resync
 idle: fork 0 idle listen

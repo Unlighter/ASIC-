@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - End-to-end UART filter replay.
-
 """Run real SPI uploads, then independently decode every physical TX byte."""
 import json
 from pathlib import Path

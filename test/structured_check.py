@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Reference checks for structured program compilation.
-
 """Exercise high-level sources using independent packet and state oracles."""
 from pathlib import Path
 from random import Random

@@ -1,9 +1,4 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Negative tests for the release input comparison.
-
-"""Make sure a comment prefix cannot hide a functional change."""
+"""Verify the 50 MHz source reconstruction and reject modified inputs."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -29,13 +24,13 @@ class FrozenInputs(unittest.TestCase):
         with self.assertRaises(ValueError):
             original_input("boot/slots.py", raw.replace(b"from lane", b"from unexpected"))
 
-    def test_changes_survive_header_removal(self):
+    def test_changes_survive_reconstruction(self):
         for name, old, new in [
             ("src/config.json", b"15.384", b"20.000"),
             ("info.yaml", b"65000000", b"60000000"),
             ("docs/info.md", b"MSB first", b"LSB first"),
             ("src/top.v", b"bits == 32", b"bits == 31"),
-            ("src/top.v", b" * Pins", b" */\nwire injected;\n/* Pins"),
+            ("src/top.v", b"`default_nettype none", b"`default_nettype none\nwire injected;"),
             ("boot/slots.py", b"else 2", b"else 3"),
             ("test/Makefile", b"peers,bus,links", b"peers,bus"),
             (RELEASE_PROGRAMS+"asm.py", b"len(rows) <= 256", b"len(rows) <= 257"),

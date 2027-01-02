@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Independent waveform decoders.
-
 """Read pin edges independently of the station compiler. Also inspect sigrok annotations."""
 from itertools import groupby
 from rig import check, resolved

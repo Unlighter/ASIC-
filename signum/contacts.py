@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Physical interface and SRAM power contact checks.
-
 """Physically cross-check the CMOS5L shuttle interface and SRAM contacts.
 
 Called by signum/v2/release.py. This is independent

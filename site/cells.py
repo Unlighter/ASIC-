@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Draw the placed cell rows and a single inverter at higher scale.
-
 """Crop GDS polygons directly. Coordinates are in micrometres."""
 from hashlib import sha256
 from pathlib import Path

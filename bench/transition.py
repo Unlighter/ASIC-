@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Transition comparisons under a common load constraint.
-
 """Compare routed portraits with the same OpenSTA version and 750 ps constraint."""
 import argparse
 from hashlib import sha256

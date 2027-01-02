@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - UART, SPI and I2C bridge firmware.
-
 """A four-station UART to SPI exchange with simultaneous UART and I²C output."""
 import argparse
 from pathlib import Path

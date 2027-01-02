@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Switching activity and routing energy estimates.
-
 """Measure a limited component of routing energy and check Tiny Tapeout's power reports."""
 import argparse
 from collections import Counter, defaultdict

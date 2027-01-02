@@ -1,17 +1,8 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Tiny Tapeout simulation harness.
- * Adapted for Signum from the Tiny Tapeout Verilog template.
- */
+// Adapted for Signum from the Tiny Tapeout Verilog template.
 
 `default_nettype none
 `timescale 1ns / 1ps
 
-/* This testbench just instantiates the module and makes some convenient wires
-   that can be driven / tested by the cocotb test.py.
-*/
 module tb ();
 
   // Dump the signals to a FST file. You can view it with gtkwave or surfer.

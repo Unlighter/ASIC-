@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Single-instruction fixture for differential testing.
- */
-
 // One instruction input represents a word from the station's synchronous store.
 // The Python driver advances its own PC and supplies the fetched word.
 `timescale 1ns/1ps

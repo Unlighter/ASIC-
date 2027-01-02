@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Processor reference model and differential runner.
-
 """Differential test for the 32 instruction encodings of one Signum engine."""
 import argparse
 from collections import Counter

@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Browser replay of measured pin traces.
-
 """Add the measured programs to the existing studio and check its pin stream offline."""
 import json
 from pathlib import Path

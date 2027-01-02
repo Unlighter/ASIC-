@@ -1,8 +1,3 @@
-# Copyright (c) 2027 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Verify the artwork-free 65 MHz Tiny Tapeout build.
-
 """Audit the source, layout, precheck, gate tests and three post-route corners offline."""
 from argparse import ArgumentParser
 import csv
@@ -33,6 +28,55 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+# Build 28 predates the removal of file banners. Reconstruct its test inputs
+# from the two archived banner formats, then require their original SHA-256.
+# Never skip a line or an arbitrary comment in the working tree.
+GATE_TITLES = {
+    ".github/workflows/gds.yaml": "Tiny Tapeout hardening, precheck and gate simulation.",
+    "test/Makefile": "Cocotb builds for RTL and the routed netlist.",
+    "test/tb.v": "Tiny Tapeout simulation harness.",
+    "test/test.py": "Host framing and pin-level exercises.",
+    "test/qualification.py": "Pin-level regression for the four stations.",
+    "bench/observe.py": "Independent waveform decoders.",
+    "bench/formats.py": "Timing programs for the ten wire formats.",
+    "bench/modbus.py": "Modbus RTU interoperability over a pseudo-terminal.",
+    "signum/peers.py": "External peers for the SPI and station pin tests.",
+    "signum/bus.py": "I2C target and register-read integration tests.",
+    "signum/v2/links.py": "Flash and symbol-link pin tests."
+}
+
+
+def check_gate_inputs(archive, expected):
+    from frozen import template_body
+
+    yaml = archive.read("info.yaml").splitlines(keepends=True)
+    verilog = archive.read("src/control.v").splitlines(keepends=True)
+    require(expected.keys() == GATE_TITLES.keys(), "changed gate input list")
+    for name, title in GATE_TITLES.items():
+        current = Path(name).read_bytes()
+        body = template_body(name, current)
+        if name == "test/tb.v":
+            lines = verilog[:4] + [verilog[4].split(b" - ")[0] + b" - " + title.encode() + b"\n",
+                                   b" * " + yaml[4][2:], b" */\n", b"\n"]
+        else:
+            lines = yaml[:3] + [yaml[3].split(b" - ")[0] + b" - " + title.encode() + b"\n"]
+            if current != body:
+                lines.append(yaml[4])
+            lines.append(b"\n")
+        require(digest(b"".join(lines) + body) == expected[name], "changed gate input " + name)
+
+
+def archived_body(name, data):
+    # Only the trusted ZIP is shortened. Match every byte of today's input.
+    if name == "info.yaml":
+        return data.split(b"\n", 4)[4]
+    if name == "src/supply.tcl":
+        return data.split(b"\n\n", 1)[1]
+    if name.endswith(".v") and name.startswith("src/") and not name.startswith("src/macros/"):
+        return data.split(b" */\n\n", 1)[1]
+    return data
+
+
 def reports():
     sums = (ROOT/"SHA256SUMS").read_bytes()
     require(digest(sums) == RECEIPT, "changed build receipt")
@@ -47,8 +91,8 @@ def reports():
     origin = json.loads((ROOT/"origin.json").read_bytes())
     require(origin["artifacts"]["tt_submission"]["digest"] == "sha256:"+digest(ARCHIVE.read_bytes()),
             "wrong GitHub archive")
-    for path, expected in origin["test_inputs"].items():
-        require(digest(Path(path).read_bytes()) == expected, "changed gate input "+path)
+    with ZipFile(ARCHIVE) as archive:
+        check_gate_inputs(archive, origin["test_inputs"])
     xml = ElementTree.parse(ROOT/"precheck.xml")
     cases = list(xml.iter("testcase"))
     require(len(cases) == len(checks) and {c.get("name") for c in cases} == checks,
@@ -69,7 +113,7 @@ def design(archive, origin):
     require(metadata("pdk") == origin["pdk"] and origin["pdk"]["PDK"] == "ihp-sg13cmos5l",
             "wrong PDK")
     for name in sources:
-        require(archive.read(name) == Path(name).read_bytes(), "changed build input "+name)
+        require(archived_body(name, archive.read(name)) == Path(name).read_bytes(), "changed build input "+name)
     require(b"clock_hz: 65000000" in archive.read("info.yaml"), "clock declaration")
     config = metadata("resolved")
     for key, value in {"DESIGN_NAME": TOP, "CLOCK_PERIOD": 15.384,
@@ -99,7 +143,7 @@ def design(archive, origin):
     tile, = lib.top_level()
     require(tile.name == TOP and tile.bounding_box() == ((0.,0.), (1724.16,710.64)), "OASIS tile")
     require(not any("portrait" in c.name.lower() for c in lib.cells), "unexpected artwork")
-    print(f"{len(sources)} source files match the run, including the 15.384 ns physical recipe")
+    print(f"{len(sources)} source files match after removing the archived banners, including the 15.384 ns physical recipe")
 
 
 def measure(stats):

@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Instruction retirement, stalls and exception dispatch.
- */
-
 // The only authority to retire an instruction. The same address feeds
 // both the PC register and the synchronous program store on this edge.
 `default_nettype none

@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - NMEA 0183 sentence validation.
-
 # NMEA 0183 sentence validator. Return the computed XOR only for
 # uppercase ASCII *HH and CR LF. Restart on a fresh dollar in the body.
 seek: recv r0 a

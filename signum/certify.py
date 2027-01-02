@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Lean certificate generator for assembled instructions.
-
 """Bind the pin-safety theorem to one assembled Signum image."""
 from pathlib import Path
 import sys

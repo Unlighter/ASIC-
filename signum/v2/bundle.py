@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Self-contained browser studio builder.
-
 """Build a network-independent workbench from the circuit, examples and editor."""
 from pathlib import Path
 import binascii

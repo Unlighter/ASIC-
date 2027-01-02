@@ -1,17 +1,11 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Check released source bytes across the public rename.
-
 """Compare the original inputs to today's files without changing either tree.
 
 Reverse the documented identifier and harness changes. Check each build's physical
 configuration independently. The 50 MHz release and 65 MHz design differ.
 The resulting bytes must match the original Git objects and SHA-256 receipt.
-New builds use their own filenames and must match without any conversion.
+This conversion applies only to the original 50 MHz files.
 """
 from pathlib import Path
-import re
 from hashlib import sha256
 from zipfile import ZipFile
 import subprocess
@@ -26,18 +20,26 @@ RELEASE_PROGRAMS = "weave/"
 RELEASE_PAYLOAD = b"RIVET"
 
 
-# A comment must begin at byte zero and end at its first closing delimiter.
-# Match specific comment forms rather than discarding all source comments.
-_VERILOG = re.compile(
-    rb"/\*\n \* Copyright \(c\) 2026 Aditya Bhoj\n"
-    rb" \* SPDX-License-Identifier: Apache-2\.0\n \*\n"
-    rb" \* Signum - (?:(?!\*/).)*?\n \*/\n\n", re.S
-)
-_HASH = re.compile(
-    rb"# Copyright \(c\) 2026 Aditya Bhoj\n"
-    rb"# SPDX-License-Identifier: Apache-2\.0\n#\n"
-    rb"# Signum - [^\n]+\n(?:#[^\n]*\n)*\n"
-)
+# The 50 MHz tag predates the template credits and retained this testbench note.
+TEMPLATE_CREDIT = b"Adapted for Signum from the Tiny Tapeout Verilog template.\n\n"
+TB_NOTE = b'/* This testbench just instantiates the module and makes some convenient wires\n   that can be driven / tested by the cocotb test.py.\n*/\n'
+
+
+def template_body(name, data):
+    if name in {"info.yaml", ".github/workflows/gds.yaml", "test/Makefile", "test/test.py"}:
+        prefix = b"# " + TEMPLATE_CREDIT
+    elif name == "test/tb.v":
+        prefix = b"// " + TEMPLATE_CREDIT
+    else:
+        return data
+    if not data.startswith(prefix):
+        raise ValueError(f"missing template credit in {name}")
+    body = data[len(prefix):]
+    if name == "test/tb.v":
+        body = body.replace(b"module tb ();", TB_NOTE + b"module tb ();", 1)
+    return body
+
+
 _OLD_COMMENT = (
     b"// Reach uses the Relay data path and a synchronous 1024 by 32 instruction\n"
     b"// store. Each fetch is followed by a commit or a wait for a handshake.\n"
@@ -103,14 +105,7 @@ def original_input(name, data):
             raise ValueError("review the changed physical design recipe")
         with ZipFile("evidence/Signum-CMOS5L.zip") as archive:
             return archive.read(name)
-    path = Path(name)
-    if path.suffix == ".v":
-        header = _VERILOG.match(data)
-        if not header:
-            return data
-        data = data[header.end():]
-    elif path.suffix in (".py", ".w", ".tcl", ".yaml") or path.name == "Makefile":
-        data = _HASH.sub(b"", data, count=1)
+    data = template_body(name, data)
     for current, original in _RENAMES.get(name, ()):
         if data.count(current.encode()) != 1:
             raise ValueError(f"unexpected text in {current_path(name)}: {current!r}")

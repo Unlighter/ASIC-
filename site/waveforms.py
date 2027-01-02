@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - SVG timing windows and VCD exports from the archived gate replay.
-
 """Run after signum/v2/gates.py. Use --check for a byte-for-byte CI comparison."""
 from argparse import ArgumentParser
 from hashlib import sha256

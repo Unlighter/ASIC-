@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Lean extraction for boot and receive logic.
-
 """Translate the Yosys D pins of the loader and the parallel CRC cone to Lean."""
 from pathlib import Path
 import json

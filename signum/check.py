@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Program, encoding and control-flow checks.
-
 """Host-side checks including both paths through every generated row."""
 from asm import assemble
 from driver import apply, load

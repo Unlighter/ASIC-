@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - S/PDIF silence frame generator.
-
 """Build a 48 kHz S/PDIF digital silence test block at 24.576 MHz.
 
 Each half bit occupies four clocks. Use the three spare issue slots for

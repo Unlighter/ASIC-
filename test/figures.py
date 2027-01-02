@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Check the README plots against the downloadable measurements.
-
 """Run from the repository root with Python 3.11. No EDA tools required."""
 import json
 from pathlib import Path

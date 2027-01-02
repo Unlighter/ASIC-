@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Pin-level regression for the four stations.
-
 """External-pin regression on the same SPI port as the board and gate job."""
 import json
 import os

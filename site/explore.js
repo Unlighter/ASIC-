@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2026 Aditya Bhoj
- * SPDX-License-Identifier: Apache-2.0
- *
- * Signum - Site navigation, pin traces and timing plots.
- */
-
 "use strict";
 const get = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US", {maximumFractionDigits: 3});

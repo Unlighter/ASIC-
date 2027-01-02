@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Signoff criteria for 65 MHz routing experiments.
-
 """Qualify physical-only variants against the fixed 65 MHz signoff conditions."""
 import argparse
 import csv

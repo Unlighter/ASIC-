@@ -1,9 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 54 54" fill="none">
-  <!--
-    Copyright (c) 2026 Aditya Bhoj
-    SPDX-License-Identifier: Apache-2.0
-    Signum - Project mark.
-  -->
   <title>Signum</title>
   <path d="M44 9H16L8 17V21L14 27H40L46 33V37L38 45H10"
         stroke="white" stroke-width="5" stroke-linejoin="round"/>

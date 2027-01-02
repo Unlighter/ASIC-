@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Independent checks of the serial bridge captures.
-
 """Decode the closed-loop adapter captures without consulting the station model."""
 from hashlib import sha256
 import json

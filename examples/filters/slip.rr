@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - SLIP stream decoding and error recovery.
-
 # Decode RFC 1055 into B, count complete nonempty packets on Q.
 # Streams immediately. Malformed escape discards the remaining tail.
 next: recv r0 a

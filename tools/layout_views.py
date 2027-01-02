@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Inspect the routed die and one of its two-input XOR cells in KLayout.
-
 """Read OASIS or GDS without writing mask data. Requires the klayout Python package."""
 import argparse
 from hashlib import sha256

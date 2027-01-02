@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Offline diagram and bridge replay checks.
-
 name: Project map
 on:
   workflow_dispatch:

@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Drawing extraction for selected regions of the die.
-
 """Extract rectilinear Metal1–4 and Via1–3 drawing geometry from Signum GDS."""
 from collections import defaultdict
 

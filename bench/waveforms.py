@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Waveform illustrations from checked pin samples.
-
 """Draw pin states from simulated output data and enables after checking trace digests."""
 from argparse import ArgumentParser
 from pathlib import Path

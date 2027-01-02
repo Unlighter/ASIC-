@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Metal geometry checks for the 60 MHz artwork build.
-
 """Verify the 60 MHz physical experiment and compare the actual Metal2 regions."""
 import argparse
 import csv
