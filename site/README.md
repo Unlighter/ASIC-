@@ -1,5 +1,16 @@
 # Project site
 
+## Edit the website
+
+| Page | HTML | CSS | JavaScript |
+|---|---|---|---|
+| Homepage | [index.html](index.html) | [screen.css](screen.css) | [explore.js](explore.js) |
+| Layer explorer | [stack.html](stack.html) | [stack.css](stack.css) | [stack.js](stack.js) |
+
+Edit the files in this directory. The [builder](build.py) copies them into `build/pages` and supplies the measurements in `data.js`. Rebuilding replaces edits made directly in the output directory. The README navigation on GitHub lives in [the root README](../README.md).
+
+## Build and publish
+
 Run `make site` from the repository root. Use Python 3.11 with gdstk 1.0.3, NumPy, Pillow and Playwright 1.55.0. Install Icarus, sigrok-cli and Chromium or Google Chrome on PATH. The [workflow](../.github/workflows/pages.yml) contains the exact steps. The self-contained output is in `build/pages`. For a local server run `python3 -m http.server --directory build/pages`.
 
 The builder checks trace digests and reads the current four-memory 65 MHz layout, the 50 MHz release and both 60 and 65 MHz artwork archives. The 65 MHz layer explorer has 13 visibility controls. The original layout inspectors remain available. Each artwork viewer opens directly on the Metal2 portrait. The 50 MHz viewer starts at the supply trunks. The experimental portrait is separate from the released layout. The Pages version of the studio appends 60 and 65 MHz four-transmitter demos to the 20 original presets. The released studio remains independently reproducible. Replace `site/logo.svg` to change the project mark.
