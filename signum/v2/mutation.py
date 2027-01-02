@@ -165,11 +165,7 @@ def simulate(text):
 
 def campaign(name,stream):
     bench(name,stream)
-    # The published mutation indices refer to the pre-header RTL.
-    rtl = Path(f"src/{name}.v").read_text()
-    header, end, source = rtl.partition(" */\n\n")
-    if not end or not header.startswith("/*\n * Copyright"):
-        raise ValueError(f"unrecognized RTL header in {name}")
+    source = Path(f"src/{name}.v").read_text()
     reference = simulate(source)
     assert reference and not any(b"x" in row or b"z" in row for row in reference)
     results = []
