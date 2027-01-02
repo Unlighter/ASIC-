@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Static site assembly from layout and replay results.
-
 """Build a self-contained GitHub Pages directory from checked layout and pin data."""
 from hashlib import sha256
 import json
@@ -28,6 +23,8 @@ def render():
     shutil.copy("build/layout/signum65/Signum65-Layout.html", ROOT/"signum65.html")
     shutil.copy("evidence/signum65/Signum.oas", ROOT/"signum65.oas")
     shutil.copy("docs/signum-layout.png", ROOT)
+    for clock in ("50", "65"):
+        shutil.copy(f"docs/placement-{clock}.png", ROOT)
     shutil.copytree("docs/traces", ROOT/"traces", dirs_exist_ok=True)
     shutil.copy("docs/signum-cells.svg", ROOT)
     shutil.copy(LAYOUT/"Portrait65-Clean-Layout.html", ROOT/"portrait65.html")

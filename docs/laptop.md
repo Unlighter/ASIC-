@@ -56,6 +56,34 @@ The check compares the actual pin values with the expected two frames and compar
 
 The other six windows come from the **archived 50 MHz reference netlist**. USB runs at its own 48 or 24 MHz clock. To regenerate them on Linux or WSL, install Icarus, curl and sigrok-cli, then follow the [gate replay instructions](../site/README.md#regenerate-the-waveform-plots). The [processor proof](verification.md#proof-boundaries), functional simulations and static timing checks answer different questions. None measures a fabricated chip.
 
+## Plot the frozen layouts
+
+The colored placement maps answer a different question from the metal views. They show **which cells occupy each part of the die**. Open the [65 MHz map](placement-65.png) for the current chip or the [50 MHz map](placement-50.png) for the release used in the protocol trial.
+
+To regenerate both maps on Linux, install the DejaVu Sans fonts and run the following from the repository root.
+
+```sh
+python3 -m pip install gdstk==1.0.3 Pillow
+python3 tools/placement.py
+```
+
+The script verifies the SHA-256 digest of each GDS, then reads the placement boundary on layer 189, datatype 4. It applies each instance’s rotation and reflection and matches each SRAM to the station coordinates in that build’s configuration. Inside the macros it shows Metal 4. The gaps between cells help distinguish their edges at screen resolution. Use KLayout for detailed dimensions.
+
+The resulting files are `build/placement/placement-65.png` and `build/placement/placement-50.png`.
+
+| Top-level cell group | 65 MHz | 50 MHz |
+|---|---:|---:|
+| SRAM | 4 | 4 |
+| Registers | 2,035 | 2,035 |
+| Logic, including inverters | 11,996 | 11,880 |
+| Buffers | 9,762 | 6,045 |
+| Delay cells | 4,741 | 5,075 |
+| High and low ties | 2,477 | 2,477 |
+| Fillers, decoupling and antenna cells | 59,152 | 63,018 |
+| **Total** | **90,167** | **90,534** |
+
+These figures count each memory once. They exclude routing vias and cells nested inside a memory. A flip-flop count in a synthesized model can differ from the number of placed registers.
+
 ## Open the chip in KLayout
 
 Install [KLayout](https://www.klayout.de/build.html). For interactive viewing you only need the OASIS file and a layer preset. OASIS and GDS are two formats for the shapes of the same routed design. A layer preset changes which shapes you see and how the viewer draws them.
