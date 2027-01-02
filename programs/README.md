@@ -9,4 +9,10 @@ mkdir -p build
 PYTHONPATH=signum:tools python3 signum/v2/pipeline.py programs/dallas_rom.rpy -o build/dallas.spi
 ```
 
-To try different input bytes in the browser, follow the [studio export example](../docs/architecture.md#compile-a-packet-pipeline).
+To see the checksum decision, build a [studio](https://unlighter.github.io/Signum/studio.html) project with a valid eight-byte record.
+
+```sh
+PYTHONPATH=signum:tools python3 signum/v2/pipeline.py programs/dallas_rom.rpy --data 280102030405069e --json -o build/dallas.json
+```
+
+Open `build/dallas.json` and look for `0x28` on UIO4. Change the last byte from `9e` to `9f` and rebuild. The checksum now fails and the transmitter stays idle. See the [compiler guide](../docs/architecture.md#compile-a-packet-pipeline) for more examples.
