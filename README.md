@@ -2,7 +2,8 @@
 
 <p>
   <a href="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml?query=branch%3Amain" title="Tiny Tapeout build on main"><img src="https://github.com/Unlighter/Signum/actions/workflows/gds.yaml/badge.svg?branch=main" alt="Tiny Tapeout build on main"></a>
-  <a href="https://github.com/Unlighter/Signum/actions/workflows/test.yml?query=branch%3Amain" title="Tests, formal proofs and gate replay on main"><img src="https://github.com/Unlighter/Signum/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests, formal proofs and gate replay on main"></a>
+  <a href="https://github.com/Unlighter/Signum/actions/workflows/test.yml?query=branch%3Amain" title="Pin tests, peripheral checks and gate replay on main"><img src="https://github.com/Unlighter/Signum/actions/workflows/test.yml/badge.svg?branch=main" alt="Pin tests, peripheral checks and gate replay on main"></a>
+  <a href="https://github.com/Unlighter/Signum/actions/workflows/lean.yml?query=branch%3Amain" title="Lean 4 proofs and Yosys SAT checks on main"><img src="https://github.com/Unlighter/Signum/actions/workflows/lean.yml/badge.svg?branch=main" alt="Lean 4 proofs and Yosys SAT checks on main"></a>
   <a href="https://github.com/Unlighter/Signum/actions/workflows/fpga.yml?query=branch%3Amain" title="FPGA synthesis and routing at 50 MHz on ECP5"><img src="https://github.com/Unlighter/Signum/actions/workflows/fpga.yml/badge.svg?branch=main" alt="FPGA synthesis and routing at 50 MHz on ECP5"></a>
   <a href="https://github.com/Unlighter/Signum/actions/workflows/docs.yaml?query=branch%3Amain" title="Tiny Tapeout documentation"><img src="https://github.com/Unlighter/Signum/actions/workflows/docs.yaml/badge.svg?branch=main" alt="Tiny Tapeout documentation"></a>
 </p>
@@ -22,7 +23,20 @@ A project by [Aditya Bhoj](https://github.com/Unlighter) for [Jane Street’s pr
 
 <br clear="all">
 
-[Signum v2.1.0](https://github.com/Unlighter/Signum/releases/tag/v2.1.0) · [Run a program](#your-first-run) · [Architecture](#how-the-stations-work-together) · [Waveforms](#from-request-to-reply) · [Protocol trial](#four-protocols-chosen-after-release) · [Verification](#what-the-checks-cover) · [Frozen layout](#frozen-layout) · [Power](#power-estimate) · [Local setup](#reproduce-signum) · [Source guide](#where-to-start-in-the-source)
+<p align="center">
+  <strong>
+    <a href="https://github.com/Unlighter/Signum/releases/tag/v2.1.0">Signum&nbsp;v2.1.0</a>&nbsp;·
+    <a href="#your-first-run">Run&nbsp;a&nbsp;program</a>&nbsp;·
+    <a href="#how-the-stations-work-together">Architecture</a>&nbsp;·
+    <a href="#from-request-to-reply">Waveforms</a>&nbsp;·
+    <a href="#four-protocols-chosen-after-release">Protocol&nbsp;trial</a>&nbsp;·
+    <a href="#what-the-checks-cover">Verification</a>&nbsp;·
+    <a href="#frozen-layout">Frozen&nbsp;layout</a>&nbsp;·
+    <a href="#power-estimate">Power</a>&nbsp;·
+    <a href="#reproduce-signum">Local&nbsp;setup</a>&nbsp;·
+    <a href="#where-to-start-in-the-source">Source&nbsp;guide</a>
+  </strong>
+</p>
 
 ## What Signum can do
 
