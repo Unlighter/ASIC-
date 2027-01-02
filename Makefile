@@ -1,8 +1,3 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Simulation, layout checks and the offline workbench.
-
 # Run the same four-station program and peripheral tests as Tiny Tapeout.
 .DEFAULT_GOAL := test
 .PHONY: test archive map figures
@@ -59,3 +54,12 @@ delay:
 portrait:
 	python3 tools/portrait.py
 	python3 bench/timing.py --portrait
+
+.PHONY: release65
+release65: figures map
+	python3 bench/plain65.py --strict
+	python3 bench/test_plain65.py
+	python3 tools/layout.py --plain65
+	python3 test/layout_check.py --plain65
+	python3 tools/placement.py --check
+	python3 tools/release65.py

@@ -1,22 +1,12 @@
-# Copyright (c) 2026 Aditya Bhoj
-# SPDX-License-Identifier: Apache-2.0
-#
-# Signum - Verified release files and optional v2.0.0 viewer exports.
-
 name: Attach verified release files
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Existing release tag, for example v2.0.0
+        description: Draft release tag for the 65 MHz build
         required: true
         type: string
-      viewers:
-        description: Add missing Signum viewers and checksums to the verified v2.0.0 release
-        type: boolean
-        required: false
-        default: false
 
 concurrency:
   group: release-${{ inputs.version }}
@@ -37,28 +27,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Verify the layout, pin results and offline map
+      - name: Verify the frozen layout, gate reports, plots and map
         run: |
-          python3 -m pip install gdstk==1.0.3 numpy playwright==1.55.0
-          make archive map
+          python3 -m pip install gdstk==1.0.3 numpy Pillow playwright==1.55.0
+          make release65
           python3 tools/map/check.py
-          python3 tools/layout.py
-          python3 test/layout_check.py
-      - name: Render the layer tour and prepare checksums
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
-          mkdir -p "$RUNNER_TEMP/bin" dist
-          ln -s "$(command -v google-chrome)" "$RUNNER_TEMP/bin/chromium"
-          PATH="$RUNNER_TEMP/bin:$PATH" python3 tools/layout_tour.py
-          cp lab/Signum-Map.zip evidence/{Signum-CMOS5L.zip,Signum.oas,receipt.json} dist/
-          cp build/layout/signum/{Signum-Layout.html,Signum-Tour.mp4,Signum.glb} dist/
-          cd dist
-          sha256sum * > SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
           name: verified-files
-          path: dist/
+          path: build/release65
           if-no-files-found: error
 
   attach:
@@ -73,21 +50,7 @@ jobs:
         with:
           name: verified-files
           path: dist
-      - name: Attach only to a draft for this commit
-        if: ${{ !inputs.viewers }}
-        working-directory: dist
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh release view "$VERSION" --json isDraft,targetCommitish |
-            jq -e '.isDraft and .targetCommitish == env.GITHUB_SHA'
-          sha256sum -c SHA256SUMS
-          gh release upload "$VERSION" ./*
-      - name: Add presentation files without replacing published assets
-        if: inputs.viewers
+      - name: Attach only to the draft for this commit
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,26 +58,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          [[ "$VERSION" == v2.0.0 ]]
-          baseline=4dfcbe14845bfae83ba1cf052544f3cdc612f21f
-          [[ "$(gh api "repos/$GH_REPO/git/ref/tags/$VERSION" --jq .object.sha)" == "$baseline" ]]
-          gh api "repos/$GH_REPO/releases/tags/$VERSION" > ../release.json
-          jq -e '.draft == false and .prerelease == false' ../release.json
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$VERSION" != v2.0.0 ]]
+          gh release view "$VERSION" --json isDraft,targetCommitish |
+            jq -e '.isDraft and .targetCommitish == env.GITHUB_SHA'
           sha256sum -c SHA256SUMS
-          # Only the map, renderings and their checksum list may be added.
-          # The chip files and original build receipt must already match.
-          for file in Signum-CMOS5L.zip Signum.oas receipt.json; do
-            digest=$(sha256sum "$file" | cut -d' ' -f1)
-            jq -e --arg name "$file" --arg sha "sha256:$digest" \
-              'any(.assets[]; .name == $name and .digest == $sha)' ../release.json
-          done
-          mv SHA256SUMS Signum-SHA256SUMS
-          for file in Signum-Map.zip Signum-Layout.html Signum.glb Signum-Tour.mp4 Signum-SHA256SUMS; do
-            if ! jq -e --arg name "$file" 'any(.assets[]; .name == $name)' ../release.json; then
-              gh release upload "$VERSION" "$file"
-            fi
-            digest=$(sha256sum "$file" | cut -d' ' -f1)
-            gh api "repos/$GH_REPO/releases/tags/$VERSION" | jq -e \
-              --arg name "$file" --arg sha "sha256:$digest" \
-              'any(.assets[]; .name == $name and .digest == $sha)'
-          done
+          gh release upload "$VERSION" ./*

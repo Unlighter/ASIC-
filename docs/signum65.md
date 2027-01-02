@@ -4,6 +4,8 @@
 
 The 65 MHz value is a post-route timing result. Tiny Tapeout built the four-memory layout with a 15.384 ns clock period. The nominal period of a 65 MHz clock is about 15.3846 ns. This design has not been measured on silicon.
 
+[Frozen placement by cell type](placement-65.png) · [Routing by metal layer](klayout/routing.png) · [Rebuild both placement maps](laptop.md#plot-the-frozen-layouts)
+
 ## Which design is current?
 
 | Design | Clock | What it is used for |
@@ -61,7 +63,7 @@ To check the logic, the verifier reconnects the original four drivers in memory,
 
 ## Verify the files
 
-Use Python 3.11 in the repository root. The [checker](../bench/plain65.py) compares the hardware source and placement configuration byte for byte with this run. It checks the identities of the routed files, all test names and results, three timing reports, 416 SRAM power contacts and 36 full-height supply trunks. The strict mode exits with an error on any timing or electrical violation.
+Use Python 3.11 in the repository root. The [checker](../bench/plain65.py) compares the current hardware source with the archived build inputs. Version 2.1.0 removes introductory comments from the original source files. The checker removes those banners from the verified ZIP in memory and compares every remaining byte with the working tree. It also reconstructs the 11 original test and workflow inputs and checks their recorded hashes. The placement configuration, timing constraints, SRAM macros and layout files are unchanged. It checks the identities of the routed files, all test names and results, three timing reports, 416 SRAM power contacts and 36 full-height supply trunks. The strict mode exits with an error on any timing or electrical violation.
 
 ```sh
 python3 -m pip install gdstk==1.0.3 numpy

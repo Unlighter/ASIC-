@@ -22,7 +22,7 @@ A project by [Aditya Bhoj](https://github.com/Unlighter) for [Jane Street’s pr
 
 <br clear="all">
 
-[Run a program](#your-first-run) · [Architecture](#how-the-stations-work-together) · [Waveforms](#from-request-to-reply) · [Protocol trial](#four-protocols-chosen-after-release) · [Verification](#what-the-checks-cover) · [Layout and power](#the-routed-chip) · [Local setup](#reproduce-signum) · [Source guide](#where-to-start-in-the-source)
+[Signum v2.1.0](https://github.com/Unlighter/Signum/releases/tag/v2.1.0) · [Run a program](#your-first-run) · [Architecture](#how-the-stations-work-together) · [Waveforms](#from-request-to-reply) · [Protocol trial](#four-protocols-chosen-after-release) · [Verification](#what-the-checks-cover) · [Frozen layout](#frozen-layout) · [Power](#power-estimate) · [Local setup](#reproduce-signum) · [Source guide](#where-to-start-in-the-source)
 
 ## What Signum can do
 
@@ -301,13 +301,32 @@ flowchart LR
 
 </details>
 
+## Frozen layout
+
+This is the **65 MHz layout in [Signum v2.1.0](https://github.com/Unlighter/Signum/releases/tag/v2.1.0)**. Each rectangle marks the position of a cell or a memory in the final GDS. The four cyan blocks are the station memories. A and B sit along the bottom edge, C and D along the top.
+
+[![Signum build 28 placement by cell type. Four turquoise SRAMs surround clusters of pink registers, violet logic, orange buffers and yellow delay cells.](docs/placement-65.png)](docs/placement-65.png)
+
+The [placement script](tools/placement.py) reads **90,167 top-level instances** from the GDS. Pink marks the 2,035 flip-flops. Orange marks buffers and yellow marks delay cells. Dark blue includes fillers, decoupling capacitors and antenna cells. The fine stripes inside each SRAM show its Metal 4 geometry.
+
+[Full-size placement](docs/placement-65.png) · [Recreate the map](docs/laptop.md#plot-the-frozen-layouts) · [65 MHz build record](docs/signum65.md)
+
+<details>
+<summary>Compare the original 50 MHz layout frozen for the protocol trial</summary>
+
+The [protocol trial](docs/trial.md) used the hardware in [v2.0.0](https://github.com/Unlighter/Signum/releases/tag/v2.0.0). This second map comes from [that build’s GDS](evidence/Signum-CMOS5L.zip). Both layouts place the four SRAMs in the same locations. The 50 MHz layout contains 6,045 buffers, compared with 9,762 in the 65 MHz layout.
+
+[![The original Signum 50 MHz layout colored by cell type, with 90,534 top-level instances](docs/placement-50.png)](docs/placement-50.png)
+
+</details>
+
 ## The routed chip
 
 [Build #28](https://github.com/Unlighter/Signum/actions/runs/53157859921) occupies **1,724.16 × 710.64 µm**. The four rectangular blocks near the top and bottom edges are the instruction memories. The wiring between them connects the stations. The long vertical stripes distribute power.
 
 [![KLayout view of Signum’s four metal levels and three via levels](docs/klayout/routing.png)](docs/klayout/routing.png)
 
-KLayout uses violet and blue to distinguish the metal layers. The colors belong to the viewer. There is no decorative artwork in the current chip.
+The placement map groups cells by function. This KLayout view shows the wiring between them, with violet and blue distinguishing the metal layers. There is no decorative artwork in the current chip.
 
 <details>
 <summary>See the same layout in grayscale</summary>

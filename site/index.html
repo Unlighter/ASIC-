@@ -1,10 +1,4 @@
 <!doctype html>
-<!--
-Copyright (c) 2026 Aditya Bhoj
-SPDX-License-Identifier: Apache-2.0
-
-Signum - Project guide and interactive chip explorer.
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -23,7 +17,7 @@ Signum - Project guide and interactive chip explorer.
     <a href="#top" class="brand"><img width="45" height="45" src="logo.svg" alt="">Signum</a>
     <span class="subtitle">Protocol Emulator ASIC Competition</span>
     <a class="external" href="https://github.com/Unlighter/Signum">GitHub <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
-    <a class="external release" href="https://github.com/Unlighter/Signum/releases/tag/v2.0.0">Release v2.0.0 <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
+    <a class="external release" href="https://github.com/Unlighter/Signum/releases/tag/v2.1.0">Signum v2.1.0 <span aria-hidden="true"><i class="out" aria-hidden="true"></i></span></a>
   </div>
 </header>
 <nav aria-label="Project navigation">
@@ -141,13 +135,22 @@ Signum - Project guide and interactive chip explorer.
       </section>
       <section id="layout">
         <h2>Physical layout</h2>
+        <h3 id="placement">Frozen layout at 65 MHz</h3>
+        <figure>
+          <a href="placement-65.png"><img class="wide" src="placement-65.png" loading="lazy" alt="Four SRAMs, 2,035 registers and surrounding logic in the 65 MHz placement" width="3248" height="1479"></a>
+          <figcaption>Build #28 contains 90,167 top-level placements. Each cyan memory holds 256 instructions. Pink marks registers, orange marks buffers and yellow marks delay cells. <a href="https://github.com/Unlighter/Signum/blob/main/docs/laptop.md#plot-the-frozen-layouts">Recreate the maps</a>.</figcaption>
+        </figure>
+        <h3>Routing and metal layers</h3>
         <p>The <a href="stack.html">65 MHz layer explorer</a> shows the routed chip from build #28. Look for two pairs of rectangular memory blocks along the long edges. The logic and wiring between them connect the four stations. The layout has no decorative block.</p>
         <figure>
           <a href="stack.html#original"><img class="wide" src="signum-layout.png" loading="lazy" alt="The four memories and their routing in KLayout" width="2400" height="1024"></a>
           <figcaption>Metal 1 through Metal 4 and the vias between them. Open the full die to inspect the geometry.</figcaption>
         </figure>
         <div class="downloads"><a class="more" href="stack.html#explode">Exploded view →</a><a href="stack.html#logic">Logic cells</a><a href="stack.html#sram">SRAM</a><a href="signum65.oas" download>65 MHz OASIS</a></div>
-        <h3>Release layout at 50 MHz</h3>
+        <h3>Original 50 MHz release</h3>
+        <details><summary>Compare the frozen placement used in the public protocol trial</summary>
+          <a href="placement-50.png"><img class="wide" src="placement-50.png" loading="lazy" alt="Original 50 MHz design with the same four memory locations and a different standard-cell placement"></a>
+        </details>
         <p>Four SRAM blocks sit in two pairs near the long edges of a 1,724.16 × 710.64 µm tile. Supply stripes follow the memory pin locations. A geometry check compares the final GDS against all 416 SRAM power pins and the 36 full-height supply trunks.</p>
         <figure>
           <a href="layout.html"><img class="wide" loading="lazy" src="signum-sram.jpg" alt="Gold Metal4 supply trunks passing above the lower signal layers at an SRAM edge" width="1280" height="720"></a>
@@ -259,7 +262,11 @@ make portrait</code></pre>
         <h3>60 MHz artwork files</h3>
         <a href="https://github.com/Unlighter/Signum/tree/d96cf0b1659e17c1d779c9438d73bd93a662e326">Build source <span>→</span></a>
         <a href="https://raw.githubusercontent.com/Unlighter/Signum/main/evidence/60mhz/tt_submission.zip">Routed design (ZIP) <span>↓</span></a>
-        <h3>v2.0.0 release files</h3>
+        <h3>Signum v2.1.0 · 65 MHz</h3>
+        <a href="https://github.com/Unlighter/Signum/releases/tag/v2.1.0">Release and checksums <span>→</span></a>
+        <a href="placement-65.png" download>Frozen placement <span>↓</span></a>
+        <a href="signum65.html">Offline layout viewer <span>→</span></a>
+        <h3>v2.0.0 · 50 MHz archive</h3>
         <a href="https://github.com/Unlighter/Signum/releases/download/v2.0.0/Signum-CMOS5L.zip">GDS and reports <span>↓</span></a>
         <a href="Signum-Map.zip" download>Offline map and studio <span>↓</span></a>
         <a href="receipt.json" download>SHA-256 receipt <span>↓</span></a>
