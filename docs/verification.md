@@ -6,7 +6,7 @@ For tests added after v2.0.0, follow the [experiment guide](experiments.md). It 
 
 ## Reproduce the tests
 
-Use Python 3.11, Make, Verilator, Icarus Verilog, sigrok-cli, Chromium, Yosys 0.52 and Lean 4.19.0. The [test workflow](../.github/workflows/test.yml) installs the tools for simulation, firmware checks and proofs. The [FPGA workflow](../.github/workflows/fpga.yml) synthesizes and routes the design for an ECP5-25K at 50 MHz with Yosys and nextpnr. Its badge reports the route result on `main`. It does not measure board speed or the 65 MHz ASIC timing.
+Use Python 3.11, Make, Verilator, Icarus Verilog, sigrok-cli, Chromium, Yosys 0.52 and Lean 4.19.0. The [test workflow](../.github/workflows/test.yml) runs the simulations and firmware checks. The [Lean workflow](../.github/workflows/lean.yml) runs the full `make proof` target, including the Yosys SAT checks. The [FPGA workflow](../.github/workflows/fpga.yml) synthesizes and routes the design for an ECP5-25K at 50 MHz with Yosys and nextpnr. Its badge reports the route result on `main`. It does not measure board speed or the 65 MHz ASIC timing.
 
 ~~~sh
 python3 -m pip install -r test/requirements.txt gdstk==1.0.3 numpy playwright==1.55.0
@@ -45,6 +45,10 @@ python3 tools/map/check.py
 The [pin tests](../signum/peers.py) load the programs through the public interface. The [I²C target](../signum/bus.py) stretches the clock and rejects transfers. The [link tests](../signum/v2/links.py) include both USB speeds, flash fallback, Ethernet and the programmable receiver. The serial bridge is an additional replay. The 27,040-sample trace is included in the 170,040 samples across all four SPI modes.
 
 ## Proof boundaries
+
+[Lean 4](https://lean-lang.org/) is the theorem prover also used to check mathematical proofs. Here the statements describe how digital circuits behave. For example, the [UART proof](../formal/Aperture.lean) checks when the receiver samples each bit under an assumed timing model. The [pin sweep](experiments.md#how-far-can-the-uart-drift) tests that prediction in simulation.
+
+The [Lean 4 badge](https://github.com/Unlighter/Signum/actions/workflows/lean.yml?query=branch%3Amain) tracks the entire proof job. Open a successful run and download `signum-proof` to inspect the generated Lean files and solver logs. The checks treat Lean warnings as errors. Some proofs use Lean’s compiled evaluation, which adds `Lean.ofReduceBool` to their reported assumptions.
 
 The [processor extractor](../formal/processor.py) turns the synthesized register inputs and outputs into Lean functions. The [processor specification](../formal/Engine.lean) defines an independent step and carries the result across finite traces. It checks 199 state bits and 139 output bits for arbitrary input words. The [open-drain proof](../formal/Drain.lean) also depends on the assembled I²C reader. Four invalid images must fail the certificate check.
 

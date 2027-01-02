@@ -147,7 +147,7 @@ The [studio](../lab/Signum.html) is a single downloadable HTML file. Its 20 pres
 
 Yosys lowers the complete digital top to 17,783 combinational operations and 2,029 flip-flops for the browser. These counts describe the simulator. Four synchronous memories are modeled separately. WebAssembly uses two-state values with unknowns mapped to zero. Fast preload deposits idle SRAM, metadata and receiver settings directly. Serial upload exercises the SPI input. Flash boot reads the two-slot image through the simulated pins. The original eight examples match Icarus for 3,591 output samples, each covering UO, UIO data and UIO enables. Sigrok separately checks the SPI byte and both USB replies.
 
-Use Python 3.11 or later with the [test requirements](../test/requirements.txt), Icarus, Verilator, Yosys 0.52, Lean 4.19.0, Chromium, Playwright and sigrok-cli. The [workflow](../.github/workflows/test.yml) specifies the tools used in CI.
+Use Python 3.11 or later with the [test requirements](../test/requirements.txt), Icarus, Verilator, Yosys 0.52, Lean 4.19.0, Chromium, Playwright and sigrok-cli. The [simulation workflow](../.github/workflows/test.yml) and [proof workflow](../.github/workflows/lean.yml) list the tools used in CI.
 
 ```sh
 make check pins
