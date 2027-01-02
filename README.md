@@ -370,7 +370,7 @@ To repeat physical design, run the **gds** workflow in a fork at [the exact buil
 
 ## Where to start in the source
 
-| I want to… | Start here |
+| Topics | Start here |
 |---|---|
 | Understand the chip and its pins | [Top module](src/top.v) · [Pin assignments](info.yaml) · [Wiring guide](docs/info.md) |
 | Write a station program | [Instruction set](docs/isa.md#pins-and-instructions) · [Assembler](signum/asm.py) · [Examples](signum/examples) |
